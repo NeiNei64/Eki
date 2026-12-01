@@ -151,12 +151,112 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 .key-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;max-height:150px;overflow-y:auto}
 .key-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:0.5rem;border-radius:6px;border:1px solid var(--border);font-size:0.85rem}
 .key-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+
+/* ── Selector de idioma de la interfaz ── */
+.uilang{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.4rem .5rem;font:inherit;font-size:.85rem;max-width:130px;cursor:pointer}
+#rcfg{display:none}
+
+/* ══════════ MÓVIL Y TABLET (pantalla táctil o ventana estrecha). En ordenador no se aplica nada de esto ══════════ */
+@media (max-width:1400px) and (pointer:coarse), (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  select,input[type=number],input:not([type]),input[type=text],input[type=password]{font-size:16px}
+  /* Cabecera compacta */
+  header{padding:.5rem .6rem}
+  .logo{font-size:1.05rem;white-space:nowrap}
+  nav{gap:.4rem;min-width:0}
+  nav .btn{padding:.5rem .7rem;font-size:.78rem;white-space:nowrap;min-height:40px}
+  .uilang{padding:.45rem .3rem;font-size:.8rem;min-height:40px;max-width:110px}
+  #app{padding-top:52px;min-height:100dvh}
+  .hero{min-height:100dvh;padding:5.5rem 1rem 3rem}
+  .features{padding:3rem 1rem}
+  /* Barra de herramientas: UNA sola fila deslizable y pegada arriba */
+  .toolbar{top:52px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:.5rem;padding:.4rem .6rem;backdrop-filter:none;background:rgba(30,41,59,.98);scrollbar-width:none;overscroll-behavior-x:contain}
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar .grp{flex:none;flex-wrap:nowrap;gap:.35rem}
+  .toolbar .grp+.grp{border-left:1px solid var(--border);padding-left:.5rem}
+  .toolbar .tb,.toolbar select,.toolbar input[type=number]{min-height:44px;font-size:.9rem;padding:.4rem .75rem}
+  .toolbar input[type=number]{width:64px;padding:.4rem .4rem}
+  .toolbar input[type=color]{width:44px;height:44px}
+  .toolbar input[type=range]{width:110px;height:44px}
+  .toolbar select{max-width:170px}
+  .readbig{font-size:.95rem!important;padding:.55rem 1rem!important;border-width:2px!important;white-space:nowrap}
+  .page{scroll-margin-top:calc(var(--tbh) + 62px)}
+  #viewer{padding:.5rem .5rem 7rem}
+  /* Leer / Parar: botones flotantes siempre a mano */
+  #play,#stopB{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;min-height:54px;border-radius:27px;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+  #play{right:78px;padding:.6rem 1.3rem;font-size:1.05rem;max-width:calc(100vw - 100px)}
+  #stopB{right:14px;min-width:54px;padding:0;font-size:1.1rem;background:var(--surface)}
+  #status{bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center;border-radius:16px}
+  .install-banner{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  /* Cajas de texto: agarres más grandes para el dedo */
+  .txbox .txgrip{top:-42px;height:38px;padding:0 8px;gap:8px}
+  .txbox .txgrip label{font-size:12px}
+  .txbox .txgrip input[type=number]{width:48px;height:28px;font-size:14px}
+  .txbox .txgrip input[type=color]{width:28px;height:28px}
+  .txbox .txgrip input[type=checkbox]{width:20px;height:20px}
+  .txbox .txdel{font-size:20px;padding:4px 8px}
+  .txbox .txres{width:30px;height:30px;right:-14px;bottom:-14px}
+  /* Ventana de claves */
+  .modal-content{max-height:92dvh;overflow-y:auto;padding:1.1rem}
+  .modal-footer .btn,.modal-header .btn{min-height:44px}
+
+  /* ── Modo lectura ── */
+  .rbar{gap:.4rem .5rem;padding:.5rem .6rem;max-height:none;overflow:visible;align-items:center}
+  .rbar.open{max-height:62dvh;overflow-y:auto}
+  .rbar .tb{min-height:48px;font-size:.95rem}
+  .rbar #rp,.rbar #rn,.rbar #rcfg{order:1;min-width:52px;font-size:1.15rem}
+  .rbar #rcfg{display:inline-flex;align-items:center;justify-content:center}
+  .rbar #rcfg[aria-expanded=true]{background:var(--primary);border-color:var(--primary)}
+  .rbar #rtitle{order:1;flex:1;min-width:0;white-space:nowrap}
+  .rbar .ract{order:2;flex:1 1 100%;flex-wrap:wrap;margin-left:0!important;justify-content:space-between;gap:.5rem!important}
+  .rbar .ract label.ropt{order:9;flex:1 1 100%}
+  .rbar #playR{flex:1;min-height:54px;font-size:1.1rem}
+  .rbar #stopR{min-width:54px;min-height:54px}
+  .rbar #rx{min-height:54px;padding:0 1rem}
+  .rbar .rvoicegrp{order:3;flex:1 1 100%;margin-left:0!important;flex-wrap:wrap;gap:.4rem!important;padding:.4rem!important}
+  .rbar .rvoicegrp select{flex:1 1 42%;width:auto!important;max-width:none;min-height:44px;font-size:16px!important;padding:.3rem!important}
+  .rbar .rvoicegrp #rrate{flex:1 1 100%;width:100%!important;max-width:none;min-height:36px}
+  .rbar:not(.open) .ropt{display:none!important}
+  .rbar.open .ropt{order:4}
+  .rbar label.ropt{flex:1 1 100%;display:flex!important;align-items:center;gap:.6rem;font-size:.95rem}
+  .rbar label.ropt input[type=range]{flex:1;width:auto;max-width:none;min-height:40px}
+  .rbar label.ropt:has(#useAI){flex:1 1 100%;order:2}
+  .rbar select.ropt{flex:1 1 45%;max-width:none;min-height:46px;font-size:16px}
+  #rtext,#rhighlight{padding:1rem 1.1rem!important}
+  #rtext{font-size:18px;min-height:0}
+  .rfoot{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;max-height:none;padding:.5rem .6rem!important;gap:.5rem!important;justify-content:flex-start!important;scrollbar-width:none}
+  .rfoot::-webkit-scrollbar{display:none}
+  .rfoot>div{flex:none;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:.5rem!important}
+  .rfoot .tb{min-height:46px;white-space:nowrap}
+  .rfoot .tgrp select{min-height:40px;font-size:16px;width:130px}
+}
+/* Teléfonos: la cabecera pasa a dos filas (logo + idioma / botones) para que nada se corte, ni en euskera ni en francés */
+@media (max-width:600px){
+  header{flex-wrap:wrap;row-gap:.4rem}
+  .logo{order:0;flex:1 1 calc(100% - 130px)}
+  nav{display:contents}
+  .uilang{order:1}
+  nav .btn{order:2;flex:1 1 0;justify-content:center;text-align:center;padding:.5rem .3rem}
+  #app{padding-top:104px}
+  .hero{padding-top:7.2rem}
+}
+/* Teléfonos pequeños: el botón «Instalar App» de la cabecera se oculta (queda el aviso de instalación) */
+@media (max-width:600px) and (pointer:coarse){ #installBtn{display:none} }
+/* Si el navegador soporta :has, la cabecera se va con el scroll en la vista del documento y la barra queda arriba del todo */
+@supports selector(:has(*)){
+  @media (max-width:1400px) and (pointer:coarse), (max-width:760px){
+    body:has(#app:not([hidden])) header{position:absolute}
+    body:has(#app:not([hidden])) .toolbar{top:0}
+    body:has(#app:not([hidden])) .page{scroll-margin-top:calc(var(--tbh) + 8px)}
+  }
+}
 </style>
 </head>
 <body data-tool="select">
 <header>
   <div class="logo">EKI <span>PDF</span></div>
   <nav>
+    <select class="uilang" id="uiLang" aria-label="Idioma de la interfaz"></select>
     <a href="#features" id="navF">Funciones</a>
     <button class="btn btn-outline" id="openBtn">Abrir archivo</button>
     <button class="btn btn-primary" id="keyBtn" style="background:#facc15;color:#111">🔑 Claves IA</button>
@@ -303,15 +403,16 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
       <button class="tb" id="rp" title="Página anterior">←</button>
       <strong id="rtitle" style="min-width:80px;text-align:center">Pág 1 / 1</strong>
       <button class="tb" id="rn" title="Página siguiente">→</button>
+      <button class="tb" id="rcfg" aria-label="Ajustes de lectura" title="Ajustes de lectura" aria-expanded="false">⚙</button>
       
-      <label title="Tamaño de letra">A <input type="range" id="rs" min="14" max="48" value="22"></label>
-      <label title="Espaciado entre letras">Letras <input type="range" id="rl" min="0" max="8" value="1"></label>
-      <label title="Interlineado">Interlínea <input type="range" id="rh" min="1.2" max="3" step=".1" value="1.8"></label>
-      <select id="rf" title="Tipografía"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Comic Sans MS</option></select>
-      <select id="rc2" title="Color de fondo"><option value="rt-dark">Oscuro</option><option value="rt-cream">Crema</option><option value="rt-white">Blanco</option><option value="rt-yel">Amarillo/negro</option></select>
+      <label class="ropt" title="Tamaño de letra">A <input type="range" id="rs" min="14" max="48" value="22"></label>
+      <label class="ropt" title="Espaciado entre letras">Letras <input type="range" id="rl" min="0" max="8" value="1"></label>
+      <label class="ropt" title="Interlineado">Interlínea <input type="range" id="rh" min="1.2" max="3" step=".1" value="1.8"></label>
+      <select id="rf" class="ropt" title="Tipografía"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Comic Sans MS</option></select>
+      <select id="rc2" class="ropt" title="Color de fondo"><option value="rt-dark">Oscuro</option><option value="rt-cream">Crema</option><option value="rt-white">Blanco</option><option value="rt-yel">Amarillo/negro</option></select>
       
       <!-- CONTROLES DE VOZ EN MODO LECTURA -->
-      <div style="display:flex; gap:4px; align-items:center; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border); margin-left:10px">
+      <div class="rvoicegrp" style="display:flex; gap:4px; align-items:center; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border); margin-left:10px">
         <select id="rlang" style="width:110px; font-size:12px; padding:2px;" onchange="updateRVoices()">
           <option value="es-ES">Español</option>
           <option value="fr-FR">Français</option>
@@ -328,11 +429,14 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
           <option value="zh-CN">中文</option>
           <option value="ja-JP">日本語</option>
         </select>
-        <select id="rvoice" style="width:170px; font-size:12px; padding:2px;" title="Voz (⭐ = voz natural)"></select>
+        <select id="rvoice" style="width:120px; font-size:12px; padding:2px;"></select>
         <input type="range" id="rrate" min=".5" max="2" step=".1" value="1" style="width:60px; margin:0;" title="Velocidad">
       </div>
 
-      <div style="margin-left:auto; display:flex; gap:6px; align-items:center">
+      <div class="ract" style="margin-left:auto; display:flex; gap:6px; align-items:center">
+        <label class="ropt" style="font-size:12px; display:flex; align-items:center; gap:4px">
+          <input type="checkbox" id="useAI" checked> Voz IA (Gemini)
+        </label>
         <button class="tb go" id="playR">▶ Leer</button>
         <button class="tb" id="stopR">⏹</button>
         <button class="tb" id="rx" style="background:var(--danger);border-color:var(--danger);color:#fff">Cerrar ✕</button>
@@ -384,6 +488,65 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
+/* ===== Idioma de la interfaz: por defecto el del dispositivo, y se puede cambiar desde el selector ===== */
+const UI_LANGS={es:'Español',eu:'Euskara',fr:'Français',en:'English'};
+const UI_FALLBACK='es'; // idioma si el del dispositivo no está entre los disponibles
+const I18N_ROWS=[["EKI PDF · Lector y anotador accesible", "EKI PDF · Irakurgailu eta oharpen-tresna irisgarria", "EKI PDF · Lecteur et annotateur accessible", "EKI PDF · Accessible reader and annotator"], ["Lee, escucha y anota PDF con herramientas de accesibilidad para dislexia y baja visión.", "Irakurri, entzun eta oharpendu PDFak disleksiarako eta ikusmen urrirako irisgarritasun-tresnekin.", "Lisez, écoutez et annotez des PDF avec des outils d’accessibilité pour la dyslexie et la basse vision.", "Read, listen to and annotate PDFs with accessibility tools for dyslexia and low vision."], ["Idioma de la interfaz", "Interfazearen hizkuntza", "Langue de l’interface", "Interface language"], ["Funciones", "Funtzioak", "Fonctionnalités", "Features"], ["Abrir archivo", "Ireki fitxategia", "Ouvrir un fichier", "Open file"], ["🔑 Claves IA", "🔑 AA gakoak", "🔑 Clés IA", "🔑 AI keys"], ["Instalar App", "Instalatu aplikazioa", "Installer l’app", "Install app"], ["Lectura accesible · Estudio · Anotación", "Irakurketa irisgarria · Ikasketa · Oharpenak", "Lecture accessible · Étude · Annotation", "Accessible reading · Study · Annotation"], ["Lee, escucha y anota tus PDF con", "Irakurri, entzun eta oharpendu zure PDFak", "Lisez, écoutez et annotez vos PDF avec", "Read, listen to and annotate your PDFs with"], ["total accesibilidad", "irisgarritasun osoarekin", "une accessibilité totale", "total accessibility"], ["Síntesis de voz con resaltado sincronizado, modo de lectura para dislexia, colores y contrastes ajustables y anotaciones completas. Todo en tu dispositivo.", "Ahots-sintesia nabarmentze sinkronizatuarekin, disleksiarentzako irakurketa modua, kolore eta kontraste egokigarriak eta oharpen osoak. Dena zure gailuan.", "Synthèse vocale avec surlignage synchronisé, mode lecture pour la dyslexie, couleurs et contrastes réglables et annotations complètes. Tout sur votre appareil.", "Speech synthesis with synchronized highlighting, a reading mode for dyslexia, adjustable colors and contrast, and full annotations. All on your device."], ["Abrir un PDF", "Ireki PDF bat", "Ouvrir un PDF", "Open a PDF"], ["Ver funciones", "Ikusi funtzioak", "Voir les fonctionnalités", "See features"], ["Seleccionar o soltar un PDF o imagen", "Hautatu edo jaregin PDF edo irudi bat", "Sélectionner ou déposer un PDF ou une image", "Select or drop a PDF or image"], ["Arrastra y suelta tu PDF aquí", "Arrastatu eta jaregin zure PDFa hemen", "Glissez-déposez votre PDF ici", "Drag and drop your PDF here"], ["También puedes soltar una imagen PNG/JPG: se convierte en PDF y se reconoce el texto (OCR) para poder leerlo en voz alta", "PNG/JPG irudi bat ere jaregin dezakezu: PDF bihurtzen da eta testua ezagutzen da (OCR), ozen irakurri ahal izateko", "Vous pouvez aussi déposer une image PNG/JPG : elle est convertie en PDF et le texte est reconnu (OCR) pour pouvoir être lu à voix haute", "You can also drop a PNG/JPG image: it is converted to PDF and the text is recognized (OCR) so it can be read aloud"], ["Seleccionar archivo", "Hautatu fitxategia", "Choisir un fichier", "Select file"], ["¿Por qué EKI PDF?", "Zergatik EKI PDF?", "Pourquoi EKI PDF ?", "Why EKI PDF?"], ["Pensado para el estudio y la lectura asistida.", "Ikasketarako eta laguntza bidezko irakurketarako pentsatua.", "Conçu pour l’étude et la lecture assistée.", "Designed for study and assisted reading."], ["Síntesis de voz", "Ahots-sintesia", "Synthèse vocale", "Speech synthesis"], ["Lectura en voz alta con surbrillance sincronizada, velocidad y voz a elegir.", "Ozen irakurtzea nabarmentze sinkronizatuarekin; abiadura eta ahotsa aukeran.", "Lecture à voix haute avec surbrillance synchronisée, vitesse et voix au choix.", "Read aloud with synchronized highlighting, with speed and voice of your choice."], ["Anotación y estudio", "Oharpenak eta ikasketa", "Annotation et étude", "Annotation and study"], ["Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.", "Nabarmendu, azpimarratu, oharrak, testu-koadro editagarriak, eskuzko marrazkia eta formak.", "Surligner, souligner, notes, zones de texte modifiables, dessin à main levée et formes.", "Highlight, underline, notes, editable text boxes, freehand drawing and shapes."], ["Accesibilidad", "Irisgarritasuna", "Accessibilité", "Accessibility"], ["Colores invertidos, alto contraste, modo lectura con tipografía y espaciado ajustables, atajos de teclado.", "Koloreak alderantzikatuta, kontraste altua, tipografia eta tarteak egokigarriak dituen irakurketa modua, teklatu-lasterbideak.", "Couleurs inversées, contraste élevé, mode lecture avec typographie et espacement réglables, raccourcis clavier.", "Inverted colors, high contrast, a reading mode with adjustable typography and spacing, keyboard shortcuts."], ["Conversión y uso compartido", "Bihurketa eta partekatzea", "Conversion et partage", "Conversion and sharing"], ["Convierte imágenes a PDF, guarda el PDF anotado y compártelo.", "Bihurtu irudiak PDF, gorde oharpendutako PDFa eta partekatu.", "Convertissez des images en PDF, enregistrez le PDF annoté et partagez-le.", "Convert images to PDF, save the annotated PDF and share it."], ["Contacto", "Kontaktua", "Contact", "Contact"], ["Privacidad", "Pribatutasuna", "Confidentialité", "Privacy"], ["© 2026 EKI PDF. Tus archivos nunca salen de tu dispositivo.", "© 2026 EKI PDF. Zure fitxategiek ez dute inoiz zure gailua uzten.", "© 2026 EKI PDF. Vos fichiers ne quittent jamais votre appareil.", "© 2026 EKI PDF. Your files never leave your device."], ["Herramientas del lector", "Irakurgailuaren tresnak", "Outils du lecteur", "Reader tools"], ["Abrir el Modo lectura", "Ireki irakurketa modua", "Ouvrir le mode lecture", "Open reading mode"], ["📖 MODO LECTURA", "📖 IRAKURKETA MODUA", "📖 MODE LECTURE", "📖 READING MODE"], ["Página anterior", "Aurreko orrialdea", "Page précédente", "Previous page"], ["Número de página", "Orrialde-zenbakia", "Numéro de page", "Page number"], ["Página siguiente", "Hurrengo orrialdea", "Page suivante", "Next page"], ["Alejar", "Txikitu", "Dézoomer", "Zoom out"], ["Acercar", "Handitu", "Zoomer", "Zoom in"], ["Seleccionar (V)", "Hautatu (V)", "Sélectionner (V)", "Select (V)"], ["↖ Seleccionar", "↖ Hautatu", "↖ Sélectionner", "↖ Select"], ["Resaltar texto (H)", "Nabarmendu testua (H)", "Surligner le texte (H)", "Highlight text (H)"], ["🖍 Resaltar", "🖍 Nabarmendu", "🖍 Surligner", "🖍 Highlight"], ["Subrayar texto (U)", "Azpimarratu testua (U)", "Souligner le texte (U)", "Underline text (U)"], ["U̲ Subrayar", "U̲ Azpimarratu", "U̲ Souligner", "U̲ Underline"], ["Nota (N)", "Oharra (N)", "Note (N)", "Note (N)"], ["📝 Nota", "📝 Oharra", "📝 Note", "📝 Note"], ["Caja de texto (T)", "Testu-koadroa (T)", "Zone de texte (T)", "Text box (T)"], ["T Caja de texto", "T Testu-koadroa", "T Zone de texte", "T Text box"], ["Dibujar (D)", "Marraztu (D)", "Dessiner (D)", "Draw (D)"], ["✏️ Dibujo", "✏️ Marrazkia", "✏️ Dessin", "✏️ Drawing"], ["Rectángulo (R)", "Laukizuzena (R)", "Rectangle (R)", "Rectangle (R)"], ["▭ Forma", "▭ Forma", "▭ Forme", "▭ Shape"], ["Color de anotación", "Oharraren kolorea", "Couleur d’annotation", "Annotation color"], ["Deshacer (Ctrl+Z)", "Desegin (Ctrl+Z)", "Annuler (Ctrl+Z)", "Undo (Ctrl+Z)"], ["↶ Deshacer", "↶ Desegin", "↶ Annuler", "↶ Undo"], ["Rehacer (Ctrl+Y)", "Berregin (Ctrl+Y)", "Rétablir (Ctrl+Y)", "Redo (Ctrl+Y)"], ["↷ Rehacer", "↷ Berregin", "↷ Rétablir", "↷ Redo"], ["Leer en voz alta", "Irakurri ozen", "Lire à voix haute", "Read aloud"], ["▶ Leer", "▶ Irakurri", "▶ Lire", "▶ Read"], ["Detener lectura", "Gelditu irakurketa", "Arrêter la lecture", "Stop reading"], ["Velocidad de voz", "Ahotsaren abiadura", "Vitesse de la voix", "Voice speed"], ["Idioma", "Hizkuntza", "Langue", "Language"], ["Voz", "Ahotsa", "Voix", "Voice"], ["Qué leer en páginas escaneadas", "Zer irakurri eskaneatutako orrialdeetan", "Que lire dans les pages numérisées", "What to read on scanned pages"], ["Qué leer en páginas escaneadas (con IA)", "Zer irakurri eskaneatutako orrialdeetan (AArekin)", "Que lire dans les pages numérisées (avec l’IA)", "What to read on scanned pages (with AI)"], ["Texto principal", "Testu nagusia", "Texte principal", "Main text"], ["Todo (con laterales y notas)", "Dena (alboko eta oin-oharrekin)", "Tout (avec encadrés et notes)", "Everything (with sidebars and notes)"], ["Colores del documento", "Dokumentuaren koloreak", "Couleurs du document", "Document colors"], ["Colores normales", "Kolore arruntak", "Couleurs normales", "Normal colors"], ["Invertido", "Alderantzikatua", "Inversé", "Inverted"], ["Sepia", "Sepia", "Sépia", "Sepia"], ["Alto contraste", "Kontraste altua", "Contraste élevé", "High contrast"], ["Amarillo / negro", "Horia / beltza", "Jaune / noir", "Yellow / black"], ["💾 Guardar PDF", "💾 Gorde PDFa", "💾 Enregistrer le PDF", "💾 Save PDF"], ["↗ Compartir", "↗ Partekatu", "↗ Partager", "↗ Share"], ["✕ Cerrar", "✕ Itxi", "✕ Fermer", "✕ Close"], ["🔑 Configurar Claves IA", "🔑 Konfiguratu AA gakoak", "🔑 Configurer les clés IA", "🔑 Configure AI keys"], ["Las claves se guardan en tu dispositivo y permanecen de una sesión a otra (solo se borran si pulsas ✕). Si usas varias, se alternarán automáticamente si una falla.", "Gakoak zure gailuan gordetzen dira eta saioz saio mantentzen dira (✕ sakatzean bakarrik ezabatzen dira). Hainbat erabiltzen badituzu, automatikoki txandakatuko dira batek huts egiten badu.", "Les clés sont enregistrées sur votre appareil et persistent d’une session à l’autre (elles ne sont supprimées que si vous appuyez sur ✕). Si vous en utilisez plusieurs, elles alterneront automatiquement si l’une échoue.", "Keys are stored on your device and persist between sessions (they are only deleted if you press ✕). If you use several, they will rotate automatically if one fails."], ["Proveedor", "Hornitzailea", "Fournisseur", "Provider"], ["Gemini (Recomendado)", "Gemini (Gomendatua)", "Gemini (Recommandé)", "Gemini (Recommended)"], ["FreeLLMAPI (Unificada)", "FreeLLMAPI (Bateratua)", "FreeLLMAPI (Unifiée)", "FreeLLMAPI (Unified)"], ["Otra (Compatible OpenAI)", "Beste bat (OpenAI-rekin bateragarria)", "Autre (compatible OpenAI)", "Other (OpenAI compatible)"], ["Modelo (Auto)", "Eredua (Automatikoa)", "Modèle (auto)", "Model (Auto)"], ["URL Base (Auto)", "Oinarri URLa (Automatikoa)", "URL de base (auto)", "Base URL (Auto)"], ["Clave API", "API gakoa", "Clé API", "API key"], ["Pega tu clave aquí (ej: AIzaSy...)", "Itsatsi zure gakoa hemen (adib.: AIzaSy...)", "Collez votre clé ici (ex. : AIzaSy...)", "Paste your key here (e.g. AIzaSy...)"], ["Cancelar", "Utzi", "Annuler", "Cancel"], ["Añadir Clave", "Gehitu gakoa", "Ajouter la clé", "Add key"], ["Modo lectura", "Irakurketa modua", "Mode lecture", "Reading mode"], ["Pág 1 / 1", "Orr. 1 / 1", "Page 1 / 1", "Page 1 / 1"], ["Pág {0} / {1}", "Orr. {0} / {1}", "Page {0} / {1}", "Page {0} / {1}"], ["Tamaño de letra", "Letra-tamaina", "Taille de la police", "Font size"], ["Espaciado entre letras", "Letren arteko tartea", "Espacement des lettres", "Letter spacing"], ["Letras", "Letrak", "Lettres", "Letters"], ["Interlineado", "Lerro-tartea", "Interligne", "Line spacing"], ["Interlínea", "Lerro-tartea", "Interligne", "Line height"], ["Tipografía", "Tipografia", "Typographie", "Typeface"], ["Color de fondo", "Atzeko kolorea", "Couleur de fond", "Background color"], ["Oscuro", "Iluna", "Sombre", "Dark"], ["Crema", "Krema", "Crème", "Cream"], ["Blanco", "Zuria", "Blanc", "White"], ["Amarillo/negro", "Horia/beltza", "Jaune/noir", "Yellow/black"], ["Velocidad", "Abiadura", "Vitesse", "Speed"], ["Voz IA (Gemini)", "AA ahotsa (Gemini)", "Voix IA (Gemini)", "AI voice (Gemini)"], ["Cerrar ✕", "Itxi ✕", "Fermer ✕", "Close ✕"], ["Cerrar", "Itxi", "Fermer", "Close"], ["✨ Extraer texto con IA", "✨ Atera testua AArekin", "✨ Extraire le texte avec l’IA", "✨ Extract text with AI"], ["Traducir el texto", "Itzuli testua", "Traduire le texte", "Translate the text"], ["Idioma al que traducir", "Itzultzeko hizkuntza", "Langue de traduction", "Language to translate into"], ["Traducir el texto de esta página con IA", "Itzuli orrialde honetako testua AArekin", "Traduire le texte de cette page avec l’IA", "Translate this page’s text with AI"], ["🌐 Traducir", "🌐 Itzuli", "🌐 Traduire", "🌐 Translate"], ["Volver al texto original", "Itzuli jatorrizko testura", "Revenir au texte original", "Back to the original text"], ["↩ Original", "↩ Jatorrizkoa", "↩ Original", "↩ Original"], ["Documento editable: Word, Google Docs, LibreOffice / OpenOffice", "Dokumentu editagarria: Word, Google Docs, LibreOffice / OpenOffice", "Document modifiable : Word, Google Docs, LibreOffice / OpenOffice", "Editable document: Word, Google Docs, LibreOffice / OpenOffice"], ["📝 Guardar Word editable (.docx)", "📝 Gorde Word editagarria (.docx)", "📝 Enregistrer en Word modifiable (.docx)", "📝 Save editable Word (.docx)"], ["PDF blanco y negro para imprimir", "PDF zuri-beltza inprimatzeko", "PDF noir et blanc pour imprimer", "Black-and-white PDF for printing"], ["💾 Guardar PDF (blanco y negro)", "💾 Gorde PDFa (zuri-beltza)", "💾 Enregistrer le PDF (noir et blanc)", "💾 Save PDF (black and white)"], ["Instalar EKI PDF", "Instalatu EKI PDF", "Installer EKI PDF", "Install EKI PDF"], ["Añade la app a tu dispositivo", "Gehitu aplikazioa zure gailuari", "Ajoutez l’app à votre appareil", "Add the app to your device"], ["Instalar", "Instalatu", "Installer", "Install"], ["Pega una clave válida.", "Itsatsi baliozko gako bat.", "Collez une clé valide.", "Paste a valid key."], ["El modelo no puede estar vacío.", "Eredua ezin da hutsik egon.", "Le modèle ne peut pas être vide.", "The model cannot be empty."], ["Falta la URL base.", "Oinarri URLa falta da.", "L’URL de base est manquante.", "The base URL is missing."], ["Clave guardada correctamente.", "Gakoa ondo gorde da.", "Clé enregistrée correctement.", "Key saved successfully."], ["Añade al menos una clave pulsando \"🔑 Claves IA\".", "Gehitu gutxienez gako bat \"🔑 AA gakoak\" sakatuz.", "Ajoutez au moins une clé en appuyant sur « 🔑 Clés IA ».", "Add at least one key by pressing \"🔑 AI keys\"."], ["se acabó la cuota", "kuota agortu da", "quota épuisé", "quota exhausted"], ["dio error", "errorea eman du", "a renvoyé une erreur", "returned an error"], ["Salto a la siguiente…", "Hurrengora salto egiten dut…", "Je passe à la suivante…", "Switching to the next one…"], ["Ninguna clave pudo responder", "Ez da gakorik erantzun ahal izan", "Aucune clé n’a pu répondre", "No key could respond"], ["Usa el menú del navegador y selecciona \"Instalar aplicación\".", "Erabili nabigatzailearen menua eta hautatu \"Instalatu aplikazioa\".", "Utilisez le menu du navigateur et choisissez « Installer l’application ».", "Use the browser menu and select \"Install app\"."], ["No se pudo abrir el archivo: ", "Ezin izan da fitxategia ireki: ", "Impossible d’ouvrir le fichier : ", "Could not open the file: "], ["Página ", "Orrialdea ", "Page ", "Page "], ["La IA no devolvió texto para esta página.", "AAk ez du testurik itzuli orrialde honetarako.", "L’IA n’a renvoyé aucun texte pour cette page.", "The AI returned no text for this page."], ["Para seleccionar texto en una imagen hace falta una clave de IA (🔑 Claves IA).", "Irudi bateko testua hautatzeko AA gako bat behar da (🔑 AA gakoak).", "Pour sélectionner du texte dans une image, une clé IA est nécessaire (🔑 Clés IA).", "Selecting text in an image requires an AI key (🔑 AI keys)."], ["Analizando la página con IA para poder seleccionar y resaltar el texto…", "Orrialdea AArekin aztertzen, testua hautatu eta nabarmendu ahal izateko…", "Analyse de la page avec l’IA pour pouvoir sélectionner et surligner le texte…", "Analyzing the page with AI so you can select and highlight the text…"], ["✅ Listo: ya puedes seleccionar, resaltar y subrayar el texto.", "✅ Prest: orain testua hautatu, nabarmendu eta azpimarratu dezakezu.", "✅ Prêt : vous pouvez maintenant sélectionner, surligner et souligner le texte.", "✅ Done: you can now select, highlight and underline the text."], ["No se pudo analizar la página: ", "Ezin izan da orrialdea aztertu: ", "Impossible d’analyser la page : ", "Could not analyze the page: "], ["⏳ Analizando…", "⏳ Aztertzen…", "⏳ Analyse…", "⏳ Analyzing…"], ["Analizando la página con IA…", "Orrialdea AArekin aztertzen…", "Analyse de la page avec l’IA…", "Analyzing the page with AI…"], ["No se pudo leer la página: ", "Ezin izan da orrialdea irakurri: ", "Impossible de lire la page : ", "Could not read the page: "], ["⏸ Pausar", "⏸ Pausatu", "⏸ Pause", "⏸ Pause"], ["▶ Continuar", "▶ Jarraitu", "▶ Reprendre", "▶ Resume"], ["Tu navegador no admite síntesis de voz.", "Zure nabigatzaileak ez du ahots-sintesirik onartzen.", "Votre navigateur ne prend pas en charge la synthèse vocale.", "Your browser does not support speech synthesis."], ["No hay texto que leer en la página {0}.", "Ez dago irakurtzeko testurik {0}. orrialdean.", "Aucun texte à lire sur la page {0}.", "There is no text to read on page {0}."], ["Mover", "Mugitu", "Déplacer", "Move"], ["Color del texto", "Testuaren kolorea", "Couleur du texte", "Text color"], ["Fondo transparente", "Atzeko plano gardena", "Fond transparent", "Transparent background"], ["Transp.", "Gard.", "Transp.", "Transp."], ["Eliminar caja", "Ezabatu koadroa", "Supprimer la zone", "Delete box"], ["Escribe aquí...", "Idatzi hemen...", "Écrivez ici...", "Type here..."], ["¿Eliminar esta caja de texto?", "Testu-koadro hau ezabatu?", "Supprimer cette zone de texte ?", "Delete this text box?"], ["Texto de la nota:", "Oharraren testua:", "Texte de la note :", "Note text:"], ["Para traducir, añade primero una clave de IA.", "Itzultzeko, gehitu lehenik AA gako bat.", "Pour traduire, ajoutez d’abord une clé IA.", "To translate, first add an AI key."], ["No hay texto para traducir. Usa \"Extraer texto con IA\" primero.", "Ez dago itzultzeko testurik. Erabili lehenik \"Atera testua AArekin\".", "Aucun texte à traduire. Utilisez d’abord « Extraire le texte avec l’IA ».", "There is no text to translate. Use \"Extract text with AI\" first."], ["⏳ Traduciendo {0}/{1}…", "⏳ Itzultzen {0}/{1}…", "⏳ Traduction {0}/{1}…", "⏳ Translating {0}/{1}…"], ["⏳ Traduciendo…", "⏳ Itzultzen…", "⏳ Traduction…", "⏳ Translating…"], ["✅ Traducido a {0}.", "✅ {0} hizkuntzara itzuli da.", "✅ Traduit en {0}.", "✅ Translated to {0}."], ["Error al traducir: ", "Errorea itzultzean: ", "Erreur lors de la traduction : ", "Translation error: "], ["Texto original restaurado.", "Jatorrizko testua berrezarri da.", "Texte original restauré.", "Original text restored."], ["⏳ Reconociendo...", "⏳ Ezagutzen...", "⏳ Reconnaissance...", "⏳ Recognizing..."], ["✅ Texto extraído correctamente.", "✅ Testua ondo atera da.", "✅ Texte extrait avec succès.", "✅ Text extracted successfully."], ["Error de IA: ", "AA errorea: ", "Erreur IA : ", "AI error: "], ["No hay texto para leer", "Ez dago irakurtzeko testurik", "Aucun texte à lire", "There is no text to read"], ["Fallo en voz IA, usando voz del sistema...", "AA ahotsak huts egin du, sistemako ahotsa erabiltzen...", "Échec de la voix IA, utilisation de la voix du système...", "AI voice failed, using the system voice..."], ["No hay texto para guardar.", "Ez dago gordetzeko testurik.", "Aucun texte à enregistrer.", "There is no text to save."], ["Error al guardar el PDF: ", "Errorea PDFa gordetzean: ", "Erreur lors de l’enregistrement du PDF : ", "Error saving the PDF: "], ["Error al guardar el documento: ", "Errorea dokumentua gordetzean: ", "Erreur lors de l’enregistrement du document : ", "Error saving the document: "], ["No se pudo guardar: ", "Ezin izan da gorde: ", "Impossible d’enregistrer : ", "Could not save: "], ["Este navegador no admite compartir archivos; se ha descargado el PDF.", "Nabigatzaile honek ez du fitxategiak partekatzea onartzen; PDFa deskargatu da.", "Ce navigateur ne permet pas de partager des fichiers ; le PDF a été téléchargé.", "This browser does not support sharing files; the PDF was downloaded instead."], ["No se pudo compartir: ", "Ezin izan da partekatu: ", "Impossible de partager : ", "Could not share: "], ["La IA devolvió una traducción vacía.", "AAk itzulpen hutsa itzuli du.", "L’IA a renvoyé une traduction vide.", "The AI returned an empty translation."], ["No hay claves configuradas.", "Ez dago konfiguratutako gakorik.", "Aucune clé configurée.", "No keys configured."], ["(No se detectó texto en esta página. Pulsa \"Extraer texto con IA\").", "(Ez da testurik detektatu orrialde honetan. Sakatu \"Atera testua AArekin\").", "(Aucun texte détecté sur cette page. Appuyez sur « Extraire le texte avec l’IA »).", "(No text detected on this page. Press \"Extract text with AI\")."], ["(Sin voz)", "(Ahotsik ez)", "(Aucune voix)", "(No voice)"], ["☁ Euskara · voz en línea (Google)", "☁ Euskara · lineako ahotsa (Google)", "☁ Euskara · voix en ligne (Google)", "☁ Euskara · online voice (Google)"], ["No se pudo reproducir la voz en línea en euskera. Comprueba tu conexión a internet.", "Ezin izan da euskarazko lineako ahotsa erreproduzitu. Egiaztatu zure Interneteko konexioa.", "Impossible de lire la voix en ligne en basque. Vérifiez votre connexion Internet.", "Could not play the online Basque voice. Check your internet connection."], ["Voz en línea: el texto se envía a Google para generar el audio.", "Lineako ahotsa: testua Google-ri bidaltzen zaio audioa sortzeko.", "Voix en ligne : le texte est envoyé à Google pour générer l’audio.", "Online voice: the text is sent to Google to generate the audio."], ["Ajustes de lectura", "Irakurketa-ezarpenak", "Réglages de lecture", "Reading settings"], ["Mantén pulsado el texto para seleccionarlo; la marca se aplica al terminar de seleccionar.", "Eduki sakatuta testua hautatzeko; marka hautatzen amaitzean ezartzen da.", "Maintenez le doigt sur le texte pour le sélectionner ; la marque s’applique à la fin de la sélection.", "Press and hold the text to select it; the mark is applied when you finish selecting."]];
+const I18N={eu:{},fr:{},en:{}};
+I18N_ROWS.forEach(r=>{I18N.eu[r[0]]=r[1];I18N.fr[r[0]]=r[2];I18N.en[r[0]]=r[3]});
+let uiLang='es';
+function T(s){if(uiLang==='es')return s;const d=I18N[uiLang];return(d&&d[s])||s}
+function Tf(s,...a){return T(s).replace(/\{(\d+)\}/g,(m,i)=>a[i])}
+function detectUILang(){
+  try{const s=localStorage.getItem('eki_ui');if(s&&UI_LANGS[s])return s}catch(e){}
+  const list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||UI_FALLBACK];
+  for(const l of list){const p=String(l).toLowerCase().split('-')[0];if(UI_LANGS[p])return p}
+  return UI_FALLBACK;
+}
+const _i18nNodes=new WeakMap(),_i18nAttrs=new WeakMap();
+function applyI18n(root){
+  root=root||document.body;
+  const look=k=>uiLang==='es'?k:((I18N[uiLang]||{})[k]||k);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;
+  while((n=w.nextNode()))nodes.push(n);
+  for(const node of nodes){
+    const p=node.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName))continue;
+    let rec=_i18nNodes.get(node);
+    if(!rec||(node.nodeValue!==rec.orig&&node.nodeValue!==rec.last)){rec={orig:node.nodeValue,last:node.nodeValue};_i18nNodes.set(node,rec)}
+    const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(rec.orig);if(!m[2])continue;
+    const val=m[1]+look(m[2])+m[3];
+    if(node.nodeValue!==val)node.nodeValue=val;rec.last=val;
+  }
+  root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(el=>{
+    const rec=_i18nAttrs.get(el)||{};
+    for(const a of['title','aria-label','placeholder']){
+      if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);
+      if(!rec[a]||(cur!==rec[a].orig&&cur!==rec[a].last))rec[a]={orig:cur,last:cur};
+      const tr=look(rec[a].orig);if(cur!==tr)el.setAttribute(a,tr);rec[a].last=tr;
+    }
+    _i18nAttrs.set(el,rec);
+  });
+}
+function setUILang(l,save){
+  if(!UI_LANGS[l])l=UI_FALLBACK;
+  uiLang=l;document.documentElement.lang=l;
+  document.title=T('EKI PDF · Lector y anotador accesible');
+  const md=document.querySelector('meta[name=description]');
+  if(md)md.content=T('Lee, escucha y anota PDF con herramientas de accesibilidad para dislexia y baja visión.');
+  document.querySelectorAll('select.uilang').forEach(s=>{
+    if(!s.options.length)s.innerHTML=Object.entries(UI_LANGS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+    s.value=l;
+  });
+  applyI18n(document.body);
+  if(save){try{localStorage.setItem('eki_ui',l)}catch(e){}}
+  if(typeof refreshDynamicUI==='function')refreshDynamicUI();
+}
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('uilang'))setUILang(e.target.value,true)});
+setUILang(detectUILang(),false);
+</script>
+<script>
+const MOBILE_MQ='(max-width:1400px) and (pointer:coarse), (max-width:760px)';
+function isMobileUI(){return matchMedia(MOBILE_MQ).matches}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], NS='http://www.w3.org/2000/svg';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -434,10 +597,9 @@ const ksave=()=>{
 })();
 
 function renderKeys() {
-  try{updateRVoices()}catch(e){}
   const list = $('#keyList');
   if (K.length === 0) {
-    list.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:10px">No hay claves configuradas.</div>';
+    list.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:10px">'+T('No hay claves configuradas.')+'</div>';
   } else {
     list.innerHTML = K.map((k, i) => `
       <div class="key-item">
@@ -473,15 +635,15 @@ function addKey() {
   const model = $('#aiModel').value.trim();
   const base = $('#aiUrl').value.trim();
   
-  if (!key) return alert('Pega una clave válida.');
-  if (!model) return alert('El modelo no puede estar vacío.');
-  if (p !== 'gemini' && !base) return alert('Falta la URL base.');
+  if (!key) return alert(T('Pega una clave válida.'));
+  if (!model) return alert(T('El modelo no puede estar vacío.'));
+  if (p !== 'gemini' && !base) return alert(T('Falta la URL base.'));
   
   K.push({ p, key, model, base, until: 0 });
   ksave();
   renderKeys();
   $('#aiKey').value = '';
-  alert('Clave guardada correctamente.');
+  alert(T('Clave guardada correctamente.'));
 }
 
 async function call(k,text,img){
@@ -498,16 +660,16 @@ async function call(k,text,img){
 }
 
 async function ai(text,img){
- if(!K.length)throw new Error('Añade al menos una clave pulsando "🔑 Claves IA".');
+ if(!K.length)throw new Error(T('Añade al menos una clave pulsando "🔑 Claves IA".'));
  let last;
  for(const k of K){
   if(k.until>Date.now())continue;
   try{return await call(k,text,img)}
   catch(e){last=e;const lim=[429,402].includes(e.status)||/quota|limit|exhaust/i.test(e.msg||'');
    k.until=Date.now()+(lim?30:5)*60000;ksave();
-   toast(`${PROVIDERS[k.p].name}: ${lim?'se acabó la cuota':'dio error'}. Salto a la siguiente…`)}
+   toast(`${PROVIDERS[k.p].name}: ${lim?T('se acabó la cuota'):T('dio error')}. ${T('Salto a la siguiente…')}`)}
  }
- throw new Error('Ninguna clave pudo responder'+(last?.msg?': '+last.msg:'.'));
+ throw new Error(T('Ninguna clave pudo responder')+(last?.msg?': '+last.msg:'.'));
 }
 
 // ── PWA ──
@@ -516,7 +678,7 @@ let deferredPrompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBanner').classList.add('visible')});
 async function install(){
   if(deferredPrompt){deferredPrompt.prompt();const{outcome}=await deferredPrompt.userChoice;if(outcome==='accepted')$('#installBanner').classList.remove('visible');deferredPrompt=null}
-  else alert('Usa el menú del navegador y selecciona "Instalar aplicación".');
+  else alert(T('Usa el menú del navegador y selecciona "Instalar aplicación".'));
 }
 $('#installBtn').onclick=$('#bannerInstallBtn').onclick=install;
 $('#bannerCloseBtn').onclick=()=>$('#installBanner').classList.remove('visible');
@@ -542,7 +704,7 @@ async function loadFile(f){
       return openBytes(await d.save(),f.name.replace(/\.\w+$/,'')+'.pdf');
     }
     await openBytes(u,f.name);
-  }catch(e){alert('No se pudo abrir el archivo: '+e.message)}
+  }catch(e){alert(T('No se pudo abrir el archivo: ')+e.message)}
 }
 async function openBytes(u8,name){
   stopTTS();stopR();bytes=u8.slice();fname=name;readerTextCache={};readerOrig={};
@@ -551,7 +713,9 @@ async function openBytes(u8,name){
   try{anns=JSON.parse(localStorage.getItem(key)||'{}')}catch{anns={}}
   snapReset();
   ['#home','#features','footer'].forEach(s=>$(s).hidden=true);$('#app').hidden=false;
-  $('#navF').hidden=true;cur=1;scrollTo(0,0);await build();
+  $('#navF').hidden=true;cur=1;scrollTo(0,0);
+  if(isMobileUI()){try{const w=(await pdf.getPage(1)).getViewport({scale:1}).width;scale=Math.max(.3,Math.min(2.5,(document.documentElement.clientWidth-16)/w))}catch(e){}}
+  await build();
 }
 $('#closeB').onclick=()=>{stopTTS();stopR();pdf=null;$('#viewer').innerHTML='';$('#app').hidden=true;['#home','#features','footer'].forEach(s=>$(s).hidden=false);$('#navF').hidden=false};
 
@@ -563,7 +727,7 @@ async function build(){
   for(let n=1;n<=pdf.numPages;n++){
     const vp=(await pdf.getPage(n)).getViewport({scale});
     const d=document.createElement('div');d.className='page';d.dataset.n=n;
-    d.style.width=vp.width+'px';d.style.height=vp.height+'px';d.setAttribute('aria-label','Página '+n);
+    d.style.width=vp.width+'px';d.style.height=vp.height+'px';d.setAttribute('aria-label',T('Página ')+n);
     v.append(d);obs.observe(d);
   }
   $('#pn').max=pdf.numPages;$('#pt').textContent='/ '+pdf.numPages;$('#zl').textContent=Math.round(scale/1.3*130)+'%';
@@ -586,7 +750,7 @@ function renderPage(n){
   })();
 }
 function goto(n){cur=Math.max(1,Math.min(pdf.numPages,n||1));$('#pn').value=cur;const el=$(`.page[data-n="${cur}"]`);el&&el.scrollIntoView()}
-function setScale(v){if(!pdf)return;scale=Math.max(.6,Math.min(4,v));build()}
+function setScale(v){if(!pdf)return;scale=Math.max(isMobileUI()?.3:.6,Math.min(4,v));build()}
 $('#prev').onclick=()=>goto(cur-1);$('#next').onclick=()=>goto(cur+1);
 $('#pn').onchange=e=>goto(+e.target.value);
 $('#zi').onclick=()=>setScale(scale+.2);$('#zo').onclick=()=>setScale(scale-.2);
@@ -605,9 +769,9 @@ function toast(msg,ms=2500){const s=$('#status');s.textContent=msg;s.hidden=fals
 let ttsTok=0;
 function clearTTS(){$$('.textLayer span.tts').forEach(x=>x.classList.remove('tts'))}
 function stopTTS(){
-  ttsTok++;try{speechSynthesis.cancel()}catch(e){}
+  ttsTok++;try{speechSynthesis.cancel()}catch(e){}stopOnline();
   speaking=false;paused=false;clearWord();
-  const b=$('#play');if(b)b.textContent='▶ Leer';
+  const b=$('#play');if(b)b.textContent=T('▶ Leer');
 }
 async function pageSpans(n){
   await renderPage(n);
@@ -681,7 +845,7 @@ function ocrPage(n){
     const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
     await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
     const res=parseOcr(await ai(OCR_PROMPT,c.toDataURL('image/jpeg',0.88).split(',')[1]));
-    if(!res.blocks.length)throw new Error('La IA no devolvió texto para esta página.');
+    if(!res.blocks.length)throw new Error(T('La IA no devolvió texto para esta página.'));
     ocrCache[n]=res;ocrSave();
     const main=res.blocks.filter(b=>['title','subtitle','body'].includes(b.type)).map(b=>joinLines(b.lines)).join('\n\n');
     if(main&&(!readerTextCache[n]||/^\(No se detect/.test(readerTextCache[n])))readerTextCache[n]=main;
@@ -709,18 +873,22 @@ function buildOcrLayer(n){
 }
 function ocrNow(n){
   const pg=$(`.page[data-n="${n}"]`);if(!pg||pg.dataset.ocrBusy)return;
-  if(!K.length){toast('Para seleccionar texto en una imagen hace falta una clave de IA (🔑 Claves IA).',5000);$('#keyBtn').click();return}
-  pg.dataset.ocrBusy=1;toast('Analizando la página con IA para poder seleccionar y resaltar el texto…',90000);
-  ocrPage(n).then(()=>{buildOcrLayer(n);toast('✅ Listo: ya puedes seleccionar, resaltar y subrayar el texto.',4500)})
-    .catch(e=>toast('No se pudo analizar la página: '+e.message,6000))
+  if(!K.length){toast(T('Para seleccionar texto en una imagen hace falta una clave de IA (🔑 Claves IA).'),5000);$('#keyBtn').click();return}
+  pg.dataset.ocrBusy=1;toast(T('Analizando la página con IA para poder seleccionar y resaltar el texto…'),90000);
+  ocrPage(n).then(()=>{buildOcrLayer(n);toast(T('✅ Listo: ya puedes seleccionar, resaltar y subrayar el texto.'),4500)})
+    .catch(e=>toast(T('No se pudo analizar la página: ')+e.message,6000))
     .finally(()=>setTimeout(()=>delete pg.dataset.ocrBusy,3000));
 }
-$('#viewer').addEventListener('pointerdown',e=>{
+let lastPT='mouse';
+$('#viewer').addEventListener('pointerdown',e=>{lastPT=e.pointerType},true);
+$('#viewer').addEventListener('click',e=>{if(lastPT==='touch')ocrTap(e)});
+$('#viewer').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')ocrTap(e)});
+function ocrTap(e){
   if(tool!=='select')return;
   const pg=e.target.closest('.page');
   if(!pg||!pg.classList.contains('notext')||e.target.closest('[data-i]')||e.target.closest('.txbox'))return;
   ocrNow(+pg.dataset.n);
-});
+}
 
 // ── Voz: idioma y voz ──
 function voiceFor(lang){
@@ -773,7 +941,7 @@ function makeChunks(units){
   });
   flush();return chunks;
 }
-function speakChunk(c,lang,rate,voice,my){
+function speakChunk(c,lang,rate,voice,my,next){
   return new Promise(res=>{
     if(ttsTok!==my)return res();
     const u=new SpeechSynthesisUtterance(c.text);u.lang=lang;u.rate=rate;if(voice)u.voice=voice;
@@ -793,6 +961,17 @@ function speakChunk(c,lang,rate,voice,my){
       drawWord(parts);
     };
     const fin=()=>{stopT();res()};
+    if(!voice&&onlineVoiceFor(lang)){ // voz en línea (euskera sin voz del sistema)
+      (async()=>{
+        notifyOnline();mark(0);
+        const pcs=splitForTTS(c.text).map(pc=>({text:pc.t,onProg:p=>mark(Math.min(c.text.length-1,Math.floor(pc.a+p*(pc.b-pc.a))))}));
+        const nx=next&&splitForTTS(next.text)[0];
+        const ok=await playOnlineList(pcs,lang,rate,()=>ttsTok!==my,nx&&nx.t);
+        if(!ok&&ttsTok===my){toast(T(ONLINE_ERR),5000);stopTTS()}
+        res();
+      })();
+      return;
+    }
     u.onstart=()=>{
       mark(0);
       // Algunas voces (p. ej. las online de Google) no envían eventos de palabra: se estima la posición
@@ -809,14 +988,14 @@ async function getUnits(n,my){
   const real=t?[...t.querySelectorAll('span:not(.ocr)')].filter(x=>x.textContent.trim()):[];
   if(real.reduce((a,x)=>a+x.textContent.trim().length,0)>=25)return{units:real.map(sp=>({sp,text:sp.textContent,blk:0})),lang:null};
   // Página escaneada o foto: se analiza con IA y se lee por bloques
-  $('#play').textContent='⏳ Analizando…';toast('Analizando la página con IA…',90000);
+  $('#play').textContent=T('⏳ Analizando…');toast(T('Analizando la página con IA…'),90000);
   let res;
   try{res=await ocrPage(n)}catch(e){
-    if(ttsTok===my){toast('No se pudo leer la página: '+e.message,6000);if(!K.length)$('#keyBtn').click()}
+    if(ttsTok===my){toast(T('No se pudo leer la página: ')+e.message,6000);if(!K.length)$('#keyBtn').click()}
     return null;
   }
   if(ttsTok!==my)return null;
-  $('#status').hidden=true;$('#play').textContent=paused?'▶ Continuar':'⏸ Pausar';
+  $('#status').hidden=true;$('#play').textContent=paused?T('▶ Continuar'):T('⏸ Pausar');
   buildOcrLayer(n);
   if(n<pdf.numPages)ocrPage(n+1).catch(()=>{});
   const ok=$('#ocrMode').value==='all'?['title','subtitle','body','sidebar','caption','footnote','other']:['title','subtitle','body'];
@@ -829,20 +1008,21 @@ async function getUnits(n,my){
 }
 async function startTTS(){
   if(!pdf)return;
-  if(!('speechSynthesis' in window))return toast('Tu navegador no admite síntesis de voz.');
-  stopTTS();const my=++ttsTok;speaking=true;paused=false;$('#play').textContent='⏸ Pausar';
+  if(!('speechSynthesis' in window))return toast(T('Tu navegador no admite síntesis de voz.'));
+  stopTTS();const my=++ttsTok;speaking=true;paused=false;$('#play').textContent=T('⏸ Pausar');
   const rate=+$('#rate').value;
   for(let n=cur;n<=pdf.numPages&&ttsTok===my;n++){
     if(n!==cur)goto(n);
     const U=await getUnits(n,my);
     if(ttsTok!==my)return;
     if(!U)break;
-    if(!U.units.length){toast('No hay texto que leer en la página '+n+'.',3000);continue}
+    if(!U.units.length){toast(Tf('No hay texto que leer en la página {0}.',n),3000);continue}
     let lang=$('#langSel').value,voice=speechSynthesis.getVoices().find(x=>x.voiceURI===$('#voice').value);
     if(U.lang){syncLang(U.lang);lang=U.lang;voice=voiceFor(U.lang)}
-    for(const c of makeChunks(U.units)){
+    const chs=makeChunks(U.units);
+    for(let ci=0;ci<chs.length;ci++){
       if(ttsTok!==my)return;
-      await speakChunk(c,lang,rate,voice,my);
+      await speakChunk(chs[ci],lang,rate,voice,my,chs[ci+1]);
     }
     clearWord();
   }
@@ -850,9 +1030,9 @@ async function startTTS(){
 }
 function togglePlay(){
   if(speaking){
-    if(paused){speechSynthesis.resume();paused=false;$('#play').textContent='⏸ Pausar'}
-    else{speechSynthesis.pause();paused=true;$('#play').textContent='▶ Continuar'}
-  }else startTTS();
+    if(paused){speechSynthesis.resume();audioResume();paused=false;$('#play').textContent=T('⏸ Pausar')}
+    else{speechSynthesis.pause();audioPause();paused=true;$('#play').textContent=T('▶ Continuar')}
+  }else{if(onlineVoiceFor($('#langSel').value))unlockOnline();startTTS()}
 }
 $('#play').onclick=togglePlay;
 $('#stopB').onclick=stopTTS;
@@ -905,11 +1085,11 @@ function createTxBox(pageEl,n,idx,a){
   const grip=document.createElement('div');
   grip.className='txgrip';
   grip.innerHTML=`
-    <span style="font-size:10px;font-weight:700;pointer-events:none;text-transform:uppercase;margin-right:4px;color:#fff">Mover</span>
-    <label title="Tamaño de letra">A <input type="number" class="tx-fs" min="6" max="80" value="${a.fs||14}"></label>
-    <input type="color" class="tx-fc" value="${a.fc||'#111111'}" title="Color del texto">
-    <label title="Fondo transparente"><input type="checkbox" class="tx-bg" ${a.bg===false?'checked':''}> Transp.</label>
-    <button class="txdel" title="Eliminar caja" aria-label="Eliminar caja" style="margin-left:auto;">✕</button>
+    <span style="font-size:10px;font-weight:700;pointer-events:none;text-transform:uppercase;margin-right:4px;color:#fff">${T('Mover')}</span>
+    <label title="${T('Tamaño de letra')}">A <input type="number" class="tx-fs" min="6" max="80" value="${a.fs||14}"></label>
+    <input type="color" class="tx-fc" value="${a.fc||'#111111'}" title="${T('Color del texto')}">
+    <label title="${T('Fondo transparente')}"><input type="checkbox" class="tx-bg" ${a.bg===false?'checked':''}> ${T('Transp.')}</label>
+    <button class="txdel" title="${T('Eliminar caja')}" aria-label="${T('Eliminar caja')}" style="margin-left:auto;">✕</button>
   `;
   
   const ta=document.createElement('textarea');
@@ -918,7 +1098,7 @@ function createTxBox(pageEl,n,idx,a){
   ta.style.lineHeight='1.2';
   ta.style.color=a.fc||'#111';
   ta.setAttribute('aria-label','Caja de texto');
-  ta.placeholder='Escribe aquí...';
+  ta.placeholder=T('Escribe aquí...');
 
   const res=document.createElement('div');
   res.className='txres';
@@ -950,7 +1130,7 @@ function createTxBox(pageEl,n,idx,a){
 
   grip.querySelector('.txdel').onclick=e=>{
     e.stopPropagation();
-    if(confirm('¿Eliminar esta caja de texto?')){
+    if(confirm(T('¿Eliminar esta caja de texto?'))){
       anns[n].splice(idx,1);
       box.remove();
       save(n);
@@ -1054,7 +1234,7 @@ function bindOv(s){
     const q=pt(s,e);
     
     if(tool==='nt'){
-      const v=prompt('Texto de la nota:');
+      const v=prompt(T('Texto de la nota:'));
       if(v==null)return;
       const txt=v.replace(/\r\n?/g,'\n').trim();
       if(txt==='')return;
@@ -1097,7 +1277,7 @@ function bindOv(s){
     save(n);
   }});
 }
-addEventListener('pointerup',()=>setTimeout(()=>{
+function applySelAnn(){
   if(tool!=='hl'&&tool!=='ul')return;
   const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
   const pgs=$$('.page'),per={},seen=new Set();
@@ -1110,9 +1290,17 @@ addEventListener('pointerup',()=>setTimeout(()=>{
   });
   for(const n in per){(anns[n]??=[]).push({t:tool,r:per[n],c:curColor()});save(n)}
   sel.removeAllRanges();
-},10));
+}
+addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;setTimeout(applySelAnn,10)});
+let _selT=0;
+document.addEventListener('selectionchange',()=>{
+  if(!isMobileUI()||(tool!=='hl'&&tool!=='ul'))return;
+  clearTimeout(_selT);_selT=setTimeout(applySelAnn,900);
+});
 function setTool(t){
+  const prevT=tool;
   tool=t;document.body.dataset.tool=t;
+  if(isMobileUI()&&(t==='hl'||t==='ul')&&prevT!==t)toast(T('Mantén pulsado el texto para seleccionarlo; la marca se aplica al terminar de seleccionar.'),4500);
   $$('#tools .tb[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
   if(t!=='select'&&t!=='tx'){
     document.querySelectorAll('.txbox.selected').forEach(b=>b.classList.remove('selected'));
@@ -1142,50 +1330,134 @@ $('#langSel').innerHTML = Object.entries(LANGS).map(([k,v])=>`<option value="${k
 // Poblar selector del modo lectura (con Euskera destacado)
 $('#rlang').innerHTML = Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 
-function loadVoices(){
-  const l=$('#langSel').value;
-  const pre=l.slice(0,2);
-  voices=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(pre)).sort((a,b)=>{
-    const n=v=>/natural|neural|online/i.test(v.name);
-    const sc=v=>(v.lang.replace('_','-')===l?4:0)+(n(v)?2:0)+(/google/i.test(v.name)?1:0);
-    return sc(b)-sc(a);
+// ── Voces: del sistema + voz EN LÍNEA para euskera (funciona en cualquier navegador) ──
+// Si el dispositivo tiene voz en euskera se usa; si no, aparece "☁ Euskara · voz en línea (Google)".
+const ONLINE_LANGS={eu:'eu'};
+const ONLINE_LABEL='☁ Euskara · voz en línea (Google)';
+const ONLINE_ERR='No se pudo reproducir la voz en línea en euskera. Comprueba tu conexión a internet.';
+const ONLINE_NOTE='Voz en línea: el texto se envía a Google para generar el audio.';
+const SILENT_WAV='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+const onlineVoiceFor=lang=>ONLINE_LANGS[(lang||'').slice(0,2).toLowerCase()];
+let onlineAlt=false;
+function onlineTTSUrl(text,lang,flip){
+  const tl=onlineVoiceFor(lang)||'eu',q=encodeURIComponent(text);
+  return ((!!flip)!==onlineAlt)
+    ?`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${tl}&q=${q}`
+    :`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+}
+// Divide un texto en trozos de <=180 caracteres (límite del servicio), cortando en frases o comas.
+function splitForTTS(text,max=180){
+  const out=[],n=text.length;let i=0;
+  while(i<n){
+    while(i<n&&/\s/.test(text[i]))i++;
+    if(i>=n)break;
+    if(n-i<=max){out.push({a:i,b:n});break}
+    const w=text.slice(i,i+max);let cut=-1,m;
+    const re=/[.!?…。]+["»”)\]]*(?=\s)|\n/g;
+    while((m=re.exec(w)))cut=m.index+m[0].length;
+    if(cut<max*.4){
+      const re2=/[;:,](?=\s)/g;let c2=-1;
+      while((m=re2.exec(w)))c2=m.index+1;
+      cut=c2>=max*.4?c2:w.lastIndexOf(' ');
+    }
+    if(cut<=0)cut=max;
+    out.push({a:i,b:i+cut});i+=cut;
+  }
+  return out.map(p=>({a:p.a,b:p.b,t:text.slice(p.a,p.b).replace(/\s+/g,' ').trim()})).filter(p=>p.t);
+}
+// Dos elementos <audio>: mientras uno suena, el otro ya está descargando el trozo siguiente (lectura fluida).
+const ttsEls=[new Audio(),new Audio()];
+let warmed=null,onlineFin=null,onlineEl=null;
+function olSet(el,text,lang,rate,flip){
+  el.onended=el.onerror=el.ontimeupdate=null;
+  el.src=onlineTTSUrl(text,lang,flip);el.preload='auto';
+  el.defaultPlaybackRate=rate;el.playbackRate=rate;
+  try{el.load()}catch(e){}
+}
+function olPlay(el,onProg,cancelled){
+  return new Promise(res=>{
+    let done=false;
+    const fin=ok=>{if(done)return;done=true;el.onended=el.onerror=el.ontimeupdate=null;if(onlineFin===fin){onlineFin=null}res(ok)};
+    onlineFin=fin;onlineEl=el;
+    el.onended=()=>fin(true);
+    el.onerror=()=>fin(false);
+    el.ontimeupdate=()=>{if(!cancelled()&&el.duration)onProg(el.currentTime/el.duration)};
+    el.playbackRate=el.defaultPlaybackRate||1;
+    const p=el.play();if(p&&p.catch)p.catch(()=>fin(false));
   });
-  $('#voice').innerHTML = voices.length 
-    ? voices.map(v=>`<option value="${v.voiceURI}">${/natural|neural|online/i.test(v.name)?'⭐ ':''}${esc(v.name)}</option>`).join('') 
-    : '<option value="">(Sin voz para este idioma)</option>';
 }
+// pieces=[{text,onProg(p 0..1)}]; warmText=primer trozo de lo siguiente (se precarga). Devuelve false si falla.
+async function playOnlineList(pieces,lang,rate,cancelled,warmText){
+  if(!pieces.length)return true;
+  let ei=ttsEls.indexOf(onlineEl);ei=ei<0?0:1-ei;
+  if(warmed&&warmed.lang===lang&&warmed.rate===rate&&warmed.text===pieces[0].text){ei=warmed.ei}
+  else olSet(ttsEls[ei],pieces[0].text,lang,rate);
+  warmed=null;
+  for(let i=0;i<pieces.length;i++){
+    if(cancelled())return true;
+    const el=ttsEls[ei],other=ttsEls[1-ei];
+    const nextText=i+1<pieces.length?pieces[i+1].text:warmText;
+    if(nextText)olSet(other,nextText,lang,rate);
+    let ok=await olPlay(el,pieces[i].onProg,cancelled);
+    if(cancelled())return true;
+    if(!ok){ // reintento por la vía alternativa
+      olSet(el,pieces[i].text,lang,rate,true);
+      ok=await olPlay(el,pieces[i].onProg,cancelled);
+      if(cancelled())return true;
+      if(!ok)return false;
+      onlineAlt=!onlineAlt;
+    }
+    if(i+1===pieces.length&&warmText)warmed={text:warmText,lang,rate,ei:1-ei};
+    ei=1-ei;
+  }
+  return true;
+}
+function stopOnline(){
+  warmed=null;const f=onlineFin;onlineFin=null;
+  ttsEls.forEach(e=>{try{e.pause()}catch(x){}});
+  if(f)f(true);
+}
+function audioPause(){try{if(onlineFin&&onlineEl)onlineEl.pause()}catch(e){}}
+function audioResume(){try{if(onlineFin&&onlineEl){const p=onlineEl.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+// Los móviles solo dejan reproducir audio tras un toque: se "desbloquean" los elementos en el primer clic en Leer.
+function unlockOnline(){
+  ttsEls.forEach(e=>{if(e._u)return;e._u=1;try{e.src=SILENT_WAV;const p=e.play();if(p&&p.catch)p.catch(()=>{})}catch(x){}});
+}
+function notifyOnline(){if(window._olNote)return;window._olNote=1;toast(T(ONLINE_NOTE),4500)}
 
-// Voces IA de Gemini (admiten euskera, catalán, gallego y muchos idiomas más)
-const GEMINI_VOICES=[['Kore','Firme'],['Puck','Animada'],['Charon','Informativa'],['Zephyr','Brillante'],['Aoede','Desenfadada'],['Leda','Juvenil'],['Orus','Firme'],['Fenrir','Excitable'],['Callirrhoe','Tranquila'],['Sulafat','Cálida'],['Achernar','Suave'],['Gacrux','Madura'],['Algieba','Suave'],['Despina','Suave'],['Erinome','Clara'],['Iapetus','Clara'],['Umbriel','Relajada'],['Sadaltager','Informada'],['Vindemiatrix','Amable'],['Achird','Amistosa'],['Laomedeia','Animada'],['Enceladus','Susurrante'],['Algenib','Grave'],['Schedar','Uniforme'],['Zubenelgenubi','Informal'],['Pulcherrima','Directa'],['Alnilam','Firme'],['Autonoe','Brillante'],['Sadachbia','Vivaz'],['Rasalgethi','Informativa']];
-const isNatural=v=>/natural|neural|online/i.test(v.name);
-const sysRank=(v,l)=>(v.lang.replace('_','-').toLowerCase()===l.toLowerCase()?4:0)+(isNatural(v)?8:0)+(/google/i.test(v.name)?2:0)+(v.localService?0:1);
-function sysVoicesFor(l){
-  const pre=l.slice(0,2).toLowerCase();
-  return speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(pre)).sort((a,b)=>sysRank(b,l)-sysRank(a,l));
+const _vnat=v=>/natural|neural|online/i.test(v.name);
+const _vnorm=v=>v.lang.replace('_','-');
+function sysVoicesFor(lang){
+  const pre=(lang||'').slice(0,2).toLowerCase();
+  const sc=v=>(_vnorm(v)===lang?4:0)+(_vnat(v)?2:0)+(/google/i.test(v.name)?1:0);
+  return speechSynthesis.getVoices().filter(v=>_vnorm(v).toLowerCase().startsWith(pre)).sort((x,y)=>sc(y)-sc(x));
 }
-function updateRVoices(){
-  const l=$('#rlang').value,sel=$('#rvoice');
-  let prev=sel.value;
-  if(!prev){try{prev=localStorage.getItem('eki_rvoice')||''}catch(e){}}
-  const sys=sysVoicesFor(l),nat=sys.filter(isNatural),rest=sys.filter(v=>!isNatural(v));
-  const opt=(val,txt)=>`<option value="${esc(val)}">${esc(txt)}</option>`;
-  let h='';
-  if(nat.length)h+='<optgroup label="⭐ Voces naturales del dispositivo">'+nat.map(v=>opt('sys:'+v.voiceURI,'⭐ '+v.name)).join('')+'</optgroup>';
-  if(K.some(k=>k.p==='gemini'))h+='<optgroup label="⭐ Voces IA (Gemini)">'+GEMINI_VOICES.map(([n,d])=>opt('ai:'+n,'⭐ IA · '+n+' ('+d+')')).join('')+'</optgroup>';
-  if(rest.length)h+='<optgroup label="Voces del dispositivo">'+rest.map(v=>opt('sys:'+v.voiceURI,v.name)).join('')+'</optgroup>';
-  if(!h)h='<option value="">(Sin voces del dispositivo. Añade una clave Gemini en 🔑 para usar voces IA)</option>';
-  sel.innerHTML=h;
+function fillVoiceSelect(sel,lang){
+  const prev=sel.value,sys=sysVoicesFor(lang);
+  let h=sys.map(v=>`<option value="${esc(v.voiceURI)}">${_vnat(v)?'⭐ ':''}${esc(v.name)}</option>`).join('');
+  if(onlineVoiceFor(lang))h+=`<option value="online:${esc(lang.slice(0,2).toLowerCase())}">${esc(T(ONLINE_LABEL))}</option>`;
+  sel.innerHTML=h||`<option value="">${esc(T('(Sin voz)'))}</option>`;
   if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+  return sys;
 }
-$('#rvoice').addEventListener('change',()=>{try{localStorage.setItem('eki_rvoice',$('#rvoice').value)}catch(e){}});
-// Chrome carga las voces de forma asíncrona: reintentar unos segundos
-(()=>{let t=0;const id=setInterval(()=>{if(speechSynthesis.getVoices().length||++t>12){clearInterval(id)}updateRVoices()},500)})();
+function loadVoices(){voices=fillVoiceSelect($('#voice'),$('#langSel').value)}
+function updateRVoices(){fillVoiceSelect($('#rvoice'),$('#rlang').value)}
 
-speechSynthesis.onvoiceschanged=()=>{ loadVoices(); updateRVoices(); };
+speechSynthesis.onvoiceschanged=()=>{loadVoices();updateRVoices()};
 $('#langSel').onchange=loadVoices;
 $('#rlang').onchange=updateRVoices;
-loadVoices();
-updateRVoices();
+loadVoices();updateRVoices();
+// Safari/Firefox a veces no avisan cuando cargan las voces: se vuelve a mirar unos segundos.
+(function(){let n0=speechSynthesis.getVoices().length,k=0;const t=setInterval(()=>{const n=speechSynthesis.getVoices().length;if(n!==n0){n0=n;loadVoices();updateRVoices()}if(++k>24)clearInterval(t)},500)})();
+// Idioma de lectura por defecto = idioma de la interfaz (a menos que la persona haya elegido otro antes)
+(function(){
+  const map={es:'es-ES',eu:'eu-ES',fr:'fr-FR',en:'en-US'};
+  let vl=null;try{vl=localStorage.getItem('eki_vlang')}catch(e){}
+  vl=vl||map[uiLang];
+  [$('#langSel'),$('#rlang')].forEach(s=>{if(vl&&[...s.options].some(o=>o.value===vl))s.value=vl;
+    s.addEventListener('change',()=>{try{localStorage.setItem('eki_vlang',s.value)}catch(e){}})});
+  loadVoices();updateRVoices();
+})();
 
 // ── MODO LECTURA CON IA ──
 function rstyle(){
@@ -1206,7 +1478,7 @@ function rstyle(){
 ['#rs','#rl','#rh','#rf','#rc2'].forEach(s=>$(s).oninput=rstyle);rstyle();
 
 async function readerText(){
-  $('#rtitle').textContent=`Pág ${cur} / ${pdf.numPages}`;
+  $('#rtitle').textContent=Tf('Pág {0} / {1}',cur,pdf.numPages);
   
   if (readerTextCache[cur] !== undefined) {
     $('#rtext').value = readerTextCache[cur];
@@ -1216,7 +1488,7 @@ async function readerText(){
     t.items.forEach(i=>s+=i.str+(i.hasEOL?'\n':' '));
     s=s.replace(/ +\n/g,'\n').trim();
     
-    if(!s) s = '(No se detectó texto en esta página. Pulsa "Extraer texto con IA").';
+    if(!s) s = T('(No se detectó texto en esta página. Pulsa "Extraer texto con IA").');
     
     readerTextCache[cur] = s;
     $('#rtext').value = s;
@@ -1258,31 +1530,31 @@ async function translateText(txt,target,onProgress){
     onProgress&&onProgress(i+1,chunks.length);
     const prompt=`You are a professional translator. Translate the following text into ${target}. Produce a natural, fluent, idiomatic translation, as a native speaker would write it, not a word-for-word one. Preserve the meaning, tone, paragraph breaks and line breaks. Keep proper names, numbers and dates unchanged. If part of the text is already in ${target}, leave it as is. Do not add notes, explanations, quotes or markdown. Output ONLY the translation.\n\nTEXT:\n${chunks[i]}`;
     const out=(await ai(prompt)).replace(/^```\w*\n?|\n?```$/g,'').trim();
-    if(!out)throw new Error('La IA devolvió una traducción vacía.');
+    if(!out)throw new Error(T('La IA devolvió una traducción vacía.'));
     res.push(out);
   }
   return res.join('\n\n');
 }
 $('#transBtn').onclick=async()=>{
   const cur0=cur,btn=$('#transBtn');
-  if(!K.length){toast('Para traducir, añade primero una clave de IA.',3500);return $('#keyBtn').click()}
+  if(!K.length){toast(T('Para traducir, añade primero una clave de IA.'),3500);return $('#keyBtn').click()}
   const src=readerOrig[cur0]!==undefined?readerOrig[cur0]:$('#rtext').value;
-  if(!src.trim()||/^\(No se detect/.test(src))return toast('No hay texto para traducir. Usa "Extraer texto con IA" primero.',4000);
+  if(!src.trim()||/^\((No se detect|Ez da testurik|Aucun texte|No text detected)/.test(src))return toast(T('No hay texto para traducir. Usa "Extraer texto con IA" primero.'),4000);
   const code=$('#tlang').value,target=langName(code);
   stopR();
   btn.disabled=true;$('#tlang').disabled=true;
   const label=btn.textContent;
   try{
-    const out=await translateText(src,target,(i,n)=>{btn.textContent=n>1?`⏳ Traduciendo ${i}/${n}…`:'⏳ Traduciendo…'});
+    const out=await translateText(src,target,(i,n)=>{btn.textContent=n>1?Tf('⏳ Traduciendo {0}/{1}…',i,n):T('⏳ Traduciendo…')});
     if(readerOrig[cur0]===undefined)readerOrig[cur0]=src;
     readerTextCache[cur0]=out;
     if(cur===cur0){$('#rtext').value=out;$('#rtext').scrollTop=0}
     // la voz del modo lectura pasa al idioma traducido
     const rl=$('#rlang');if([...rl.options].some(o=>o.value===code)){rl.value=code;updateRVoices()}
     updateTransUI();
-    toast(`✅ Traducido a ${target}.`);
+    toast(Tf('✅ Traducido a {0}.',target));
   }catch(e){
-    toast('Error al traducir: '+(e.message||e),5000);
+    toast(T('Error al traducir: ')+(e.message||e),5000);
   }finally{
     btn.disabled=false;$('#tlang').disabled=false;btn.textContent=label;
   }
@@ -1294,13 +1566,13 @@ $('#origBtn').onclick=()=>{
   $('#rtext').value=readerOrig[cur];
   delete readerOrig[cur];
   updateTransUI();
-  toast('Texto original restaurado.');
+  toast(T('Texto original restaurado.'));
 };
 
 $('#extractBtn').onclick = async () => {
   if(!K.length) return $('#keyBtn').click();
   try {
-    $('#extractBtn').textContent = '⏳ Reconociendo...';
+    $('#extractBtn').textContent = T('⏳ Reconociendo...');
     $('#extractBtn').disabled = true;
     
     const p = await pdf.getPage(cur);
@@ -1314,11 +1586,11 @@ $('#extractBtn').onclick = async () => {
     readerTextCache[cur] = txt;
     $('#rtext').value = txt;
     delete readerOrig[cur];updateTransUI();
-    toast('✅ Texto extraído correctamente.');
+    toast(T('✅ Texto extraído correctamente.'));
   } catch(e) {
-    toast('Error de IA: ' + e.message, 5000);
+    toast(T('Error de IA: ') + e.message, 5000);
   } finally {
-    $('#extractBtn').textContent = '✨ Extraer texto con IA';
+    $('#extractBtn').textContent = T('✨ Extraer texto con IA');
     $('#extractBtn').disabled = false;
   }
 };
@@ -1350,9 +1622,10 @@ function stopR(){
   rTok++;
   speechSynthesis.cancel();
   if(window._curAudio) { window._curAudio.pause(); window._curAudio = null; }
+  stopOnline();
   rSpeaking=false;
   rPaused=false;
-  $('#playR').textContent='▶ Leer';
+  $('#playR').textContent=T('▶ Leer');
   $('#rtext').style.display='block';
   $('#rhighlight').style.display='none';
 }
@@ -1360,19 +1633,19 @@ $('#stopR').onclick = stopR;
 
 $('#playR').onclick = () => {
   const txt = $('#rtext').value;
-  if(!txt.trim()) return toast('No hay texto para leer');
+  if(!txt.trim()) return toast(T('No hay texto para leer'));
 
   if (rSpeaking) {
     if (rPaused) {
       speechSynthesis.resume();
-      if(window._curAudio) window._curAudio.play();
+      if(window._curAudio&&!window._curAudio.ended) window._curAudio.play(); audioResume();
       rPaused = false;
-      $('#playR').textContent = '⏸ Pausar';
+      $('#playR').textContent = T('⏸ Pausar');
     } else {
       speechSynthesis.pause();
-      if(window._curAudio) window._curAudio.pause();
+      if(window._curAudio) window._curAudio.pause(); audioPause();
       rPaused = true;
-      $('#playR').textContent = '▶ Continuar';
+      $('#playR').textContent = T('▶ Continuar');
     }
     return;
   }
@@ -1381,15 +1654,16 @@ $('#playR').onclick = () => {
   const my = ++rTok;
   rSpeaking = true;
   rPaused = false;
-  $('#playR').textContent = '⏸ Pausar';
+  $('#playR').textContent = T('⏸ Pausar');
 
   // Leer los valores de los controles del modo lectura
   const lang = $('#rlang').value;
-  const voiceSel = $('#rvoice').value||'';
+  const voiceName = $('#rvoice').value;
   const rate = +$('#rrate').value;
-  const aiVoice = voiceSel.startsWith('ai:') && K.some(k => k.p === 'gemini') ? voiceSel.slice(3) : null;
-  const sysURI = voiceSel.startsWith('sys:') ? voiceSel.slice(4) : '';
-  let aiFailed = false;
+  const useAI = $('#useAI').checked && K.some(k => k.p === 'gemini');
+  const sysV0 = speechSynthesis.getVoices().find(x => x.voiceURI === voiceName);
+  const onlineMode = !useAI && !sysV0 && !!onlineVoiceFor(lang);
+  if (onlineVoiceFor(lang)) unlockOnline();
 
   // Preparar el resaltador
   $('#rtext').style.display = 'none';
@@ -1420,33 +1694,19 @@ $('#playR').onclick = () => {
     }
   };
 
-  // Agrupar frases en bloques de ~280 caracteres: menos peticiones y mejor entonación
   const chunks = [];
-  let grp = null;
   for (const m of txt.matchAll(/[^.!?…。\n]+[!?…。]*["»”)\]]*/g)) {
-    if (!m[0].trim()) continue;
-    const a = m.index, b = m.index + m[0].length;
-    if (grp && (b - grp.a) <= 280) grp.b = b; else { grp = { a, b }; chunks.push(grp); }
+    if (m[0].trim()) chunks.push({ a: m.index, b: m.index + m[0].length });
   }
   if (!chunks.length) chunks.push({ a: 0, b: txt.length });
 
-  // Precarga del audio IA del siguiente bloque mientras suena el actual
-  const pre = {};
-  const getAudio = (i) => {
-    if (i >= chunks.length) return null;
-    if (!pre[i]) { pre[i] = callTTSAny(txt.slice(chunks[i].a, chunks[i].b), { voice: aiVoice, lang }); pre[i].catch(() => {}); }
-    return pre[i];
-  };
-
-  const speakChunk = async (chunk, i) => {
+  const speakChunk = async (chunk) => {
     if (rTok !== my) return;
     const chunkText = txt.slice(chunk.a, chunk.b);
 
-    if (aiVoice && !aiFailed) {
+    if (useAI) {
       try {
-        const pending = getAudio(i);
-        getAudio(i + 1);
-        const url = await pending;
+        const url = await callTTS(K.find(k=>k.p==='gemini'), chunkText, {voice: 'Kore', lang});
         if (rTok !== my) return;
         const a = new Audio(url);
         window._curAudio = a;
@@ -1460,17 +1720,22 @@ $('#playR').onclick = () => {
         await new Promise(res => { a.onended = res; a.onerror = res; a.play().catch(res); });
         return;
       } catch (e) {
-        aiFailed = true;
-        toast('La voz IA falló (' + (e && e.msg ? e.msg : 'error') + '). Uso la voz del dispositivo…', 3500);
+        toast(T('Fallo en voz IA, usando voz del sistema...'), 2000);
       }
     }
 
+    const v = speechSynthesis.getVoices().find(x => x.voiceURI === voiceName);
+    if (!v && onlineVoiceFor(lang)) {
+      notifyOnline();
+      const pcs = splitForTTS(chunkText).map(pc => ({ text: pc.t, onProg: p => { const pos = chunk.a + pc.a + p * (pc.b - pc.a); let wi = 0; while (wi < words.length && words[wi].e <= pos) wi++; mark(wi); } }));
+      const ok = await playOnlineList(pcs, lang, rate, () => rTok !== my);
+      if (!ok && rTok === my) { toast(T(ONLINE_ERR), 5000); stopR(); }
+      return;
+    }
     return new Promise((res) => {
       const u = new SpeechSynthesisUtterance(chunkText);
       u.rate = rate;
       u.lang = lang;
-      const all = speechSynthesis.getVoices();
-      const v = all.find(x => x.voiceURI === sysURI) || sysVoicesFor(lang)[0];
       if (v) u.voice = v;
 
       u.onboundary = (e) => {
@@ -1486,35 +1751,25 @@ $('#playR').onclick = () => {
   };
 
   (async () => {
-    for (let i = 0; i < chunks.length; i++) {
+    if (onlineMode) { // voz en línea: se reproduce todo el texto de seguido, precargando el trozo siguiente
+      notifyOnline();
+      const pcs = splitForTTS(txt).map(pc => ({ text: pc.t, onProg: p => { const pos = pc.a + p * (pc.b - pc.a); let wi = 0; while (wi < words.length && words[wi].e <= pos) wi++; mark(wi); } }));
+      mark(0);
+      const ok = await playOnlineList(pcs, lang, rate, () => rTok !== my);
+      if (!ok && rTok === my) toast(T(ONLINE_ERR), 5000);
+      if (rTok === my) stopR();
+      return;
+    }
+    for (const c of chunks) {
       if (rTok !== my) break;
-      await speakChunk(chunks[i], i);
+      await speakChunk(c);
     }
     if (rTok === my) stopR();
   })();
 };
 
-// Prueba cada clave Gemini disponible (y un modelo TTS alternativo si el principal no existe)
-async function callTTSAny(text, t){
-  const ks = K.filter(k => k.p === 'gemini');
-  if (!ks.length) throw { msg: 'falta una clave de Gemini' };
-  let last;
-  for (const k of ks) {
-    if (k.until > Date.now()) continue;
-    for (const model of ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']) {
-      try { return await callTTS(k, text, t, model); }
-      catch (e) {
-        last = e;
-        if ([429, 402].includes(e.status) || /quota|limit|exhaust/i.test(e.msg || '')) { k.until = Date.now() + 2 * 60000; ksave(); break; }
-        if (![400, 404].includes(e.status)) break;
-      }
-    }
-  }
-  throw last || { msg: 'ninguna clave Gemini disponible' };
-}
-
-async function callTTS(k, text, t, model){
-  const TTSM=model||'gemini-3.1-flash-tts-preview';
+async function callTTS(k, text, t){
+  const TTSM='gemini-3.1-flash-tts-preview';
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TTSM}:generateContent?key=${k.key}`,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -1563,7 +1818,7 @@ function safe(str){
 }
 async function saveReaderPdf(){
   const text=$('#rtext').value;
-  if(!text.trim())return alert('No hay texto para guardar.');
+  if(!text.trim())return alert(T('No hay texto para guardar.'));
   const{PDFDocument,rgb,StandardFonts}=PDFLib,o=readerOpts();
   const doc=await PDFDocument.create();
   const font=await doc.embedFont(StandardFonts.Helvetica);
@@ -1584,7 +1839,7 @@ async function saveReaderPdf(){
   }
   downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),fname.replace(/\.pdf$/i,'')+'-texto.pdf');
 }
-$('#saveR').onclick=async()=>{try{await saveReaderPdf()}catch(e){alert('Error al guardar el PDF: '+e.message)}};
+$('#saveR').onclick=async()=>{try{await saveReaderPdf()}catch(e){alert(T('Error al guardar el PDF: ')+e.message)}};
 
 // Generador mínimo de .docx (ZIP sin compresión, sin librerías externas)
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1625,9 +1880,9 @@ function makeDocx(text,o){
 $('#saveW').onclick=()=>{
   try{
     const text=$('#rtext').value;
-    if(!text.trim())return alert('No hay texto para guardar.');
+    if(!text.trim())return alert(T('No hay texto para guardar.'));
     downloadBlob(makeDocx(text,readerOpts()),fname.replace(/\.pdf$/i,'')+'-texto.docx');
-  }catch(e){alert('Error al guardar el documento: '+e.message)}
+  }catch(e){alert(T('Error al guardar el documento: ')+e.message)}
 };
 
 async function makePdf(){
@@ -1669,14 +1924,14 @@ async function makePdf(){
 const outName=()=>fname.replace(/\.pdf$/i,'')+'-anotado.pdf';
 $('#saveB').onclick=async()=>{
   try{const u=await makePdf(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=outName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-  catch(e){alert('No se pudo guardar: '+e.message)}
+  catch(e){alert(T('No se pudo guardar: ')+e.message)}
 };
 $('#shareB').onclick=async()=>{
   try{
     const f=new File([await makePdf()],outName(),{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});
-    else{$('#saveB').click();alert('Este navegador no admite compartir archivos; se ha descargado el PDF.')}
-  }catch(e){if(e.name!=='AbortError')alert('No se pudo compartir: '+e.message)}
+    else{$('#saveB').click();alert(T('Este navegador no admite compartir archivos; se ha descargado el PDF.'))}
+  }catch(e){if(e.name!=='AbortError')alert(T('No se pudo compartir: ')+e.message)}
 };
 
 addEventListener('keydown',e=>{
@@ -1705,6 +1960,22 @@ addEventListener('keydown',e=>{
   else return;
   e.preventDefault();
 });
+
+// ── Móvil / tablet ──
+$('#rcfg').onclick=()=>{const b=$('.rbar'),o=b.classList.toggle('open');$('#rcfg').setAttribute('aria-expanded',o)};
+// Si cambia el tamaño o se gira el dispositivo, se recoge el panel de ajustes del modo lectura
+matchMedia(MOBILE_MQ).addEventListener&&matchMedia(MOBILE_MQ).addEventListener('change',e=>{if(!e.matches){$('.rbar').classList.remove('open');$('#rcfg').setAttribute('aria-expanded','false')}});
+
+// Al cambiar de idioma de la interfaz se refrescan los textos que se generan por código
+function refreshDynamicUI(){
+  try{
+    $('#play').textContent=speaking?(paused?T('▶ Continuar'):T('⏸ Pausar')):T('▶ Leer');
+    $('#playR').textContent=rSpeaking?(rPaused?T('▶ Continuar'):T('⏸ Pausar')):T('▶ Leer');
+    if(pdf)$('#rtitle').textContent=Tf('Pág {0} / {1}',cur,pdf.numPages);
+    loadVoices();updateRVoices();
+    if(!$('#aiModal').hidden)renderKeys();
+  }catch(e){}
+}
 </script>
 </body>
 </html>
