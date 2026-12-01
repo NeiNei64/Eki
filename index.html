@@ -25,6 +25,9 @@ nav a{color:var(--text-muted);text-decoration:none;font-size:.875rem;font-weight
 .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden}
 .hero::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(59,130,246,.15) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;top:50%;left:50%;width:min(92vmin,820px);aspect-ratio:1;transform:translate(-50%,-50%);background:url('icon-512.png') center/contain no-repeat;opacity:.16;pointer-events:none;z-index:0;-webkit-mask-image:radial-gradient(circle at center,#000 38%,transparent 71%);mask-image:radial-gradient(circle at center,#000 38%,transparent 71%)}
+.hero>*{position:relative;z-index:1}
+.hero .upload-zone{background:rgba(15,23,42,.55);backdrop-filter:blur(3px)}
 .hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.375rem .875rem;background:var(--surface);border:1px solid var(--border);border-radius:9999px;font-size:.8125rem;color:var(--text-muted);margin-bottom:1.5rem;animation:fadeInUp .6s ease-out}
 .hero-badge::before{content:'';width:8px;height:8px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
 .hero h1{font-size:clamp(2.5rem,5vw,4rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;max-width:800px;margin-bottom:1.25rem;animation:fadeInUp .6s ease-out .1s both}
@@ -98,6 +101,9 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 .rbox{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden}
 .rbar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.75rem 1.5rem;border-bottom:1px solid var(--border);font-size:.85rem;background:var(--surface);flex-shrink:0}
 .rbar select, .rbar input[type=range] {max-width:130px;}
+.rbar{max-height:34vh;overflow-y:auto}
+.rfoot{max-height:30vh;overflow-y:auto}
+#rtext{min-height:30vh;cursor:text;user-select:text;-webkit-user-select:text}
 
 #rtext{flex:1;width:100%;height:100%;padding:2rem 4rem;border:none;outline:none;resize:none;font-family:Verdana,Arial,sans-serif;white-space:pre-wrap;word-spacing:.15em;overflow-y:auto;font-size:22px;line-height:1.8}
 .rt-dark{background:#0f172a;color:#f1f5f9}.rt-cream{background:#fbf3d9;color:#2b2b2b}.rt-white{background:#fff;color:#000}.rt-yel{background:#000;color:#ffe600}
@@ -105,7 +111,13 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 .rbar .tb.go{background:var(--primary);border-color:var(--primary);color:#fff}
 .rbar .tb.go:hover{background:var(--primary-hover)}
 
+.tgrp{display:flex;gap:4px;align-items:center;background:var(--bg);padding:4px 8px;border-radius:8px;border:1px solid var(--border)}
+.tgrp select{width:120px;font-size:12px;padding:2px}
+#transBtn{background:#a855f7;border-color:#a855f7;color:#fff}
+#transBtn:hover{background:#9333ea}
+#transBtn:disabled{opacity:.6;cursor:wait}
 @media(max-width:700px){
+  .hero::after{opacity:.12;width:120vmin}
   header{padding:.6rem 1rem}nav a:not(.btn){display:none}.grp+.grp{border:0;padding:0}
   .install-banner{left:1rem;right:1rem;bottom:1rem}
   #rtext{padding:1rem;font-size:18px}
@@ -246,7 +258,7 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
       <button class="btn btn-outline" style="padding:0.2rem 0.5rem" onclick="$('#aiModal').hidden=true">✕</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:0.85rem;color:var(--text-muted)">Las claves se guardan de forma segura en tu navegador. Si usas varias, se alternarán automáticamente si una falla.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted)">Las claves se guardan en tu dispositivo y permanecen de una sesión a otra (solo se borran si pulsas ✕). Si usas varias, se alternarán automáticamente si una falla.</p>
       
       <div id="keyList" class="key-list"></div>
 
@@ -306,28 +318,54 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
           <option value="eu-ES">Euskara</option>
           <option value="en-US">English</option>
           <option value="de-DE">Deutsch</option>
+          <option value="it-IT">Italiano</option>
+          <option value="pt-BR">Português</option>
+          <option value="ca-ES">Català</option>
+          <option value="gl-ES">Galego</option>
+          <option value="nl-NL">Nederlands</option>
+          <option value="ru-RU">Русский</option>
+          <option value="ar-SA">العربية</option>
+          <option value="zh-CN">中文</option>
+          <option value="ja-JP">日本語</option>
         </select>
-        <select id="rvoice" style="width:120px; font-size:12px; padding:2px;"></select>
+        <select id="rvoice" style="width:170px; font-size:12px; padding:2px;" title="Voz (⭐ = voz natural)"></select>
         <input type="range" id="rrate" min=".5" max="2" step=".1" value="1" style="width:60px; margin:0;" title="Velocidad">
       </div>
 
       <div style="margin-left:auto; display:flex; gap:6px; align-items:center">
-        <label style="font-size:12px; display:flex; align-items:center; gap:4px">
-          <input type="checkbox" id="useAI" checked> Voz IA (Gemini)
-        </label>
         <button class="tb go" id="playR">▶ Leer</button>
         <button class="tb" id="stopR">⏹</button>
         <button class="tb" id="rx" style="background:var(--danger);border-color:var(--danger);color:#fff">Cerrar ✕</button>
       </div>
     </div>
-    <div style="flex:1; display:flex; flex-direction:column; position:relative; overflow:hidden;">
+    <div style="flex:1; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden;">
       <textarea id="rtext" class="rt-dark" tabindex="0" spellcheck="false"></textarea>
       <div id="rhighlight" style="display:none; position:absolute; inset:0; padding:2rem 4rem; font-family:Verdana,Arial,sans-serif; white-space:pre-wrap; word-spacing:.15em; overflow-y:auto; font-size:22px; line-height:1.8;"></div>
     </div>
-    <div style="padding:.75rem 1.5rem;background:var(--surface-2);text-align:right;border-top:1px solid var(--border);flex-shrink:0; display:flex; justify-content:space-between; align-items:center">
-      <div>
+    <div class="rfoot" style="padding:.75rem 1.5rem;background:var(--surface-2);text-align:right;border-top:1px solid var(--border);flex-shrink:0; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button class="tb" id="extractBtn" style="background:var(--primary);border-color:var(--primary);color:#fff">✨ Extraer texto con IA</button>
-        <small style="color:var(--text-muted); margin-left:8px">(Requiere claves en la barra superior)</small>
+      <!-- TRADUCCIÓN -->
+      <div class="tgrp" role="group" aria-label="Traducir el texto">
+        <select id="tlang" title="Idioma al que traducir">
+          <option value="es-ES">Español</option>
+          <option value="en-US">English</option>
+          <option value="fr-FR">Français</option>
+          <option value="eu-ES">Euskara</option>
+          <option value="de-DE">Deutsch</option>
+          <option value="it-IT">Italiano</option>
+          <option value="pt-BR">Português</option>
+          <option value="ca-ES">Català</option>
+          <option value="gl-ES">Galego</option>
+          <option value="nl-NL">Nederlands</option>
+          <option value="ru-RU">Русский</option>
+          <option value="ar-SA">العربية</option>
+          <option value="zh-CN">中文</option>
+          <option value="ja-JP">日本語</option>
+        </select>
+        <button class="tb" id="transBtn" title="Traducir el texto de esta página con IA">🌐 Traducir</button>
+        <button class="tb" id="origBtn" title="Volver al texto original" hidden>↩ Original</button>
+      </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
         <button class="tb go" id="saveW" title="Documento editable: Word, Google Docs, LibreOffice / OpenOffice" style="background:var(--success);border-color:var(--success);color:#04210f;padding:.5rem 1rem;">📝 Guardar Word editable (.docx)</button>
@@ -363,10 +401,40 @@ const PROVIDERS = {
   openai: { name: 'OpenAI Comp.', base: '', model: '' }
 };
 
-let K=[];try{K=JSON.parse(localStorage.getItem('eki_ai_keys')||'[]')}catch(e){}
-const ksave=()=>{try{localStorage.setItem('eki_ai_keys',JSON.stringify(K))}catch(e){}};
+// Las claves se guardan por duplicado (localStorage + IndexedDB) y se pide almacenamiento persistente,
+// para que el navegador no las borre entre sesiones.
+const KEYS_ID='eki_ai_keys';
+let K=[];try{K=JSON.parse(localStorage.getItem(KEYS_ID)||'[]');if(!Array.isArray(K))K=[]}catch(e){K=[]}
+const idb={
+  db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{
+    try{const r=indexedDB.open('eki_store',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
+  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+};
+const ksave=()=>{
+  const json=JSON.stringify(K);
+  try{localStorage.setItem(KEYS_ID,json)}catch(e){}
+  idb.set(KEYS_ID,json).catch(()=>{});
+};
+(async()=>{
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  try{
+    const raw=await idb.get(KEYS_ID);
+    const saved=raw?JSON.parse(raw):[];
+    if(Array.isArray(saved)){
+      let changed=false;
+      saved.forEach(k=>{if(k&&k.key&&!K.some(x=>x.p===k.p&&x.key===k.key)){K.push(k);changed=true}});
+      if(changed){ksave();if(typeof renderKeys==='function')renderKeys()}
+      else if(K.length&&!saved.length)ksave();
+    }
+  }catch(e){}
+})();
 
 function renderKeys() {
+  try{updateRVoices()}catch(e){}
   const list = $('#keyList');
   if (K.length === 0) {
     list.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:10px">No hay claves configuradas.</div>';
@@ -477,7 +545,7 @@ async function loadFile(f){
   }catch(e){alert('No se pudo abrir el archivo: '+e.message)}
 }
 async function openBytes(u8,name){
-  stopTTS();stopR();bytes=u8.slice();fname=name;readerTextCache={};
+  stopTTS();stopR();bytes=u8.slice();fname=name;readerTextCache={};readerOrig={};
   pdf=await pdfjsLib.getDocument({data:u8.slice()}).promise;
   key='eki:'+name+':'+u8.length;
   try{anns=JSON.parse(localStorage.getItem(key)||'{}')}catch{anns={}}
@@ -1087,21 +1155,31 @@ function loadVoices(){
     : '<option value="">(Sin voz para este idioma)</option>';
 }
 
-function updateRVoices(){
-  const l = $('#rlang').value;
-  const pre = l.slice(0,2);
-  const sysVoices = speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(pre));
-  const sel = $('#rvoice');
-  
-  if(l === 'eu-ES') {
-    sel.innerHTML = sysVoices.length 
-      ? sysVoices.map(v=>`<option value="${v.voiceURI}">${esc(v.name)}</option>`).join('') 
-      : '<option value="">(No hay voces de Euskera en este dispositivo)</option>';
-  } else {
-    sel.innerHTML = sysVoices.map(v=>`<option value="${v.voiceURI}">${esc(v.name)}</option>`).join('');
-    if(!sysVoices.length) sel.innerHTML = '<option value="">(Sin voz)</option>';
-  }
+// Voces IA de Gemini (admiten euskera, catalán, gallego y muchos idiomas más)
+const GEMINI_VOICES=[['Kore','Firme'],['Puck','Animada'],['Charon','Informativa'],['Zephyr','Brillante'],['Aoede','Desenfadada'],['Leda','Juvenil'],['Orus','Firme'],['Fenrir','Excitable'],['Callirrhoe','Tranquila'],['Sulafat','Cálida'],['Achernar','Suave'],['Gacrux','Madura'],['Algieba','Suave'],['Despina','Suave'],['Erinome','Clara'],['Iapetus','Clara'],['Umbriel','Relajada'],['Sadaltager','Informada'],['Vindemiatrix','Amable'],['Achird','Amistosa'],['Laomedeia','Animada'],['Enceladus','Susurrante'],['Algenib','Grave'],['Schedar','Uniforme'],['Zubenelgenubi','Informal'],['Pulcherrima','Directa'],['Alnilam','Firme'],['Autonoe','Brillante'],['Sadachbia','Vivaz'],['Rasalgethi','Informativa']];
+const isNatural=v=>/natural|neural|online/i.test(v.name);
+const sysRank=(v,l)=>(v.lang.replace('_','-').toLowerCase()===l.toLowerCase()?4:0)+(isNatural(v)?8:0)+(/google/i.test(v.name)?2:0)+(v.localService?0:1);
+function sysVoicesFor(l){
+  const pre=l.slice(0,2).toLowerCase();
+  return speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(pre)).sort((a,b)=>sysRank(b,l)-sysRank(a,l));
 }
+function updateRVoices(){
+  const l=$('#rlang').value,sel=$('#rvoice');
+  let prev=sel.value;
+  if(!prev){try{prev=localStorage.getItem('eki_rvoice')||''}catch(e){}}
+  const sys=sysVoicesFor(l),nat=sys.filter(isNatural),rest=sys.filter(v=>!isNatural(v));
+  const opt=(val,txt)=>`<option value="${esc(val)}">${esc(txt)}</option>`;
+  let h='';
+  if(nat.length)h+='<optgroup label="⭐ Voces naturales del dispositivo">'+nat.map(v=>opt('sys:'+v.voiceURI,'⭐ '+v.name)).join('')+'</optgroup>';
+  if(K.some(k=>k.p==='gemini'))h+='<optgroup label="⭐ Voces IA (Gemini)">'+GEMINI_VOICES.map(([n,d])=>opt('ai:'+n,'⭐ IA · '+n+' ('+d+')')).join('')+'</optgroup>';
+  if(rest.length)h+='<optgroup label="Voces del dispositivo">'+rest.map(v=>opt('sys:'+v.voiceURI,v.name)).join('')+'</optgroup>';
+  if(!h)h='<option value="">(Sin voces del dispositivo. Añade una clave Gemini en 🔑 para usar voces IA)</option>';
+  sel.innerHTML=h;
+  if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+}
+$('#rvoice').addEventListener('change',()=>{try{localStorage.setItem('eki_rvoice',$('#rvoice').value)}catch(e){}});
+// Chrome carga las voces de forma asíncrona: reintentar unos segundos
+(()=>{let t=0;const id=setInterval(()=>{if(speechSynthesis.getVoices().length||++t>12){clearInterval(id)}updateRVoices()},500)})();
 
 speechSynthesis.onvoiceschanged=()=>{ loadVoices(); updateRVoices(); };
 $('#langSel').onchange=loadVoices;
@@ -1145,11 +1223,79 @@ async function readerText(){
   }
   
   $('#rtext').scrollTop=0;
+  updateTransUI();
 }
 
 $('#rtext').addEventListener('input', ()=>{
   readerTextCache[cur] = $('#rtext').value;
+  // si el usuario edita a mano, el "original" sigue siendo el de antes de traducir
 });
+
+// ── TRADUCCIÓN DEL TEXTO DEL MODO LECTURA (con IA) ──
+let readerOrig={};          // texto original por página, para poder volver atrás
+try{const t=localStorage.getItem('eki_tlang');if(t&&[...$('#tlang').options].some(o=>o.value===t))$('#tlang').value=t}catch(e){}
+$('#tlang').addEventListener('change',()=>{try{localStorage.setItem('eki_tlang',$('#tlang').value)}catch(e){}});
+const langName=c=>$('#tlang').querySelector(`option[value="${c}"]`)?.textContent||c;
+function updateTransUI(){$('#origBtn').hidden=readerOrig[cur]===undefined}
+function splitForTranslation(txt,max=3500){
+  const paras=txt.split(/(\n\s*\n)/),out=[];let buf='';
+  const push=()=>{if(buf.trim())out.push(buf);buf=''};
+  for(const part of paras){
+    if(buf.length+part.length>max&&buf)push();
+    if(part.length>max){ // párrafo enorme: cortar por frases
+      for(const sen of part.split(/(?<=[.!?…。])\s+/)){
+        if(buf.length+sen.length>max&&buf)push();
+        buf+=(buf?' ':'')+sen;
+      }
+    }else buf+=part;
+  }
+  push();
+  return out;
+}
+async function translateText(txt,target,onProgress){
+  const chunks=splitForTranslation(txt),res=[];
+  for(let i=0;i<chunks.length;i++){
+    onProgress&&onProgress(i+1,chunks.length);
+    const prompt=`You are a professional translator. Translate the following text into ${target}. Produce a natural, fluent, idiomatic translation, as a native speaker would write it, not a word-for-word one. Preserve the meaning, tone, paragraph breaks and line breaks. Keep proper names, numbers and dates unchanged. If part of the text is already in ${target}, leave it as is. Do not add notes, explanations, quotes or markdown. Output ONLY the translation.\n\nTEXT:\n${chunks[i]}`;
+    const out=(await ai(prompt)).replace(/^```\w*\n?|\n?```$/g,'').trim();
+    if(!out)throw new Error('La IA devolvió una traducción vacía.');
+    res.push(out);
+  }
+  return res.join('\n\n');
+}
+$('#transBtn').onclick=async()=>{
+  const cur0=cur,btn=$('#transBtn');
+  if(!K.length){toast('Para traducir, añade primero una clave de IA.',3500);return $('#keyBtn').click()}
+  const src=readerOrig[cur0]!==undefined?readerOrig[cur0]:$('#rtext').value;
+  if(!src.trim()||/^\(No se detect/.test(src))return toast('No hay texto para traducir. Usa "Extraer texto con IA" primero.',4000);
+  const code=$('#tlang').value,target=langName(code);
+  stopR();
+  btn.disabled=true;$('#tlang').disabled=true;
+  const label=btn.textContent;
+  try{
+    const out=await translateText(src,target,(i,n)=>{btn.textContent=n>1?`⏳ Traduciendo ${i}/${n}…`:'⏳ Traduciendo…'});
+    if(readerOrig[cur0]===undefined)readerOrig[cur0]=src;
+    readerTextCache[cur0]=out;
+    if(cur===cur0){$('#rtext').value=out;$('#rtext').scrollTop=0}
+    // la voz del modo lectura pasa al idioma traducido
+    const rl=$('#rlang');if([...rl.options].some(o=>o.value===code)){rl.value=code;updateRVoices()}
+    updateTransUI();
+    toast(`✅ Traducido a ${target}.`);
+  }catch(e){
+    toast('Error al traducir: '+(e.message||e),5000);
+  }finally{
+    btn.disabled=false;$('#tlang').disabled=false;btn.textContent=label;
+  }
+};
+$('#origBtn').onclick=()=>{
+  if(readerOrig[cur]===undefined)return;
+  stopR();
+  readerTextCache[cur]=readerOrig[cur];
+  $('#rtext').value=readerOrig[cur];
+  delete readerOrig[cur];
+  updateTransUI();
+  toast('Texto original restaurado.');
+};
 
 $('#extractBtn').onclick = async () => {
   if(!K.length) return $('#keyBtn').click();
@@ -1167,6 +1313,7 @@ $('#extractBtn').onclick = async () => {
     
     readerTextCache[cur] = txt;
     $('#rtext').value = txt;
+    delete readerOrig[cur];updateTransUI();
     toast('✅ Texto extraído correctamente.');
   } catch(e) {
     toast('Error de IA: ' + e.message, 5000);
@@ -1178,6 +1325,8 @@ $('#extractBtn').onclick = async () => {
 
 $('#readB').onclick=async()=>{
   if(!pdf)return;
+  stopR();
+  const rt=$('#rtext');rt.readOnly=false;rt.disabled=false;
   $('#reader').hidden=false;
   await readerText();
   $('#rtext').focus();
@@ -1236,9 +1385,11 @@ $('#playR').onclick = () => {
 
   // Leer los valores de los controles del modo lectura
   const lang = $('#rlang').value;
-  const voiceName = $('#rvoice').value;
+  const voiceSel = $('#rvoice').value||'';
   const rate = +$('#rrate').value;
-  const useAI = $('#useAI').checked && K.some(k => k.p === 'gemini');
+  const aiVoice = voiceSel.startsWith('ai:') && K.some(k => k.p === 'gemini') ? voiceSel.slice(3) : null;
+  const sysURI = voiceSel.startsWith('sys:') ? voiceSel.slice(4) : '';
+  let aiFailed = false;
 
   // Preparar el resaltador
   $('#rtext').style.display = 'none';
@@ -1269,19 +1420,33 @@ $('#playR').onclick = () => {
     }
   };
 
+  // Agrupar frases en bloques de ~280 caracteres: menos peticiones y mejor entonación
   const chunks = [];
+  let grp = null;
   for (const m of txt.matchAll(/[^.!?…。\n]+[!?…。]*["»”)\]]*/g)) {
-    if (m[0].trim()) chunks.push({ a: m.index, b: m.index + m[0].length });
+    if (!m[0].trim()) continue;
+    const a = m.index, b = m.index + m[0].length;
+    if (grp && (b - grp.a) <= 280) grp.b = b; else { grp = { a, b }; chunks.push(grp); }
   }
   if (!chunks.length) chunks.push({ a: 0, b: txt.length });
 
-  const speakChunk = async (chunk) => {
+  // Precarga del audio IA del siguiente bloque mientras suena el actual
+  const pre = {};
+  const getAudio = (i) => {
+    if (i >= chunks.length) return null;
+    if (!pre[i]) { pre[i] = callTTSAny(txt.slice(chunks[i].a, chunks[i].b), { voice: aiVoice, lang }); pre[i].catch(() => {}); }
+    return pre[i];
+  };
+
+  const speakChunk = async (chunk, i) => {
     if (rTok !== my) return;
     const chunkText = txt.slice(chunk.a, chunk.b);
 
-    if (useAI) {
+    if (aiVoice && !aiFailed) {
       try {
-        const url = await callTTS(K.find(k=>k.p==='gemini'), chunkText, {voice: 'Kore', lang});
+        const pending = getAudio(i);
+        getAudio(i + 1);
+        const url = await pending;
         if (rTok !== my) return;
         const a = new Audio(url);
         window._curAudio = a;
@@ -1295,7 +1460,8 @@ $('#playR').onclick = () => {
         await new Promise(res => { a.onended = res; a.onerror = res; a.play().catch(res); });
         return;
       } catch (e) {
-        toast('Fallo en voz IA, usando voz del sistema...', 2000);
+        aiFailed = true;
+        toast('La voz IA falló (' + (e && e.msg ? e.msg : 'error') + '). Uso la voz del dispositivo…', 3500);
       }
     }
 
@@ -1303,7 +1469,8 @@ $('#playR').onclick = () => {
       const u = new SpeechSynthesisUtterance(chunkText);
       u.rate = rate;
       u.lang = lang;
-      const v = voices.find(x => x.voiceURI === voiceName);
+      const all = speechSynthesis.getVoices();
+      const v = all.find(x => x.voiceURI === sysURI) || sysVoicesFor(lang)[0];
       if (v) u.voice = v;
 
       u.onboundary = (e) => {
@@ -1319,16 +1486,35 @@ $('#playR').onclick = () => {
   };
 
   (async () => {
-    for (const c of chunks) {
+    for (let i = 0; i < chunks.length; i++) {
       if (rTok !== my) break;
-      await speakChunk(c);
+      await speakChunk(chunks[i], i);
     }
     if (rTok === my) stopR();
   })();
 };
 
-async function callTTS(k, text, t){
-  const TTSM='gemini-3.1-flash-tts-preview';
+// Prueba cada clave Gemini disponible (y un modelo TTS alternativo si el principal no existe)
+async function callTTSAny(text, t){
+  const ks = K.filter(k => k.p === 'gemini');
+  if (!ks.length) throw { msg: 'falta una clave de Gemini' };
+  let last;
+  for (const k of ks) {
+    if (k.until > Date.now()) continue;
+    for (const model of ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']) {
+      try { return await callTTS(k, text, t, model); }
+      catch (e) {
+        last = e;
+        if ([429, 402].includes(e.status) || /quota|limit|exhaust/i.test(e.msg || '')) { k.until = Date.now() + 2 * 60000; ksave(); break; }
+        if (![400, 404].includes(e.status)) break;
+      }
+    }
+  }
+  throw last || { msg: 'ninguna clave Gemini disponible' };
+}
+
+async function callTTS(k, text, t, model){
+  const TTSM=model||'gemini-3.1-flash-tts-preview';
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TTSM}:generateContent?key=${k.key}`,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
