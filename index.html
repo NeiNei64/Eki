@@ -96,25 +96,6 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 .th-hc canvas{filter:grayscale(1) contrast(1.8)}
 .th-yel canvas{filter:invert(1) grayscale(1) sepia(1) saturate(6) hue-rotate(-12deg) contrast(1.2)}
 
-
-/* ── CREAR DOCUMENTO (dictado) ── */
-.only-create{display:none!important}
-body.create-mode .only-create{display:inline-flex!important}
-body.create-mode .only-pdf{display:none!important}
-.rdictgrp{align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);padding:4px 8px;border-radius:8px;border:1px solid var(--border)}
-#dictBtn{background:#ef4444;border-color:#ef4444;color:#fff;font-weight:700}
-#dictBtn.rec{background:#fff;color:#b91c1c;animation:pulse 1.2s infinite}
-.rpunct{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted);cursor:pointer}
-#dictState{font-size:12px;color:var(--text-muted);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#docTitle{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;min-width:200px;font:inherit;font-size:.9rem}
-@media(max-width:700px){
-  .rbar .rdictgrp{order:2;flex:1 1 100%}
-  .rbar #dictBtn{flex:1;min-height:54px;font-size:1.1rem}
-  .rbar #dictState{flex:1 1 100%;max-width:none}
-  .rbar .rpunct{font-size:14px}
-  #docTitle{min-width:180px;min-height:46px;font-size:16px}
-}
-
 /* ── MODO LECTURA PANTALLA COMPLETA ── */
 #reader{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column}
 .rbox{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden}
@@ -142,6 +123,17 @@ body.create-mode .only-pdf{display:none!important}
   #rtext{padding:1rem;font-size:18px}
 }
 
+/* ── Modo lectura: palabra leída coloreada, botón Cerrar bajo las flechas ── */
+#rhighlight{isolation:isolate}
+#rline{position:absolute;left:0;right:0;z-index:-1;display:none;pointer-events:none;background:rgba(255,214,10,.32);box-shadow:inset 0 0 0 2px rgba(249,115,22,.9);border-radius:6px;transition:top .08s}
+.rnav{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
+.rnavrow{display:flex;gap:.5rem 1rem;align-items:center}
+.rbar .rclose{background:var(--danger);border-color:var(--danger);color:#fff;font-size:.8rem;font-weight:700;padding:.3rem .8rem;border-radius:8px}
+.rbar .rclose:hover{background:#dc2626;border-color:#fca5a5}
+#closeB{background:var(--danger);border-color:var(--danger);color:#fff}
+.toolbar #closeB:hover{background:#dc2626;border-color:#fca5a5}
+.logo{cursor:pointer;user-select:none}
+
 /* ── Caja de texto editable ── */
 .txbox{position:absolute;z-index:10;pointer-events:auto;box-sizing:border-box;border:2px dashed rgba(59,130,246,.9);border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;flex-direction:column;min-width:120px;min-height:40px}
 .txbox.transparent{background:transparent}
@@ -158,7 +150,7 @@ body.create-mode .only-pdf{display:none!important}
 .txbox .txres{position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;cursor:nwse-resize;background:var(--primary);border:2px solid #fff;border-radius:50%;display:none;z-index:20;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .txbox.selected .txres{display:block}
 
-/* ── Modal de Claves IA ── */
+/* ── Modal de API key ── */
 #aiModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem}
 .modal-content{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:500px;padding:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
@@ -232,6 +224,7 @@ body.create-mode .only-pdf{display:none!important}
   .rbar #playR{flex:1;min-height:54px;font-size:1.1rem}
   .rbar #stopR{min-width:54px;min-height:54px}
   .rbar #rx{min-height:54px;padding:0 1rem}
+  .rnav{order:1;flex:1 1 auto;min-width:0}
   .rbar .rvoicegrp{order:3;flex:1 1 100%;margin-left:0!important;flex-wrap:wrap;gap:.4rem!important;padding:.4rem!important}
   .rbar .rvoicegrp select{flex:1 1 42%;width:auto!important;max-width:none;min-height:44px;font-size:16px!important;padding:.3rem!important}
   .rbar .rvoicegrp #rrate{flex:1 1 100%;width:100%!important;max-width:none;min-height:36px}
@@ -269,17 +262,33 @@ body.create-mode .only-pdf{display:none!important}
     body:has(#app:not([hidden])) .page{scroll-margin-top:calc(var(--tbh) + 8px)}
   }
 }
+body:not(.wmode) .wonly{display:none!important}
+body.wmode .ronly{display:none!important}
+#micR.rec{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important;animation:pulse 1.2s infinite}
+#dictLive{padding:.4rem 1.5rem;background:var(--surface-2);color:var(--text-muted);font-style:italic;font-size:.9rem;border-bottom:1px solid var(--border);min-height:2em}
+@media (max-width:1400px) and (pointer:coarse), (max-width:760px){.rbar #micR{flex:1;min-height:54px;font-size:1.1rem}.rbar #wTitle{flex:1 1 100%;width:100%!important;order:3}}
+.apihelp{margin-top:4.5rem;scroll-margin-top:90px}
+.apihelp .features-header p{max-width:760px;margin:.5rem auto 0}
+.kbadge{font-size:.7rem;background:var(--success);color:#04210f;border-radius:99px;padding:.1rem .55rem;margin-left:.4rem;vertical-align:middle;font-weight:700}
+.kmini{margin-top:.6rem;font-size:.82rem}
+.apihelp .feature-card .btn{margin-top:1rem}
+.kpanel{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;margin-top:1.5rem}
+.kpanel h3{margin-bottom:.75rem}
+.ksteps{margin:0 0 1.25rem 1.25rem;color:var(--text-muted)}.ksteps li{margin-bottom:.4rem}
+.knotes{margin:1.25rem 0 0 1.25rem;color:var(--text-muted);font-size:.88rem}.knotes li{margin-bottom:.3rem}
+body:has(#app:not([hidden])) #navK{display:none}
 </style>
 </head>
 <body data-tool="select">
 <header>
-  <div class="logo">EKI <span>PDF</span></div>
+  <div class="logo" id="logoTop" role="button" tabindex="0" title="Ir al principio">EKI <span>PDF</span></div>
   <nav>
     <select class="uilang" id="uiLang" aria-label="Idioma de la interfaz"></select>
     <a href="#features" id="navF">Funciones</a>
+    <a href="#apikeys" id="navK">Claves API</a>
     <button class="btn btn-outline" id="openBtn">Abrir archivo</button>
-    <button class="btn btn-outline" id="createBtn">Crear documento</button>
-    <button class="btn btn-primary" id="keyBtn" style="background:#facc15;color:#111">🔑 Claves IA</button>
+    <button class="btn btn-outline" id="newDocBtn">Crear documento</button>
+    <button class="btn btn-primary" id="keyBtn" style="background:#facc15;color:#111">🔑 API key</button>
     <button class="btn btn-primary" id="installBtn">Instalar App</button>
   </nav>
 </header>
@@ -290,7 +299,7 @@ body.create-mode .only-pdf{display:none!important}
   <p>Síntesis de voz con resaltado sincronizado, modo de lectura para dislexia, colores y contrastes ajustables y anotaciones completas. Todo en tu dispositivo.</p>
   <div class="hero-actions">
     <button class="btn btn-primary" id="heroOpen">Abrir un PDF</button>
-    <button class="btn btn-primary" id="heroCreate">Crear documento</button>
+    <button class="btn btn-primary" id="heroNew">Crear documento</button>
     <a href="#features" class="btn btn-outline">Ver funciones</a>
   </div>
   <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Seleccionar o soltar un PDF o imagen">
@@ -309,12 +318,41 @@ body.create-mode .only-pdf{display:none!important}
     <div class="feature-card reveal"><div class="icon">🖍️</div><h3>Anotación y estudio</h3><p>Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.</p></div>
     <div class="feature-card reveal"><div class="icon">👁️</div><h3>Accesibilidad</h3><p>Colores invertidos, alto contraste, modo lectura con tipografía y espaciado ajustables, atajos de teclado.</p></div>
     <div class="feature-card reveal"><div class="icon">📤</div><h3>Conversión y uso compartido</h3><p>Convierte imágenes a PDF, guarda el PDF anotado y compártelo.</p></div>
-    <div class="feature-card reveal"><div class="icon">✍️</div><h3>Crear documentos y dictado</h3><p>Escribe un documento nuevo o dicta con el micrófono del PC, la tablet o el móvil y la app lo escribe por ti. Guárdalo en PDF, Word (.docx) u OpenOffice (.odt).</p></div>
+    <div class="feature-card reveal"><div class="icon">🎙️</div><h3>Crear documentos y dictado</h3><p>Escribe documentos nuevos o dicta con el micrófono del PC, la tableta o el móvil: la app escribe lo que dices. Guárdalos en PDF, Word u OpenOffice.</p></div>
+  </div>
+
+  <div id="apikeys" class="apihelp">
+    <div class="features-header"><h2>Claves API de IA: dónde conseguirlas</h2>
+      <p>EKI PDF utiliza IA para los textos: extraer texto de imágenes y páginas escaneadas, traducir y la voz IA. Las claves API son necesarias para que estas funciones funcionen.</p>
+      <p>Hay planes gratuitos y de pago: elige el que mejor te encaje.</p></div>
+    <div class="features-grid">
+      <div class="feature-card reveal"><h3>Gemini (Google) <span class="kbadge">Recomendado</span></h3><p>Plan gratuito con límites de uso. Si necesitas más, hay un plan de pago por consumo.</p><p class="kmini">En EKI PDF elige el proveedor: Gemini.</p><p class="kmini">Sirven las claves que empiezan por AIza… y también las nuevas que empiezan por AQ.</p><a class="btn btn-primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Conseguir clave de Gemini</a></div>
+      <div class="feature-card reveal"><h3>Agnes</h3><p>Ofrece modelos gratuitos y planes de pago. Consulta su página para ver las condiciones actuales.</p><p class="kmini">En EKI PDF elige el proveedor: Agnes.</p><a class="btn btn-primary" href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener noreferrer">Conseguir clave de Agnes</a></div>
+      <div class="feature-card reveal"><h3>Groq</h3><p>Plan gratuito con límites de uso y plan de pago para usar más.</p><p class="kmini">En EKI PDF elige el proveedor: Groq.</p><a class="btn btn-primary" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Conseguir clave de Groq</a></div>
+      <div class="feature-card reveal"><h3>OpenAI (ChatGPT)</h3><p>La API es de pago por uso y necesita saldo en la cuenta. La suscripción de ChatGPT no incluye clave API.</p><p class="kmini">En EKI PDF elige el proveedor: ChatGPT (OpenAI). La URL y el modelo se rellenan solos.</p><a class="btn btn-primary" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Conseguir clave de OpenAI</a></div>
+      <div class="feature-card reveal"><h3>OpenRouter</h3><p>Una sola clave para usar modelos de muchas empresas. Hay modelos gratuitos y otros de pago por uso.</p><p class="kmini">En EKI PDF elige el proveedor: OpenRouter. La URL y el modelo se rellenan solos.</p><a class="btn btn-primary" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Conseguir clave de OpenRouter</a></div>
+      <div class="feature-card reveal"><h3>Otro proveedor</h3><p>¿Usas otro servicio compatible con OpenAI (Mistral, DeepSeek, Together, un servidor propio…)?</p><p class="kmini">En EKI PDF elige "Personalizada" e introduce el nombre del proveedor, el modelo, la URL base y la clave API.</p></div>
+    </div>
+    <div class="kpanel">
+      <h3>Cómo añadir la clave en EKI PDF</h3>
+      <ol class="ksteps">
+        <li>Crea una cuenta en el proveedor y genera una clave API con el botón de su tarjeta.</li>
+        <li>Copia la clave: muchos proveedores solo la muestran una vez.</li>
+        <li>En EKI PDF pulsa "🔑 API key", elige el proveedor, pega la clave y pulsa "Añadir Clave".</li>
+        <li>Puedes añadir varias claves: si una falla o se agota la cuota, la app pasa a la siguiente.</li>
+      </ol>
+      <button class="btn btn-primary" id="openKeysHelp" style="background:#facc15;color:#111">🔑 Abrir API key</button>
+      <ul class="knotes">
+        <li>Tu clave es personal: no la compartas. Se guarda solo en tu dispositivo.</li>
+        <li>Los textos que envías a la IA se procesan en los servidores del proveedor que elijas.</li>
+        <li>Los planes, límites y precios los fija cada proveedor y pueden cambiar: consulta su página oficial.</li>
+        <li>Sin clave siguen funcionando los PDF con texto, las anotaciones, la voz del sistema, el dictado y el guardado.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
 <footer id="contact">
-  <div class="footer-links"><a href="#features">Funciones</a><a href="#">Contacto</a><a href="#">Privacidad</a></div>
   <p>© 2026 EKI PDF. Tus archivos nunca salen de tu dispositivo.</p>
 </footer>
 
@@ -376,7 +414,7 @@ body.create-mode .only-pdf{display:none!important}
 <div id="aiModal" hidden>
   <div class="modal-content">
     <div class="modal-header">
-      <h3>🔑 Configurar Claves IA</h3>
+      <h3>🔑 Configurar API key</h3>
       <button class="btn btn-outline" style="padding:0.2rem 0.5rem" onclick="$('#aiModal').hidden=true">✕</button>
     </div>
     <div class="modal-body">
@@ -384,31 +422,36 @@ body.create-mode .only-pdf{display:none!important}
       
       <div id="keyList" class="key-list"></div>
 
-      <div style="display:flex;gap:0.5rem;margin-top:1rem">
-        <div style="flex:1">
+      <div style="margin-top:1rem">
+        <div>
           <label>Proveedor</label>
           <select id="aiProvider" style="width:100%">
             <option value="gemini">Gemini (Recomendado)</option>
             <option value="agnes">Agnes</option>
             <option value="groq">Groq</option>
-            <option value="freellm">FreeLLMAPI (Unificada)</option>
-            <option value="openai">Otra (Compatible OpenAI)</option>
+            <option value="openai">ChatGPT (OpenAI)</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="custom">Personalizada (otro proveedor)</option>
           </select>
         </div>
-        <div style="flex:1">
-          <label>Modelo (Auto)</label>
+        <div id="aiNameGroup" hidden style="margin-top:1rem">
+          <label>Nombre del proveedor</label>
+          <input type="text" id="aiName" placeholder="Ej.: Mistral">
+        </div>
+        <div style="margin-top:1rem">
+          <label class="lp">Modelo (Auto)</label><label class="lc" hidden>Modelo</label>
           <input type="text" id="aiModel" readonly style="background:var(--surface-2);color:var(--text-muted)">
         </div>
       </div>
       
       <div id="aiUrlGroup" style="display:none">
-        <label>URL Base (Auto)</label>
+        <label class="lp">URL Base (Auto)</label><label class="lc" hidden>URL base</label>
         <input type="text" id="aiUrl" readonly style="background:var(--surface-2);color:var(--text-muted)">
       </div>
 
       <div>
         <label>Clave API</label>
-        <input type="password" id="aiKey" placeholder="Pega tu clave aquí (ej: AIzaSy...)">
+        <input type="password" id="aiKey" placeholder="Pega tu clave aquí (ej: AIzaSy... o AQ....)">
       </div>
     </div>
     <div class="modal-footer">
@@ -422,9 +465,11 @@ body.create-mode .only-pdf{display:none!important}
 <div id="reader" hidden role="dialog" aria-modal="true" aria-label="Modo lectura">
   <div class="rbox">
     <div class="rbar">
-      <button class="tb only-pdf" id="rp" title="Página anterior">←</button>
+      <div class="rnav"><div class="rnavrow"><button class="tb ronly" id="rp" title="Página anterior">←</button>
       <strong id="rtitle" style="min-width:80px;text-align:center">Pág 1 / 1</strong>
-      <button class="tb only-pdf" id="rn" title="Página siguiente">→</button>
+      <button class="tb ronly" id="rn" title="Página siguiente">→</button></div><button class="tb rclose" id="rx">Cerrar ✕</button></div>
+      <input id="wTitle" class="wonly" type="text" maxlength="60" title="Nombre del documento" aria-label="Nombre del documento" style="width:150px">
+      <button class="tb wonly" id="newDoc" title="Borrar y empezar un documento nuevo">🆕 Nuevo</button>
       <button class="tb" id="rcfg" aria-label="Ajustes de lectura" title="Ajustes de lectura" aria-expanded="false">⚙</button>
       
       <label class="ropt" title="Tamaño de letra">A <input type="range" id="rs" min="14" max="48" value="22"></label>
@@ -433,12 +478,6 @@ body.create-mode .only-pdf{display:none!important}
       <select id="rf" class="ropt" title="Tipografía"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Comic Sans MS</option></select>
       <select id="rc2" class="ropt" title="Color de fondo"><option value="rt-dark">Oscuro</option><option value="rt-cream">Crema</option><option value="rt-white">Blanco</option><option value="rt-yel">Amarillo/negro</option></select>
       
-      <!-- DICTADO (solo al crear documento) -->
-      <div class="rdictgrp only-create" role="group" aria-label="Dictado por voz">
-        <button class="tb" id="dictBtn" aria-pressed="false" title="Dictar con el micrófono">🎙️ Dictar</button>
-        <label class="rpunct" title="Di «coma», «punto», «nueva línea»… para poner signos"><input type="checkbox" id="dictPunct" checked> Signos hablados</label>
-        <span id="dictState" role="status" aria-live="polite"></span>
-      </div>
       <!-- CONTROLES DE VOZ EN MODO LECTURA -->
       <div class="rvoicegrp" style="display:flex; gap:4px; align-items:center; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border); margin-left:10px">
         <select id="rlang" style="width:110px; font-size:12px; padding:2px;" onchange="updateRVoices()">
@@ -465,20 +504,20 @@ body.create-mode .only-pdf{display:none!important}
         <label class="ropt" style="font-size:12px; display:flex; align-items:center; gap:4px">
           <input type="checkbox" id="useAI" checked> Voz IA (Gemini)
         </label>
+        <label class="ropt wonly" title="Di «coma», «punto», «nueva línea»…" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="dictCmd" checked> Puntuación por voz</label>
+        <button class="tb wonly" id="micR" title="Escribir con la voz (dictáfono)">🎙 Dictar</button>
         <button class="tb go" id="playR">▶ Leer</button>
         <button class="tb" id="stopR">⏹</button>
-        <button class="tb" id="rx" style="background:var(--danger);border-color:var(--danger);color:#fff">Cerrar ✕</button>
       </div>
     </div>
     <div style="flex:1; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden;">
+      <div id="dictLive" class="wonly" style="display:none" aria-live="polite"></div>
       <textarea id="rtext" class="rt-dark" tabindex="0" spellcheck="false"></textarea>
       <div id="rhighlight" style="display:none; position:absolute; inset:0; padding:2rem 4rem; font-family:Verdana,Arial,sans-serif; white-space:pre-wrap; word-spacing:.15em; overflow-y:auto; font-size:22px; line-height:1.8;"></div>
     </div>
     <div class="rfoot" style="padding:.75rem 1.5rem;background:var(--surface-2);text-align:right;border-top:1px solid var(--border);flex-shrink:0; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="tb only-pdf" id="extractBtn" style="background:var(--primary);border-color:var(--primary);color:#fff">✨ Extraer texto con IA</button>
-        <input type="text" id="docTitle" class="only-create" maxlength="80" placeholder="Título del documento" aria-label="Título del documento">
-        <button class="tb only-create" id="clearDoc" title="Borrar todo el texto">🗑 Borrar todo</button>
+        <button class="tb ronly" id="extractBtn" style="background:var(--primary);border-color:var(--primary);color:#fff">✨ Extraer texto con IA</button>
       <!-- TRADUCCIÓN -->
       <div class="tgrp" role="group" aria-label="Traducir el texto">
         <select id="tlang" title="Idioma al que traducir">
@@ -502,7 +541,7 @@ body.create-mode .only-pdf{display:none!important}
       </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <button class="tb go" id="saveO" title="Documento editable para OpenOffice / LibreOffice" style="background:var(--success);border-color:var(--success);color:#04210f;padding:.5rem 1rem;">📄 Guardar OpenOffice (.odt)</button>
+        <button class="tb go wonly" id="saveO" title="Documento editable en LibreOffice / OpenOffice (.odt)" style="background:var(--success);border-color:var(--success);color:#04210f;padding:.5rem 1rem;">📄 Guardar OpenOffice (.odt)</button>
         <button class="tb go" id="saveW" title="Documento editable: Word, Google Docs, LibreOffice / OpenOffice" style="background:var(--success);border-color:var(--success);color:#04210f;padding:.5rem 1rem;">📝 Guardar Word editable (.docx)</button>
         <button class="tb go" id="saveR" title="PDF blanco y negro para imprimir" style="background:var(--success);border-color:var(--success);color:#04210f;padding:.5rem 1rem;">💾 Guardar PDF (blanco y negro)</button>
       </div>
@@ -522,7 +561,29 @@ body.create-mode .only-pdf{display:none!important}
 /* ===== Idioma de la interfaz: por defecto el del dispositivo, y se puede cambiar desde el selector ===== */
 const UI_LANGS={es:'Español',eu:'Euskara',fr:'Français',en:'English'};
 const UI_FALLBACK='es'; // idioma si el del dispositivo no está entre los disponibles
-const I18N_ROWS=[["EKI PDF · Lector y anotador accesible", "EKI PDF · Irakurgailu eta oharpen-tresna irisgarria", "EKI PDF · Lecteur et annotateur accessible", "EKI PDF · Accessible reader and annotator"], ["Lee, escucha y anota PDF con herramientas de accesibilidad para dislexia y baja visión.", "Irakurri, entzun eta oharpendu PDFak disleksiarako eta ikusmen urrirako irisgarritasun-tresnekin.", "Lisez, écoutez et annotez des PDF avec des outils d’accessibilité pour la dyslexie et la basse vision.", "Read, listen to and annotate PDFs with accessibility tools for dyslexia and low vision."], ["Idioma de la interfaz", "Interfazearen hizkuntza", "Langue de l’interface", "Interface language"], ["Funciones", "Funtzioak", "Fonctionnalités", "Features"], ["Abrir archivo", "Ireki fitxategia", "Ouvrir un fichier", "Open file"], ["🔑 Claves IA", "🔑 AA gakoak", "🔑 Clés IA", "🔑 AI keys"], ["Instalar App", "Instalatu aplikazioa", "Installer l’app", "Install app"], ["Lectura accesible · Estudio · Anotación", "Irakurketa irisgarria · Ikasketa · Oharpenak", "Lecture accessible · Étude · Annotation", "Accessible reading · Study · Annotation"], ["Lee, escucha y anota tus PDF con", "Irakurri, entzun eta oharpendu zure PDFak", "Lisez, écoutez et annotez vos PDF avec", "Read, listen to and annotate your PDFs with"], ["total accesibilidad", "irisgarritasun osoarekin", "une accessibilité totale", "total accessibility"], ["Síntesis de voz con resaltado sincronizado, modo de lectura para dislexia, colores y contrastes ajustables y anotaciones completas. Todo en tu dispositivo.", "Ahots-sintesia nabarmentze sinkronizatuarekin, disleksiarentzako irakurketa modua, kolore eta kontraste egokigarriak eta oharpen osoak. Dena zure gailuan.", "Synthèse vocale avec surlignage synchronisé, mode lecture pour la dyslexie, couleurs et contrastes réglables et annotations complètes. Tout sur votre appareil.", "Speech synthesis with synchronized highlighting, a reading mode for dyslexia, adjustable colors and contrast, and full annotations. All on your device."], ["Abrir un PDF", "Ireki PDF bat", "Ouvrir un PDF", "Open a PDF"], ["Ver funciones", "Ikusi funtzioak", "Voir les fonctionnalités", "See features"], ["Seleccionar o soltar un PDF o imagen", "Hautatu edo jaregin PDF edo irudi bat", "Sélectionner ou déposer un PDF ou une image", "Select or drop a PDF or image"], ["Arrastra y suelta tu PDF aquí", "Arrastatu eta jaregin zure PDFa hemen", "Glissez-déposez votre PDF ici", "Drag and drop your PDF here"], ["También puedes soltar una imagen PNG/JPG: se convierte en PDF y se reconoce el texto (OCR) para poder leerlo en voz alta", "PNG/JPG irudi bat ere jaregin dezakezu: PDF bihurtzen da eta testua ezagutzen da (OCR), ozen irakurri ahal izateko", "Vous pouvez aussi déposer une image PNG/JPG : elle est convertie en PDF et le texte est reconnu (OCR) pour pouvoir être lu à voix haute", "You can also drop a PNG/JPG image: it is converted to PDF and the text is recognized (OCR) so it can be read aloud"], ["Seleccionar archivo", "Hautatu fitxategia", "Choisir un fichier", "Select file"], ["¿Por qué EKI PDF?", "Zergatik EKI PDF?", "Pourquoi EKI PDF ?", "Why EKI PDF?"], ["Pensado para el estudio y la lectura asistida.", "Ikasketarako eta laguntza bidezko irakurketarako pentsatua.", "Conçu pour l’étude et la lecture assistée.", "Designed for study and assisted reading."], ["Síntesis de voz", "Ahots-sintesia", "Synthèse vocale", "Speech synthesis"], ["Lectura en voz alta con surbrillance sincronizada, velocidad y voz a elegir.", "Ozen irakurtzea nabarmentze sinkronizatuarekin; abiadura eta ahotsa aukeran.", "Lecture à voix haute avec surbrillance synchronisée, vitesse et voix au choix.", "Read aloud with synchronized highlighting, with speed and voice of your choice."], ["Anotación y estudio", "Oharpenak eta ikasketa", "Annotation et étude", "Annotation and study"], ["Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.", "Nabarmendu, azpimarratu, oharrak, testu-koadro editagarriak, eskuzko marrazkia eta formak.", "Surligner, souligner, notes, zones de texte modifiables, dessin à main levée et formes.", "Highlight, underline, notes, editable text boxes, freehand drawing and shapes."], ["Accesibilidad", "Irisgarritasuna", "Accessibilité", "Accessibility"], ["Colores invertidos, alto contraste, modo lectura con tipografía y espaciado ajustables, atajos de teclado.", "Koloreak alderantzikatuta, kontraste altua, tipografia eta tarteak egokigarriak dituen irakurketa modua, teklatu-lasterbideak.", "Couleurs inversées, contraste élevé, mode lecture avec typographie et espacement réglables, raccourcis clavier.", "Inverted colors, high contrast, a reading mode with adjustable typography and spacing, keyboard shortcuts."], ["Conversión y uso compartido", "Bihurketa eta partekatzea", "Conversion et partage", "Conversion and sharing"], ["Convierte imágenes a PDF, guarda el PDF anotado y compártelo.", "Bihurtu irudiak PDF, gorde oharpendutako PDFa eta partekatu.", "Convertissez des images en PDF, enregistrez le PDF annoté et partagez-le.", "Convert images to PDF, save the annotated PDF and share it."], ["Contacto", "Kontaktua", "Contact", "Contact"], ["Privacidad", "Pribatutasuna", "Confidentialité", "Privacy"], ["© 2026 EKI PDF. Tus archivos nunca salen de tu dispositivo.", "© 2026 EKI PDF. Zure fitxategiek ez dute inoiz zure gailua uzten.", "© 2026 EKI PDF. Vos fichiers ne quittent jamais votre appareil.", "© 2026 EKI PDF. Your files never leave your device."], ["Herramientas del lector", "Irakurgailuaren tresnak", "Outils du lecteur", "Reader tools"], ["Abrir el Modo lectura", "Ireki irakurketa modua", "Ouvrir le mode lecture", "Open reading mode"], ["📖 MODO LECTURA", "📖 IRAKURKETA MODUA", "📖 MODE LECTURE", "📖 READING MODE"], ["Página anterior", "Aurreko orrialdea", "Page précédente", "Previous page"], ["Número de página", "Orrialde-zenbakia", "Numéro de page", "Page number"], ["Página siguiente", "Hurrengo orrialdea", "Page suivante", "Next page"], ["Alejar", "Txikitu", "Dézoomer", "Zoom out"], ["Acercar", "Handitu", "Zoomer", "Zoom in"], ["Seleccionar (V)", "Hautatu (V)", "Sélectionner (V)", "Select (V)"], ["↖ Seleccionar", "↖ Hautatu", "↖ Sélectionner", "↖ Select"], ["Resaltar texto (H)", "Nabarmendu testua (H)", "Surligner le texte (H)", "Highlight text (H)"], ["🖍 Resaltar", "🖍 Nabarmendu", "🖍 Surligner", "🖍 Highlight"], ["Subrayar texto (U)", "Azpimarratu testua (U)", "Souligner le texte (U)", "Underline text (U)"], ["U̲ Subrayar", "U̲ Azpimarratu", "U̲ Souligner", "U̲ Underline"], ["Nota (N)", "Oharra (N)", "Note (N)", "Note (N)"], ["📝 Nota", "📝 Oharra", "📝 Note", "📝 Note"], ["Caja de texto (T)", "Testu-koadroa (T)", "Zone de texte (T)", "Text box (T)"], ["T Caja de texto", "T Testu-koadroa", "T Zone de texte", "T Text box"], ["Dibujar (D)", "Marraztu (D)", "Dessiner (D)", "Draw (D)"], ["✏️ Dibujo", "✏️ Marrazkia", "✏️ Dessin", "✏️ Drawing"], ["Rectángulo (R)", "Laukizuzena (R)", "Rectangle (R)", "Rectangle (R)"], ["▭ Forma", "▭ Forma", "▭ Forme", "▭ Shape"], ["Color de anotación", "Oharraren kolorea", "Couleur d’annotation", "Annotation color"], ["Deshacer (Ctrl+Z)", "Desegin (Ctrl+Z)", "Annuler (Ctrl+Z)", "Undo (Ctrl+Z)"], ["↶ Deshacer", "↶ Desegin", "↶ Annuler", "↶ Undo"], ["Rehacer (Ctrl+Y)", "Berregin (Ctrl+Y)", "Rétablir (Ctrl+Y)", "Redo (Ctrl+Y)"], ["↷ Rehacer", "↷ Berregin", "↷ Rétablir", "↷ Redo"], ["Leer en voz alta", "Irakurri ozen", "Lire à voix haute", "Read aloud"], ["▶ Leer", "▶ Irakurri", "▶ Lire", "▶ Read"], ["Detener lectura", "Gelditu irakurketa", "Arrêter la lecture", "Stop reading"], ["Velocidad de voz", "Ahotsaren abiadura", "Vitesse de la voix", "Voice speed"], ["Idioma", "Hizkuntza", "Langue", "Language"], ["Voz", "Ahotsa", "Voix", "Voice"], ["Qué leer en páginas escaneadas", "Zer irakurri eskaneatutako orrialdeetan", "Que lire dans les pages numérisées", "What to read on scanned pages"], ["Qué leer en páginas escaneadas (con IA)", "Zer irakurri eskaneatutako orrialdeetan (AArekin)", "Que lire dans les pages numérisées (avec l’IA)", "What to read on scanned pages (with AI)"], ["Texto principal", "Testu nagusia", "Texte principal", "Main text"], ["Todo (con laterales y notas)", "Dena (alboko eta oin-oharrekin)", "Tout (avec encadrés et notes)", "Everything (with sidebars and notes)"], ["Colores del documento", "Dokumentuaren koloreak", "Couleurs du document", "Document colors"], ["Colores normales", "Kolore arruntak", "Couleurs normales", "Normal colors"], ["Invertido", "Alderantzikatua", "Inversé", "Inverted"], ["Sepia", "Sepia", "Sépia", "Sepia"], ["Alto contraste", "Kontraste altua", "Contraste élevé", "High contrast"], ["Amarillo / negro", "Horia / beltza", "Jaune / noir", "Yellow / black"], ["💾 Guardar PDF", "💾 Gorde PDFa", "💾 Enregistrer le PDF", "💾 Save PDF"], ["↗ Compartir", "↗ Partekatu", "↗ Partager", "↗ Share"], ["✕ Cerrar", "✕ Itxi", "✕ Fermer", "✕ Close"], ["🔑 Configurar Claves IA", "🔑 Konfiguratu AA gakoak", "🔑 Configurer les clés IA", "🔑 Configure AI keys"], ["Las claves se guardan en tu dispositivo y permanecen de una sesión a otra (solo se borran si pulsas ✕). Si usas varias, se alternarán automáticamente si una falla.", "Gakoak zure gailuan gordetzen dira eta saioz saio mantentzen dira (✕ sakatzean bakarrik ezabatzen dira). Hainbat erabiltzen badituzu, automatikoki txandakatuko dira batek huts egiten badu.", "Les clés sont enregistrées sur votre appareil et persistent d’une session à l’autre (elles ne sont supprimées que si vous appuyez sur ✕). Si vous en utilisez plusieurs, elles alterneront automatiquement si l’une échoue.", "Keys are stored on your device and persist between sessions (they are only deleted if you press ✕). If you use several, they will rotate automatically if one fails."], ["Proveedor", "Hornitzailea", "Fournisseur", "Provider"], ["Gemini (Recomendado)", "Gemini (Gomendatua)", "Gemini (Recommandé)", "Gemini (Recommended)"], ["FreeLLMAPI (Unificada)", "FreeLLMAPI (Bateratua)", "FreeLLMAPI (Unifiée)", "FreeLLMAPI (Unified)"], ["Otra (Compatible OpenAI)", "Beste bat (OpenAI-rekin bateragarria)", "Autre (compatible OpenAI)", "Other (OpenAI compatible)"], ["Modelo (Auto)", "Eredua (Automatikoa)", "Modèle (auto)", "Model (Auto)"], ["URL Base (Auto)", "Oinarri URLa (Automatikoa)", "URL de base (auto)", "Base URL (Auto)"], ["Clave API", "API gakoa", "Clé API", "API key"], ["Pega tu clave aquí (ej: AIzaSy...)", "Itsatsi zure gakoa hemen (adib.: AIzaSy...)", "Collez votre clé ici (ex. : AIzaSy...)", "Paste your key here (e.g. AIzaSy...)"], ["Cancelar", "Utzi", "Annuler", "Cancel"], ["Añadir Clave", "Gehitu gakoa", "Ajouter la clé", "Add key"], ["Modo lectura", "Irakurketa modua", "Mode lecture", "Reading mode"], ["Pág 1 / 1", "Orr. 1 / 1", "Page 1 / 1", "Page 1 / 1"], ["Pág {0} / {1}", "Orr. {0} / {1}", "Page {0} / {1}", "Page {0} / {1}"], ["Tamaño de letra", "Letra-tamaina", "Taille de la police", "Font size"], ["Espaciado entre letras", "Letren arteko tartea", "Espacement des lettres", "Letter spacing"], ["Letras", "Letrak", "Lettres", "Letters"], ["Interlineado", "Lerro-tartea", "Interligne", "Line spacing"], ["Interlínea", "Lerro-tartea", "Interligne", "Line height"], ["Tipografía", "Tipografia", "Typographie", "Typeface"], ["Color de fondo", "Atzeko kolorea", "Couleur de fond", "Background color"], ["Oscuro", "Iluna", "Sombre", "Dark"], ["Crema", "Krema", "Crème", "Cream"], ["Blanco", "Zuria", "Blanc", "White"], ["Amarillo/negro", "Horia/beltza", "Jaune/noir", "Yellow/black"], ["Velocidad", "Abiadura", "Vitesse", "Speed"], ["Voz IA (Gemini)", "AA ahotsa (Gemini)", "Voix IA (Gemini)", "AI voice (Gemini)"], ["Cerrar ✕", "Itxi ✕", "Fermer ✕", "Close ✕"], ["Cerrar", "Itxi", "Fermer", "Close"], ["✨ Extraer texto con IA", "✨ Atera testua AArekin", "✨ Extraire le texte avec l’IA", "✨ Extract text with AI"], ["Traducir el texto", "Itzuli testua", "Traduire le texte", "Translate the text"], ["Idioma al que traducir", "Itzultzeko hizkuntza", "Langue de traduction", "Language to translate into"], ["Traducir el texto de esta página con IA", "Itzuli orrialde honetako testua AArekin", "Traduire le texte de cette page avec l’IA", "Translate this page’s text with AI"], ["🌐 Traducir", "🌐 Itzuli", "🌐 Traduire", "🌐 Translate"], ["Volver al texto original", "Itzuli jatorrizko testura", "Revenir au texte original", "Back to the original text"], ["↩ Original", "↩ Jatorrizkoa", "↩ Original", "↩ Original"], ["Documento editable: Word, Google Docs, LibreOffice / OpenOffice", "Dokumentu editagarria: Word, Google Docs, LibreOffice / OpenOffice", "Document modifiable : Word, Google Docs, LibreOffice / OpenOffice", "Editable document: Word, Google Docs, LibreOffice / OpenOffice"], ["📝 Guardar Word editable (.docx)", "📝 Gorde Word editagarria (.docx)", "📝 Enregistrer en Word modifiable (.docx)", "📝 Save editable Word (.docx)"], ["PDF blanco y negro para imprimir", "PDF zuri-beltza inprimatzeko", "PDF noir et blanc pour imprimer", "Black-and-white PDF for printing"], ["💾 Guardar PDF (blanco y negro)", "💾 Gorde PDFa (zuri-beltza)", "💾 Enregistrer le PDF (noir et blanc)", "💾 Save PDF (black and white)"], ["Instalar EKI PDF", "Instalatu EKI PDF", "Installer EKI PDF", "Install EKI PDF"], ["Añade la app a tu dispositivo", "Gehitu aplikazioa zure gailuari", "Ajoutez l’app à votre appareil", "Add the app to your device"], ["Instalar", "Instalatu", "Installer", "Install"], ["Pega una clave válida.", "Itsatsi baliozko gako bat.", "Collez une clé valide.", "Paste a valid key."], ["El modelo no puede estar vacío.", "Eredua ezin da hutsik egon.", "Le modèle ne peut pas être vide.", "The model cannot be empty."], ["Falta la URL base.", "Oinarri URLa falta da.", "L’URL de base est manquante.", "The base URL is missing."], ["Clave guardada correctamente.", "Gakoa ondo gorde da.", "Clé enregistrée correctement.", "Key saved successfully."], ["Añade al menos una clave pulsando \"🔑 Claves IA\".", "Gehitu gutxienez gako bat \"🔑 AA gakoak\" sakatuz.", "Ajoutez au moins une clé en appuyant sur « 🔑 Clés IA ».", "Add at least one key by pressing \"🔑 AI keys\"."], ["se acabó la cuota", "kuota agortu da", "quota épuisé", "quota exhausted"], ["dio error", "errorea eman du", "a renvoyé une erreur", "returned an error"], ["Salto a la siguiente…", "Hurrengora salto egiten dut…", "Je passe à la suivante…", "Switching to the next one…"], ["Ninguna clave pudo responder", "Ez da gakorik erantzun ahal izan", "Aucune clé n’a pu répondre", "No key could respond"], ["Usa el menú del navegador y selecciona \"Instalar aplicación\".", "Erabili nabigatzailearen menua eta hautatu \"Instalatu aplikazioa\".", "Utilisez le menu du navigateur et choisissez « Installer l’application ».", "Use the browser menu and select \"Install app\"."], ["No se pudo abrir el archivo: ", "Ezin izan da fitxategia ireki: ", "Impossible d’ouvrir le fichier : ", "Could not open the file: "], ["Página ", "Orrialdea ", "Page ", "Page "], ["La IA no devolvió texto para esta página.", "AAk ez du testurik itzuli orrialde honetarako.", "L’IA n’a renvoyé aucun texte pour cette page.", "The AI returned no text for this page."], ["Para seleccionar texto en una imagen hace falta una clave de IA (🔑 Claves IA).", "Irudi bateko testua hautatzeko AA gako bat behar da (🔑 AA gakoak).", "Pour sélectionner du texte dans une image, une clé IA est nécessaire (🔑 Clés IA).", "Selecting text in an image requires an AI key (🔑 AI keys)."], ["Analizando la página con IA para poder seleccionar y resaltar el texto…", "Orrialdea AArekin aztertzen, testua hautatu eta nabarmendu ahal izateko…", "Analyse de la page avec l’IA pour pouvoir sélectionner et surligner le texte…", "Analyzing the page with AI so you can select and highlight the text…"], ["✅ Listo: ya puedes seleccionar, resaltar y subrayar el texto.", "✅ Prest: orain testua hautatu, nabarmendu eta azpimarratu dezakezu.", "✅ Prêt : vous pouvez maintenant sélectionner, surligner et souligner le texte.", "✅ Done: you can now select, highlight and underline the text."], ["No se pudo analizar la página: ", "Ezin izan da orrialdea aztertu: ", "Impossible d’analyser la page : ", "Could not analyze the page: "], ["⏳ Analizando…", "⏳ Aztertzen…", "⏳ Analyse…", "⏳ Analyzing…"], ["Analizando la página con IA…", "Orrialdea AArekin aztertzen…", "Analyse de la page avec l’IA…", "Analyzing the page with AI…"], ["No se pudo leer la página: ", "Ezin izan da orrialdea irakurri: ", "Impossible de lire la page : ", "Could not read the page: "], ["⏸ Pausar", "⏸ Pausatu", "⏸ Pause", "⏸ Pause"], ["▶ Continuar", "▶ Jarraitu", "▶ Reprendre", "▶ Resume"], ["Tu navegador no admite síntesis de voz.", "Zure nabigatzaileak ez du ahots-sintesirik onartzen.", "Votre navigateur ne prend pas en charge la synthèse vocale.", "Your browser does not support speech synthesis."], ["No hay texto que leer en la página {0}.", "Ez dago irakurtzeko testurik {0}. orrialdean.", "Aucun texte à lire sur la page {0}.", "There is no text to read on page {0}."], ["Mover", "Mugitu", "Déplacer", "Move"], ["Color del texto", "Testuaren kolorea", "Couleur du texte", "Text color"], ["Fondo transparente", "Atzeko plano gardena", "Fond transparent", "Transparent background"], ["Transp.", "Gard.", "Transp.", "Transp."], ["Eliminar caja", "Ezabatu koadroa", "Supprimer la zone", "Delete box"], ["Escribe aquí...", "Idatzi hemen...", "Écrivez ici...", "Type here..."], ["¿Eliminar esta caja de texto?", "Testu-koadro hau ezabatu?", "Supprimer cette zone de texte ?", "Delete this text box?"], ["Texto de la nota:", "Oharraren testua:", "Texte de la note :", "Note text:"], ["Para traducir, añade primero una clave de IA.", "Itzultzeko, gehitu lehenik AA gako bat.", "Pour traduire, ajoutez d’abord une clé IA.", "To translate, first add an AI key."], ["No hay texto para traducir. Usa \"Extraer texto con IA\" primero.", "Ez dago itzultzeko testurik. Erabili lehenik \"Atera testua AArekin\".", "Aucun texte à traduire. Utilisez d’abord « Extraire le texte avec l’IA ».", "There is no text to translate. Use \"Extract text with AI\" first."], ["⏳ Traduciendo {0}/{1}…", "⏳ Itzultzen {0}/{1}…", "⏳ Traduction {0}/{1}…", "⏳ Translating {0}/{1}…"], ["⏳ Traduciendo…", "⏳ Itzultzen…", "⏳ Traduction…", "⏳ Translating…"], ["✅ Traducido a {0}.", "✅ {0} hizkuntzara itzuli da.", "✅ Traduit en {0}.", "✅ Translated to {0}."], ["Error al traducir: ", "Errorea itzultzean: ", "Erreur lors de la traduction : ", "Translation error: "], ["Texto original restaurado.", "Jatorrizko testua berrezarri da.", "Texte original restauré.", "Original text restored."], ["⏳ Reconociendo...", "⏳ Ezagutzen...", "⏳ Reconnaissance...", "⏳ Recognizing..."], ["✅ Texto extraído correctamente.", "✅ Testua ondo atera da.", "✅ Texte extrait avec succès.", "✅ Text extracted successfully."], ["Error de IA: ", "AA errorea: ", "Erreur IA : ", "AI error: "], ["No hay texto para leer", "Ez dago irakurtzeko testurik", "Aucun texte à lire", "There is no text to read"], ["Fallo en voz IA, usando voz del sistema...", "AA ahotsak huts egin du, sistemako ahotsa erabiltzen...", "Échec de la voix IA, utilisation de la voix du système...", "AI voice failed, using the system voice..."], ["No hay texto para guardar.", "Ez dago gordetzeko testurik.", "Aucun texte à enregistrer.", "There is no text to save."], ["Error al guardar el PDF: ", "Errorea PDFa gordetzean: ", "Erreur lors de l’enregistrement du PDF : ", "Error saving the PDF: "], ["Error al guardar el documento: ", "Errorea dokumentua gordetzean: ", "Erreur lors de l’enregistrement du document : ", "Error saving the document: "], ["No se pudo guardar: ", "Ezin izan da gorde: ", "Impossible d’enregistrer : ", "Could not save: "], ["Este navegador no admite compartir archivos; se ha descargado el PDF.", "Nabigatzaile honek ez du fitxategiak partekatzea onartzen; PDFa deskargatu da.", "Ce navigateur ne permet pas de partager des fichiers ; le PDF a été téléchargé.", "This browser does not support sharing files; the PDF was downloaded instead."], ["No se pudo compartir: ", "Ezin izan da partekatu: ", "Impossible de partager : ", "Could not share: "], ["La IA devolvió una traducción vacía.", "AAk itzulpen hutsa itzuli du.", "L’IA a renvoyé une traduction vide.", "The AI returned an empty translation."], ["No hay claves configuradas.", "Ez dago konfiguratutako gakorik.", "Aucune clé configurée.", "No keys configured."], ["(No se detectó texto en esta página. Pulsa \"Extraer texto con IA\").", "(Ez da testurik detektatu orrialde honetan. Sakatu \"Atera testua AArekin\").", "(Aucun texte détecté sur cette page. Appuyez sur « Extraire le texte avec l’IA »).", "(No text detected on this page. Press \"Extract text with AI\")."], ["(Sin voz)", "(Ahotsik ez)", "(Aucune voix)", "(No voice)"], ["☁ Euskara · voz en línea (Google)", "☁ Euskara · lineako ahotsa (Google)", "☁ Euskara · voix en ligne (Google)", "☁ Euskara · online voice (Google)"], ["No se pudo reproducir la voz en línea en euskera. Comprueba tu conexión a internet.", "Ezin izan da euskarazko lineako ahotsa erreproduzitu. Egiaztatu zure Interneteko konexioa.", "Impossible de lire la voix en ligne en basque. Vérifiez votre connexion Internet.", "Could not play the online Basque voice. Check your internet connection."], ["Voz en línea: el texto se envía a Google para generar el audio.", "Lineako ahotsa: testua Google-ri bidaltzen zaio audioa sortzeko.", "Voix en ligne : le texte est envoyé à Google pour générer l’audio.", "Online voice: the text is sent to Google to generate the audio."], ["Ajustes de lectura", "Irakurketa-ezarpenak", "Réglages de lecture", "Reading settings"], ["Mantén pulsado el texto para seleccionarlo; la marca se aplica al terminar de seleccionar.", "Eduki sakatuta testua hautatzeko; marka hautatzen amaitzean ezartzen da.", "Maintenez le doigt sur le texte pour le sélectionner ; la marque s’applique à la fin de la sélection.", "Press and hold the text to select it; the mark is applied when you finish selecting."], ["Crear documento", "Sortu dokumentua", "Créer un document", "Create document"], ["Crear documentos y dictado", "Dokumentuak sortu eta diktatu", "Créer des documents et dicter", "Create documents and dictate"], ["Escribe un documento nuevo o dicta con el micrófono del PC, la tablet o el móvil y la app lo escribe por ti. Guárdalo en PDF, Word (.docx) u OpenOffice (.odt).", "Idatzi dokumentu berri bat edo diktatu ordenagailuko, tabletako edo telefonoko mikrofonoarekin, eta aplikazioak zuretzat idatziko du. Gorde PDF, Word (.docx) edo OpenOffice (.odt) formatuan.", "Rédigez un nouveau document ou dictez-le avec le micro du PC, de la tablette ou du téléphone : l’application l’écrit pour vous. Enregistrez-le en PDF, Word (.docx) ou OpenOffice (.odt).", "Write a new document or dictate it with the microphone of your PC, tablet or phone and the app types it for you. Save it as PDF, Word (.docx) or OpenOffice (.odt)."], ["🎙️ Dictar", "🎙️ Diktatu", "🎙️ Dicter", "🎙️ Dictate"], ["⏹ Parar dictado", "⏹ Diktatzea gelditu", "⏹ Arrêter la dictée", "⏹ Stop dictation"], ["Dictar con el micrófono", "Mikrofonoarekin diktatu", "Dicter avec le micro", "Dictate with the microphone"], ["Dictado por voz", "Ahozko diktaketa", "Dictée vocale", "Voice dictation"], ["Signos hablados", "Ahozko puntuazioa", "Ponctuation vocale", "Spoken punctuation"], ["Di «coma», «punto», «nueva línea»… para poner signos", "Esan «koma», «puntua», «lerro berria»… zeinuak jartzeko", "Dites « virgule », « point », « à la ligne »… pour la ponctuation", "Say “comma”, “period”, “new line”… to add punctuation"], ["Título del documento", "Dokumentuaren izenburua", "Titre du document", "Document title"], ["🗑 Borrar todo", "🗑 Dena ezabatu", "🗑 Tout effacer", "🗑 Clear all"], ["Borrar todo el texto", "Testu guztia ezabatu", "Effacer tout le texte", "Delete all the text"], ["📄 Guardar OpenOffice (.odt)", "📄 Gorde OpenOffice (.odt)", "📄 Enregistrer OpenOffice (.odt)", "📄 Save OpenOffice (.odt)"], ["Documento editable para OpenOffice / LibreOffice", "OpenOffice / LibreOffice-rako dokumentu editagarria", "Document modifiable pour OpenOffice / LibreOffice", "Editable document for OpenOffice / LibreOffice"], ["Documento nuevo", "Dokumentu berria", "Nouveau document", "New document"], ["documento", "dokumentua", "document", "document"], ["Escribe aquí o pulsa «Dictar» para hablar…", "Idatzi hemen edo sakatu «Diktatu» hitz egiteko…", "Écrivez ici ou appuyez sur « Dicter » pour parler…", "Type here or press “Dictate” to speak…"], ["🔴 Escuchando…", "🔴 Entzuten…", "🔴 À l’écoute…", "🔴 Listening…"], ["Se ha recuperado tu borrador.", "Zure zirriborroa berreskuratu da.", "Votre brouillon a été récupéré.", "Your draft has been restored."], ["¿Borrar todo el texto del documento?", "Dokumentuko testu guztia ezabatu nahi duzu?", "Effacer tout le texte du document ?", "Delete all the text in the document?"], ["Tu navegador no admite el dictado por voz. Usa Chrome, Edge o Safari.", "Zure nabigatzaileak ez du ahozko diktaketarik onartzen. Erabili Chrome, Edge edo Safari.", "Votre navigateur ne prend pas en charge la dictée vocale. Utilisez Chrome, Edge ou Safari.", "Your browser does not support voice dictation. Use Chrome, Edge or Safari."], ["Permiso de micrófono denegado. Actívalo en el navegador (hace falta conexión segura https).", "Mikrofonoaren baimena ukatu da. Gaitu nabigatzailean (https konexio segurua behar da).", "Autorisation du micro refusée. Activez-la dans le navigateur (connexion sécurisée https requise).", "Microphone permission denied. Enable it in the browser (a secure https connection is required)."], ["No se detecta ningún micrófono.", "Ez da mikrofonorik detektatzen.", "Aucun micro détecté.", "No microphone detected."], ["El dictado necesita conexión a Internet.", "Diktaketak Interneteko konexioa behar du.", "La dictée nécessite une connexion Internet.", "Dictation needs an Internet connection."], ["Este idioma no está disponible para dictar en tu navegador.", "Hizkuntza hau ez dago erabilgarri zure nabigatzailean diktatzeko.", "Cette langue n’est pas disponible pour la dictée dans votre navigateur.", "This language is not available for dictation in your browser."], ["Error de dictado: ", "Diktaketa-errorea: ", "Erreur de dictée : ", "Dictation error: "]];
+const I18N_ROWS=[["EKI PDF · Lector y anotador accesible", "EKI PDF · Irakurgailu eta oharpen-tresna irisgarria", "EKI PDF · Lecteur et annotateur accessible", "EKI PDF · Accessible reader and annotator"], ["Lee, escucha y anota PDF con herramientas de accesibilidad para dislexia y baja visión.", "Irakurri, entzun eta oharpendu PDFak disleksiarako eta ikusmen urrirako irisgarritasun-tresnekin.", "Lisez, écoutez et annotez des PDF avec des outils d’accessibilité pour la dyslexie et la basse vision.", "Read, listen to and annotate PDFs with accessibility tools for dyslexia and low vision."], ["Idioma de la interfaz", "Interfazearen hizkuntza", "Langue de l’interface", "Interface language"], ["Funciones", "Funtzioak", "Fonctionnalités", "Features"], ["Abrir archivo", "Ireki fitxategia", "Ouvrir un fichier", "Open file"], ["🔑 API key", "🔑 API key", "🔑 API key", "🔑 API key"], ["Instalar App", "Instalatu aplikazioa", "Installer l’app", "Install app"], ["Lectura accesible · Estudio · Anotación", "Irakurketa irisgarria · Ikasketa · Oharpenak", "Lecture accessible · Étude · Annotation", "Accessible reading · Study · Annotation"], ["Lee, escucha y anota tus PDF con", "Irakurri, entzun eta oharpendu zure PDFak", "Lisez, écoutez et annotez vos PDF avec", "Read, listen to and annotate your PDFs with"], ["total accesibilidad", "irisgarritasun osoarekin", "une accessibilité totale", "total accessibility"], ["Síntesis de voz con resaltado sincronizado, modo de lectura para dislexia, colores y contrastes ajustables y anotaciones completas. Todo en tu dispositivo.", "Ahots-sintesia nabarmentze sinkronizatuarekin, disleksiarentzako irakurketa modua, kolore eta kontraste egokigarriak eta oharpen osoak. Dena zure gailuan.", "Synthèse vocale avec surlignage synchronisé, mode lecture pour la dyslexie, couleurs et contrastes réglables et annotations complètes. Tout sur votre appareil.", "Speech synthesis with synchronized highlighting, a reading mode for dyslexia, adjustable colors and contrast, and full annotations. All on your device."], ["Abrir un PDF", "Ireki PDF bat", "Ouvrir un PDF", "Open a PDF"], ["Ver funciones", "Ikusi funtzioak", "Voir les fonctionnalités", "See features"], ["Seleccionar o soltar un PDF o imagen", "Hautatu edo jaregin PDF edo irudi bat", "Sélectionner ou déposer un PDF ou une image", "Select or drop a PDF or image"], ["Arrastra y suelta tu PDF aquí", "Arrastatu eta jaregin zure PDFa hemen", "Glissez-déposez votre PDF ici", "Drag and drop your PDF here"], ["También puedes soltar una imagen PNG/JPG: se convierte en PDF y se reconoce el texto (OCR) para poder leerlo en voz alta", "PNG/JPG irudi bat ere jaregin dezakezu: PDF bihurtzen da eta testua ezagutzen da (OCR), ozen irakurri ahal izateko", "Vous pouvez aussi déposer une image PNG/JPG : elle est convertie en PDF et le texte est reconnu (OCR) pour pouvoir être lu à voix haute", "You can also drop a PNG/JPG image: it is converted to PDF and the text is recognized (OCR) so it can be read aloud"], ["Seleccionar archivo", "Hautatu fitxategia", "Choisir un fichier", "Select file"], ["¿Por qué EKI PDF?", "Zergatik EKI PDF?", "Pourquoi EKI PDF ?", "Why EKI PDF?"], ["Pensado para el estudio y la lectura asistida.", "Ikasketarako eta laguntza bidezko irakurketarako pentsatua.", "Conçu pour l’étude et la lecture assistée.", "Designed for study and assisted reading."], ["Síntesis de voz", "Ahots-sintesia", "Synthèse vocale", "Speech synthesis"], ["Lectura en voz alta con surbrillance sincronizada, velocidad y voz a elegir.", "Ozen irakurtzea nabarmentze sinkronizatuarekin; abiadura eta ahotsa aukeran.", "Lecture à voix haute avec surbrillance synchronisée, vitesse et voix au choix.", "Read aloud with synchronized highlighting, with speed and voice of your choice."], ["Anotación y estudio", "Oharpenak eta ikasketa", "Annotation et étude", "Annotation and study"], ["Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.", "Nabarmendu, azpimarratu, oharrak, testu-koadro editagarriak, eskuzko marrazkia eta formak.", "Surligner, souligner, notes, zones de texte modifiables, dessin à main levée et formes.", "Highlight, underline, notes, editable text boxes, freehand drawing and shapes."], ["Accesibilidad", "Irisgarritasuna", "Accessibilité", "Accessibility"], ["Colores invertidos, alto contraste, modo lectura con tipografía y espaciado ajustables, atajos de teclado.", "Koloreak alderantzikatuta, kontraste altua, tipografia eta tarteak egokigarriak dituen irakurketa modua, teklatu-lasterbideak.", "Couleurs inversées, contraste élevé, mode lecture avec typographie et espacement réglables, raccourcis clavier.", "Inverted colors, high contrast, a reading mode with adjustable typography and spacing, keyboard shortcuts."], ["Conversión y uso compartido", "Bihurketa eta partekatzea", "Conversion et partage", "Conversion and sharing"], ["Convierte imágenes a PDF, guarda el PDF anotado y compártelo.", "Bihurtu irudiak PDF, gorde oharpendutako PDFa eta partekatu.", "Convertissez des images en PDF, enregistrez le PDF annoté et partagez-le.", "Convert images to PDF, save the annotated PDF and share it."], ["Contacto", "Kontaktua", "Contact", "Contact"], ["Privacidad", "Pribatutasuna", "Confidentialité", "Privacy"], ["© 2026 EKI PDF. Tus archivos nunca salen de tu dispositivo.", "© 2026 EKI PDF. Zure fitxategiek ez dute inoiz zure gailua uzten.", "© 2026 EKI PDF. Vos fichiers ne quittent jamais votre appareil.", "© 2026 EKI PDF. Your files never leave your device."], ["Herramientas del lector", "Irakurgailuaren tresnak", "Outils du lecteur", "Reader tools"], ["Abrir el Modo lectura", "Ireki irakurketa modua", "Ouvrir le mode lecture", "Open reading mode"], ["📖 MODO LECTURA", "📖 IRAKURKETA MODUA", "📖 MODE LECTURE", "📖 READING MODE"], ["Página anterior", "Aurreko orrialdea", "Page précédente", "Previous page"], ["Número de página", "Orrialde-zenbakia", "Numéro de page", "Page number"], ["Página siguiente", "Hurrengo orrialdea", "Page suivante", "Next page"], ["Alejar", "Txikitu", "Dézoomer", "Zoom out"], ["Acercar", "Handitu", "Zoomer", "Zoom in"], ["Seleccionar (V)", "Hautatu (V)", "Sélectionner (V)", "Select (V)"], ["↖ Seleccionar", "↖ Hautatu", "↖ Sélectionner", "↖ Select"], ["Resaltar texto (H)", "Nabarmendu testua (H)", "Surligner le texte (H)", "Highlight text (H)"], ["🖍 Resaltar", "🖍 Nabarmendu", "🖍 Surligner", "🖍 Highlight"], ["Subrayar texto (U)", "Azpimarratu testua (U)", "Souligner le texte (U)", "Underline text (U)"], ["U̲ Subrayar", "U̲ Azpimarratu", "U̲ Souligner", "U̲ Underline"], ["Nota (N)", "Oharra (N)", "Note (N)", "Note (N)"], ["📝 Nota", "📝 Oharra", "📝 Note", "📝 Note"], ["Caja de texto (T)", "Testu-koadroa (T)", "Zone de texte (T)", "Text box (T)"], ["T Caja de texto", "T Testu-koadroa", "T Zone de texte", "T Text box"], ["Dibujar (D)", "Marraztu (D)", "Dessiner (D)", "Draw (D)"], ["✏️ Dibujo", "✏️ Marrazkia", "✏️ Dessin", "✏️ Drawing"], ["Rectángulo (R)", "Laukizuzena (R)", "Rectangle (R)", "Rectangle (R)"], ["▭ Forma", "▭ Forma", "▭ Forme", "▭ Shape"], ["Color de anotación", "Oharraren kolorea", "Couleur d’annotation", "Annotation color"], ["Deshacer (Ctrl+Z)", "Desegin (Ctrl+Z)", "Annuler (Ctrl+Z)", "Undo (Ctrl+Z)"], ["↶ Deshacer", "↶ Desegin", "↶ Annuler", "↶ Undo"], ["Rehacer (Ctrl+Y)", "Berregin (Ctrl+Y)", "Rétablir (Ctrl+Y)", "Redo (Ctrl+Y)"], ["↷ Rehacer", "↷ Berregin", "↷ Rétablir", "↷ Redo"], ["Leer en voz alta", "Irakurri ozen", "Lire à voix haute", "Read aloud"], ["▶ Leer", "▶ Irakurri", "▶ Lire", "▶ Read"], ["Detener lectura", "Gelditu irakurketa", "Arrêter la lecture", "Stop reading"], ["Velocidad de voz", "Ahotsaren abiadura", "Vitesse de la voix", "Voice speed"], ["Idioma", "Hizkuntza", "Langue", "Language"], ["Voz", "Ahotsa", "Voix", "Voice"], ["Qué leer en páginas escaneadas", "Zer irakurri eskaneatutako orrialdeetan", "Que lire dans les pages numérisées", "What to read on scanned pages"], ["Qué leer en páginas escaneadas (con IA)", "Zer irakurri eskaneatutako orrialdeetan (AArekin)", "Que lire dans les pages numérisées (avec l’IA)", "What to read on scanned pages (with AI)"], ["Texto principal", "Testu nagusia", "Texte principal", "Main text"], ["Todo (con laterales y notas)", "Dena (alboko eta oin-oharrekin)", "Tout (avec encadrés et notes)", "Everything (with sidebars and notes)"], ["Colores del documento", "Dokumentuaren koloreak", "Couleurs du document", "Document colors"], ["Colores normales", "Kolore arruntak", "Couleurs normales", "Normal colors"], ["Invertido", "Alderantzikatua", "Inversé", "Inverted"], ["Sepia", "Sepia", "Sépia", "Sepia"], ["Alto contraste", "Kontraste altua", "Contraste élevé", "High contrast"], ["Amarillo / negro", "Horia / beltza", "Jaune / noir", "Yellow / black"], ["💾 Guardar PDF", "💾 Gorde PDFa", "💾 Enregistrer le PDF", "💾 Save PDF"], ["↗ Compartir", "↗ Partekatu", "↗ Partager", "↗ Share"], ["✕ Cerrar", "✕ Itxi", "✕ Fermer", "✕ Close"], ["🔑 Configurar API key", "🔑 Konfiguratu API key", "🔑 Configurer les clés IA", "🔑 Configure API key"], ["Las claves se guardan en tu dispositivo y permanecen de una sesión a otra (solo se borran si pulsas ✕). Si usas varias, se alternarán automáticamente si una falla.", "Gakoak zure gailuan gordetzen dira eta saioz saio mantentzen dira (✕ sakatzean bakarrik ezabatzen dira). Hainbat erabiltzen badituzu, automatikoki txandakatuko dira batek huts egiten badu.", "Les clés sont enregistrées sur votre appareil et persistent d’une session à l’autre (elles ne sont supprimées que si vous appuyez sur ✕). Si vous en utilisez plusieurs, elles alterneront automatiquement si l’une échoue.", "Keys are stored on your device and persist between sessions (they are only deleted if you press ✕). If you use several, they will rotate automatically if one fails."], ["Proveedor", "Hornitzailea", "Fournisseur", "Provider"], ["Gemini (Recomendado)", "Gemini (Gomendatua)", "Gemini (Recommandé)", "Gemini (Recommended)"], ["FreeLLMAPI (Unificada)", "FreeLLMAPI (Bateratua)", "FreeLLMAPI (Unifiée)", "FreeLLMAPI (Unified)"], ["Otra (Compatible OpenAI)", "Beste bat (OpenAI-rekin bateragarria)", "Autre (compatible OpenAI)", "Other (OpenAI compatible)"], ["Modelo (Auto)", "Eredua (Automatikoa)", "Modèle (auto)", "Model (Auto)"], ["URL Base (Auto)", "Oinarri URLa (Automatikoa)", "URL de base (auto)", "Base URL (Auto)"], ["Clave API", "API gakoa", "Clé API", "API key"], ["Pega tu clave aquí (ej: AIzaSy... o AQ....)", "Itsatsi zure gakoa hemen (adib.: AIzaSy... edo AQ....)", "Collez votre clé ici (ex. : AIzaSy... ou AQ....)", "Paste your key here (e.g. AIzaSy... or AQ....)"], ["Cancelar", "Utzi", "Annuler", "Cancel"], ["Añadir Clave", "Gehitu gakoa", "Ajouter la clé", "Add key"], ["Modo lectura", "Irakurketa modua", "Mode lecture", "Reading mode"], ["Pág 1 / 1", "Orr. 1 / 1", "Page 1 / 1", "Page 1 / 1"], ["Pág {0} / {1}", "Orr. {0} / {1}", "Page {0} / {1}", "Page {0} / {1}"], ["Tamaño de letra", "Letra-tamaina", "Taille de la police", "Font size"], ["Espaciado entre letras", "Letren arteko tartea", "Espacement des lettres", "Letter spacing"], ["Letras", "Letrak", "Lettres", "Letters"], ["Interlineado", "Lerro-tartea", "Interligne", "Line spacing"], ["Interlínea", "Lerro-tartea", "Interligne", "Line height"], ["Tipografía", "Tipografia", "Typographie", "Typeface"], ["Color de fondo", "Atzeko kolorea", "Couleur de fond", "Background color"], ["Oscuro", "Iluna", "Sombre", "Dark"], ["Crema", "Krema", "Crème", "Cream"], ["Blanco", "Zuria", "Blanc", "White"], ["Amarillo/negro", "Horia/beltza", "Jaune/noir", "Yellow/black"], ["Velocidad", "Abiadura", "Vitesse", "Speed"], ["Voz IA (Gemini)", "AA ahotsa (Gemini)", "Voix IA (Gemini)", "AI voice (Gemini)"], ["Cerrar ✕", "Itxi ✕", "Fermer ✕", "Close ✕"], ["Cerrar", "Itxi", "Fermer", "Close"], ["✨ Extraer texto con IA", "✨ Atera testua AArekin", "✨ Extraire le texte avec l’IA", "✨ Extract text with AI"], ["Traducir el texto", "Itzuli testua", "Traduire le texte", "Translate the text"], ["Idioma al que traducir", "Itzultzeko hizkuntza", "Langue de traduction", "Language to translate into"], ["Traducir el texto de esta página con IA", "Itzuli orrialde honetako testua AArekin", "Traduire le texte de cette page avec l’IA", "Translate this page’s text with AI"], ["🌐 Traducir", "🌐 Itzuli", "🌐 Traduire", "🌐 Translate"], ["Volver al texto original", "Itzuli jatorrizko testura", "Revenir au texte original", "Back to the original text"], ["↩ Original", "↩ Jatorrizkoa", "↩ Original", "↩ Original"], ["Documento editable: Word, Google Docs, LibreOffice / OpenOffice", "Dokumentu editagarria: Word, Google Docs, LibreOffice / OpenOffice", "Document modifiable : Word, Google Docs, LibreOffice / OpenOffice", "Editable document: Word, Google Docs, LibreOffice / OpenOffice"], ["📝 Guardar Word editable (.docx)", "📝 Gorde Word editagarria (.docx)", "📝 Enregistrer en Word modifiable (.docx)", "📝 Save editable Word (.docx)"], ["PDF blanco y negro para imprimir", "PDF zuri-beltza inprimatzeko", "PDF noir et blanc pour imprimer", "Black-and-white PDF for printing"], ["💾 Guardar PDF (blanco y negro)", "💾 Gorde PDFa (zuri-beltza)", "💾 Enregistrer le PDF (noir et blanc)", "💾 Save PDF (black and white)"], ["Instalar EKI PDF", "Instalatu EKI PDF", "Installer EKI PDF", "Install EKI PDF"], ["Añade la app a tu dispositivo", "Gehitu aplikazioa zure gailuari", "Ajoutez l’app à votre appareil", "Add the app to your device"], ["Instalar", "Instalatu", "Installer", "Install"], ["Pega una clave válida.", "Itsatsi baliozko gako bat.", "Collez une clé valide.", "Paste a valid key."], ["El modelo no puede estar vacío.", "Eredua ezin da hutsik egon.", "Le modèle ne peut pas être vide.", "The model cannot be empty."], ["Falta la URL base.", "Oinarri URLa falta da.", "L’URL de base est manquante.", "The base URL is missing."], ["Clave guardada correctamente.", "Gakoa ondo gorde da.", "Clé enregistrée correctement.", "Key saved successfully."], ["Añade al menos una clave pulsando \"🔑 API key\".", "Gehitu gutxienez gako bat \"🔑 API key\" sakatuz.", "Ajoutez au moins une clé en appuyant sur « 🔑 API key ».", "Add at least one key by pressing \"🔑 API key\"."], ["se acabó la cuota", "kuota agortu da", "quota épuisé", "quota exhausted"], ["dio error", "errorea eman du", "a renvoyé une erreur", "returned an error"], ["Salto a la siguiente…", "Hurrengora salto egiten dut…", "Je passe à la suivante…", "Switching to the next one…"], ["Ninguna clave pudo responder", "Ez da gakorik erantzun ahal izan", "Aucune clé n’a pu répondre", "No key could respond"], ["Usa el menú del navegador y selecciona \"Instalar aplicación\".", "Erabili nabigatzailearen menua eta hautatu \"Instalatu aplikazioa\".", "Utilisez le menu du navigateur et choisissez « Installer l’application ».", "Use the browser menu and select \"Install app\"."], ["No se pudo abrir el archivo: ", "Ezin izan da fitxategia ireki: ", "Impossible d’ouvrir le fichier : ", "Could not open the file: "], ["Página ", "Orrialdea ", "Page ", "Page "], ["La IA no devolvió texto para esta página.", "AAk ez du testurik itzuli orrialde honetarako.", "L’IA n’a renvoyé aucun texte pour cette page.", "The AI returned no text for this page."], ["Para seleccionar texto en una imagen hace falta una clave de IA (🔑 API key).", "Irudi bateko testua hautatzeko AA gako bat behar da (🔑 API key).", "Pour sélectionner du texte dans une image, une clé IA est nécessaire (🔑 API key).", "Selecting text in an image requires an AI key (🔑 API key)."], ["Analizando la página con IA para poder seleccionar y resaltar el texto…", "Orrialdea AArekin aztertzen, testua hautatu eta nabarmendu ahal izateko…", "Analyse de la page avec l’IA pour pouvoir sélectionner et surligner le texte…", "Analyzing the page with AI so you can select and highlight the text…"], ["✅ Listo: ya puedes seleccionar, resaltar y subrayar el texto.", "✅ Prest: orain testua hautatu, nabarmendu eta azpimarratu dezakezu.", "✅ Prêt : vous pouvez maintenant sélectionner, surligner et souligner le texte.", "✅ Done: you can now select, highlight and underline the text."], ["No se pudo analizar la página: ", "Ezin izan da orrialdea aztertu: ", "Impossible d’analyser la page : ", "Could not analyze the page: "], ["⏳ Analizando…", "⏳ Aztertzen…", "⏳ Analyse…", "⏳ Analyzing…"], ["Analizando la página con IA…", "Orrialdea AArekin aztertzen…", "Analyse de la page avec l’IA…", "Analyzing the page with AI…"], ["No se pudo leer la página: ", "Ezin izan da orrialdea irakurri: ", "Impossible de lire la page : ", "Could not read the page: "], ["⏸ Pausar", "⏸ Pausatu", "⏸ Pause", "⏸ Pause"], ["▶ Continuar", "▶ Jarraitu", "▶ Reprendre", "▶ Resume"], ["Tu navegador no admite síntesis de voz.", "Zure nabigatzaileak ez du ahots-sintesirik onartzen.", "Votre navigateur ne prend pas en charge la synthèse vocale.", "Your browser does not support speech synthesis."], ["No hay texto que leer en la página {0}.", "Ez dago irakurtzeko testurik {0}. orrialdean.", "Aucun texte à lire sur la page {0}.", "There is no text to read on page {0}."], ["Mover", "Mugitu", "Déplacer", "Move"], ["Color del texto", "Testuaren kolorea", "Couleur du texte", "Text color"], ["Fondo transparente", "Atzeko plano gardena", "Fond transparent", "Transparent background"], ["Transp.", "Gard.", "Transp.", "Transp."], ["Eliminar caja", "Ezabatu koadroa", "Supprimer la zone", "Delete box"], ["Escribe aquí...", "Idatzi hemen...", "Écrivez ici...", "Type here..."], ["¿Eliminar esta caja de texto?", "Testu-koadro hau ezabatu?", "Supprimer cette zone de texte ?", "Delete this text box?"], ["Texto de la nota:", "Oharraren testua:", "Texte de la note :", "Note text:"], ["Para traducir, añade primero una clave de IA.", "Itzultzeko, gehitu lehenik AA gako bat.", "Pour traduire, ajoutez d’abord une clé IA.", "To translate, first add an AI key."], ["No hay texto para traducir. Usa \"Extraer texto con IA\" primero.", "Ez dago itzultzeko testurik. Erabili lehenik \"Atera testua AArekin\".", "Aucun texte à traduire. Utilisez d’abord « Extraire le texte avec l’IA ».", "There is no text to translate. Use \"Extract text with AI\" first."], ["⏳ Traduciendo {0}/{1}…", "⏳ Itzultzen {0}/{1}…", "⏳ Traduction {0}/{1}…", "⏳ Translating {0}/{1}…"], ["⏳ Traduciendo…", "⏳ Itzultzen…", "⏳ Traduction…", "⏳ Translating…"], ["✅ Traducido a {0}.", "✅ {0} hizkuntzara itzuli da.", "✅ Traduit en {0}.", "✅ Translated to {0}."], ["Error al traducir: ", "Errorea itzultzean: ", "Erreur lors de la traduction : ", "Translation error: "], ["Texto original restaurado.", "Jatorrizko testua berrezarri da.", "Texte original restauré.", "Original text restored."], ["⏳ Reconociendo...", "⏳ Ezagutzen...", "⏳ Reconnaissance...", "⏳ Recognizing..."], ["✅ Texto extraído correctamente.", "✅ Testua ondo atera da.", "✅ Texte extrait avec succès.", "✅ Text extracted successfully."], ["Error de IA: ", "AA errorea: ", "Erreur IA : ", "AI error: "], ["No hay texto para leer", "Ez dago irakurtzeko testurik", "Aucun texte à lire", "There is no text to read"], ["Fallo en voz IA, usando voz del sistema...", "AA ahotsak huts egin du, sistemako ahotsa erabiltzen...", "Échec de la voix IA, utilisation de la voix du système...", "AI voice failed, using the system voice..."], ["No hay texto para guardar.", "Ez dago gordetzeko testurik.", "Aucun texte à enregistrer.", "There is no text to save."], ["Error al guardar el PDF: ", "Errorea PDFa gordetzean: ", "Erreur lors de l’enregistrement du PDF : ", "Error saving the PDF: "], ["Error al guardar el documento: ", "Errorea dokumentua gordetzean: ", "Erreur lors de l’enregistrement du document : ", "Error saving the document: "], ["No se pudo guardar: ", "Ezin izan da gorde: ", "Impossible d’enregistrer : ", "Could not save: "], ["Este navegador no admite compartir archivos; se ha descargado el PDF.", "Nabigatzaile honek ez du fitxategiak partekatzea onartzen; PDFa deskargatu da.", "Ce navigateur ne permet pas de partager des fichiers ; le PDF a été téléchargé.", "This browser does not support sharing files; the PDF was downloaded instead."], ["No se pudo compartir: ", "Ezin izan da partekatu: ", "Impossible de partager : ", "Could not share: "], ["La IA devolvió una traducción vacía.", "AAk itzulpen hutsa itzuli du.", "L’IA a renvoyé une traduction vide.", "The AI returned an empty translation."], ["No hay claves configuradas.", "Ez dago konfiguratutako gakorik.", "Aucune clé configurée.", "No keys configured."], ["(No se detectó texto en esta página. Pulsa \"Extraer texto con IA\").", "(Ez da testurik detektatu orrialde honetan. Sakatu \"Atera testua AArekin\").", "(Aucun texte détecté sur cette page. Appuyez sur « Extraire le texte avec l’IA »).", "(No text detected on this page. Press \"Extract text with AI\")."], ["(Sin voz)", "(Ahotsik ez)", "(Aucune voix)", "(No voice)"], ["☁ Euskara · voz en línea (Google)", "☁ Euskara · lineako ahotsa (Google)", "☁ Euskara · voix en ligne (Google)", "☁ Euskara · online voice (Google)"], ["No se pudo reproducir la voz en línea en euskera. Comprueba tu conexión a internet.", "Ezin izan da euskarazko lineako ahotsa erreproduzitu. Egiaztatu zure Interneteko konexioa.", "Impossible de lire la voix en ligne en basque. Vérifiez votre connexion Internet.", "Could not play the online Basque voice. Check your internet connection."], ["Voz en línea: el texto se envía a Google para generar el audio.", "Lineako ahotsa: testua Google-ri bidaltzen zaio audioa sortzeko.", "Voix en ligne : le texte est envoyé à Google pour générer l’audio.", "Online voice: the text is sent to Google to generate the audio."], ["Ajustes de lectura", "Irakurketa-ezarpenak", "Réglages de lecture", "Reading settings"], ["Mantén pulsado el texto para seleccionarlo; la marca se aplica al terminar de seleccionar.", "Eduki sakatuta testua hautatzeko; marka hautatzen amaitzean ezartzen da.", "Maintenez le doigt sur le texte pour le sélectionner ; la marque s’applique à la fin de la sélection.", "Press and hold the text to select it; the mark is applied when you finish selecting."]];
+I18N_ROWS.push(...[["Crear documento", "Sortu dokumentua", "Créer un document", "Create document"], ["🎙 Dictar", "🎙 Diktatu", "🎙 Dicter", "🎙 Dictate"], ["⏹ Parar dictado", "⏹ Gelditu diktatua", "⏹ Arrêter la dictée", "⏹ Stop dictation"], ["Escribir con la voz (dictáfono)", "Idatzi ahotsarekin (diktafonoa)", "Écrire avec la voix (dictaphone)", "Write with your voice (dictaphone)"], ["Puntuación por voz", "Puntuazioa ahotsez", "Ponctuation vocale", "Voice punctuation"], ["Di «coma», «punto», «nueva línea»…", "Esan «koma», «puntua», «lerro berria»…", "Dites « virgule », « point », « nouvelle ligne »…", "Say \"comma\", \"period\", \"new line\"…"], ["✍ Documento nuevo", "✍ Dokumentu berria", "✍ Nouveau document", "✍ New document"], ["Documento nuevo", "Dokumentu berria", "Nouveau document", "New document"], ["Nombre del documento", "Dokumentuaren izena", "Nom du document", "Document name"], ["🆕 Nuevo", "🆕 Berria", "🆕 Nouveau", "🆕 New"], ["Borrar y empezar un documento nuevo", "Ezabatu eta hasi dokumentu berri bat", "Effacer et commencer un nouveau document", "Clear and start a new document"], ["¿Borrar el documento actual y empezar uno nuevo?", "Uneko dokumentua ezabatu eta berri bat hasi?", "Effacer le document actuel et en commencer un nouveau ?", "Clear the current document and start a new one?"], ["Escribe aquí o pulsa \"Dictar\" y habla…", "Idatzi hemen edo sakatu \"Diktatu\" eta hitz egin…", "Écrivez ici ou appuyez sur « Dicter » et parlez…", "Type here or press \"Dictate\" and speak…"], ["Documento editable en LibreOffice / OpenOffice (.odt)", "Dokumentu editagarria LibreOffice / OpenOffice-n (.odt)", "Document modifiable dans LibreOffice / OpenOffice (.odt)", "Document editable in LibreOffice / OpenOffice (.odt)"], ["📄 Guardar OpenOffice (.odt)", "📄 Gorde OpenOffice (.odt)", "📄 Enregistrer en OpenOffice (.odt)", "📄 Save OpenOffice (.odt)"], ["Tu navegador no admite el dictado por voz. Usa Chrome, Edge o Safari.", "Zure nabigatzaileak ez du ahots bidezko diktatua onartzen. Erabili Chrome, Edge edo Safari.", "Votre navigateur ne prend pas en charge la dictée vocale. Utilisez Chrome, Edge ou Safari.", "Your browser does not support voice dictation. Use Chrome, Edge or Safari."], ["No se pudo acceder al micrófono. Permite el acceso en el navegador y comprueba que haya un micrófono conectado.", "Ezin izan da mikrofonoa erabili. Baimendu sarbidea nabigatzailean eta egiaztatu mikrofonoa konektatuta dagoela.", "Impossible d’accéder au microphone. Autorisez l’accès dans le navigateur et vérifiez qu’un micro est connecté.", "Could not access the microphone. Allow access in the browser and check that a microphone is connected."], ["No se detecta ningún micrófono.", "Ez da mikrofonorik detektatzen.", "Aucun microphone détecté.", "No microphone detected."], ["Dictado activado: habla con normalidad.", "Diktatua aktibatuta: hitz egin ohi bezala.", "Dictée activée : parlez normalement.", "Dictation on: speak normally."], ["Crear documentos y dictado", "Sortu dokumentuak eta diktatua", "Créer des documents et dictée", "Create documents and dictation"], ["Escribe documentos nuevos o dicta con el micrófono del PC, la tableta o el móvil: la app escribe lo que dices. Guárdalos en PDF, Word u OpenOffice.", "Idatzi dokumentu berriak edo diktatu PCaren, tabletaren edo mugikorraren mikrofonoarekin: aplikazioak esaten duzuna idazten du. Gorde PDF, Word edo OpenOffice formatuan.", "Rédigez de nouveaux documents ou dictez avec le micro du PC, de la tablette ou du téléphone : l’app écrit ce que vous dites. Enregistrez en PDF, Word ou OpenOffice.", "Write new documents or dictate with the microphone of your PC, tablet or phone: the app types what you say. Save as PDF, Word or OpenOffice."]]);
+I18N_ROWS.push(...[["Claves API", "API gakoak", "Clés API", "API keys"], ["Claves API de IA: dónde conseguirlas", "AA API gakoak: non lortu", "Clés API d’IA : où les obtenir", "AI API keys: where to get them"], ["EKI PDF utiliza IA para los textos: extraer texto de imágenes y páginas escaneadas, traducir y la voz IA. Las claves API son necesarias para que estas funciones funcionen.", "EKI PDFk AA erabiltzen du testuekin lan egiteko: irudietatik eta eskaneatutako orrialdeetatik testua ateratzeko, itzultzeko eta AA ahotsa sortzeko. API gakoak beharrezkoak dira funtzio horiek ibil daitezen.", "EKI PDF utilise l’IA pour les textes : extraction du texte des images et des pages numérisées, traduction et voix IA. Les clés API sont nécessaires au fonctionnement de ces fonctions.", "EKI PDF uses AI for texts: extracting text from images and scanned pages, translating and the AI voice. API keys are required for these features to work."], ["Hay planes gratuitos y de pago: elige el que mejor te encaje.", "Doako eta ordainpeko planak daude: aukeratu zuri hobekien datorkizuna.", "Il existe des offres gratuites et payantes : choisissez celle qui vous convient.", "There are free and paid plans: pick the one that suits you best."], ["Recomendado", "Gomendatua", "Recommandé", "Recommended"], ["Plan gratuito con límites de uso. Si necesitas más, hay un plan de pago por consumo.", "Doako plana, erabilera-mugekin. Gehiago behar baduzu, kontsumoaren araberako ordainpeko plana dago.", "Offre gratuite avec limites d’utilisation. Si vous avez besoin de plus, il existe une offre payante à la consommation.", "Free plan with usage limits. If you need more, there is a pay-as-you-go plan."], ["En EKI PDF elige el proveedor: Gemini.", "EKI PDFn aukeratu hornitzailea: Gemini.", "Dans EKI PDF, choisissez le fournisseur : Gemini.", "In EKI PDF, choose the provider: Gemini."], ["Conseguir clave de Gemini", "Lortu Gemini gakoa", "Obtenir une clé Gemini", "Get a Gemini key"], ["Ofrece modelos gratuitos y planes de pago. Consulta su página para ver las condiciones actuales.", "Doako ereduak eta ordainpeko planak eskaintzen ditu. Begiratu bere webgunea oraingo baldintzak ikusteko.", "Propose des modèles gratuits et des offres payantes. Consultez son site pour connaître les conditions actuelles.", "Offers free models and paid plans. Check its website for the current terms."], ["En EKI PDF elige el proveedor: Agnes.", "EKI PDFn aukeratu hornitzailea: Agnes.", "Dans EKI PDF, choisissez le fournisseur : Agnes.", "In EKI PDF, choose the provider: Agnes."], ["Conseguir clave de Agnes", "Lortu Agnes gakoa", "Obtenir une clé Agnes", "Get an Agnes key"], ["Plan gratuito con límites de uso y plan de pago para usar más.", "Doako plana, erabilera-mugekin, eta ordainpeko plana gehiago erabiltzeko.", "Offre gratuite avec limites d’utilisation et offre payante pour en utiliser davantage.", "Free plan with usage limits and a paid plan for heavier use."], ["En EKI PDF elige el proveedor: Groq.", "EKI PDFn aukeratu hornitzailea: Groq.", "Dans EKI PDF, choisissez le fournisseur : Groq.", "In EKI PDF, choose the provider: Groq."], ["Conseguir clave de Groq", "Lortu Groq gakoa", "Obtenir une clé Groq", "Get a Groq key"], ["La API es de pago por uso y necesita saldo en la cuenta. La suscripción de ChatGPT no incluye clave API.", "API-a erabileraren araberako ordainpekoa da eta kontuan saldoa behar du. ChatGPT harpidetzak ez du API gakorik barne hartzen.", "L’API est payante à l’usage et nécessite un solde sur le compte. L’abonnement ChatGPT n’inclut pas de clé API.", "The API is pay-per-use and needs credit on your account. A ChatGPT subscription does not include an API key."], ["En EKI PDF elige \"Otra (Compatible OpenAI)\", pon la URL base https://api.openai.com/v1 y el nombre de un modelo de tu cuenta.", "EKI PDFn aukeratu \"Beste bat (OpenAI-rekin bateragarria)\", jarri oinarri URLa https://api.openai.com/v1 eta zure kontuko eredu baten izena.", "Dans EKI PDF, choisissez « Autre (compatible OpenAI) », saisissez l’URL de base https://api.openai.com/v1 et le nom d’un modèle de votre compte.", "In EKI PDF, choose \"Other (OpenAI compatible)\", enter the base URL https://api.openai.com/v1 and the name of a model from your account."], ["Conseguir clave de OpenAI", "Lortu OpenAI gakoa", "Obtenir une clé OpenAI", "Get an OpenAI key"], ["FreeLLMAPI (avanzado)", "FreeLLMAPI (aurreratua)", "FreeLLMAPI (avancé)", "FreeLLMAPI (advanced)"], ["Programa gratuito que instalas en tu ordenador y reúne las claves gratuitas de varios proveedores en una sola.", "Zure ordenagailuan instalatzen duzun programa doakoa; hainbat hornitzaileren gako doakoak bakar batean biltzen ditu.", "Programme gratuit à installer sur votre ordinateur, qui regroupe en une seule les clés gratuites de plusieurs fournisseurs.", "Free program you install on your computer that combines the free keys of several providers into one."], ["En EKI PDF elige el proveedor: FreeLLMAPI (o \"Otra (Compatible OpenAI)\" con la dirección de tu instalación).", "EKI PDFn aukeratu hornitzailea: FreeLLMAPI (edo \"Beste bat (OpenAI-rekin bateragarria)\" zure instalazioaren helbidearekin).", "Dans EKI PDF, choisissez le fournisseur : FreeLLMAPI (ou « Autre (compatible OpenAI) » avec l’adresse de votre installation).", "In EKI PDF, choose the provider: FreeLLMAPI (or \"Other (OpenAI compatible)\" with the address of your installation)."], ["Ver FreeLLMAPI en GitHub", "Ikusi FreeLLMAPI GitHub-en", "Voir FreeLLMAPI sur GitHub", "See FreeLLMAPI on GitHub"], ["Cómo añadir la clave en EKI PDF", "Nola gehitu gakoa EKI PDFn", "Comment ajouter la clé dans EKI PDF", "How to add the key in EKI PDF"], ["Crea una cuenta en el proveedor y genera una clave API con el botón de su tarjeta.", "Sortu kontu bat hornitzailean eta sortu API gako bat bere txartelaren botoiarekin.", "Créez un compte chez le fournisseur et générez une clé API avec le bouton de sa carte.", "Create an account with the provider and generate an API key with the button on its card."], ["Copia la clave: muchos proveedores solo la muestran una vez.", "Kopiatu gakoa: hornitzaile askok behin bakarrik erakusten dute.", "Copiez la clé : beaucoup de fournisseurs ne l’affichent qu’une seule fois.", "Copy the key: many providers only show it once."], ["En EKI PDF pulsa \"🔑 API key\", elige el proveedor, pega la clave y pulsa \"Añadir Clave\".", "EKI PDFn sakatu \"🔑 API key\", aukeratu hornitzailea, itsatsi gakoa eta sakatu \"Gehitu gakoa\".", "Dans EKI PDF, appuyez sur « 🔑 API key », choisissez le fournisseur, collez la clé et appuyez sur « Ajouter la clé ».", "In EKI PDF press \"🔑 API key\", choose the provider, paste the key and press \"Add key\"."], ["Puedes añadir varias claves: si una falla o se agota la cuota, la app pasa a la siguiente.", "Gako bat baino gehiago gehi dezakezu: batek huts egiten badu edo kuota agortzen bada, aplikazioak hurrengora pasatzen da.", "Vous pouvez ajouter plusieurs clés : si l’une échoue ou que le quota est épuisé, l’app passe à la suivante.", "You can add several keys: if one fails or its quota runs out, the app moves on to the next one."], ["🔑 Abrir API key", "🔑 Ireki API key", "🔑 Ouvrir les clés IA", "🔑 Open API key"], ["Tu clave es personal: no la compartas. Se guarda solo en tu dispositivo.", "Zure gakoa pertsonala da: ez partekatu. Zure gailuan bakarrik gordetzen da.", "Votre clé est personnelle : ne la partagez pas. Elle n’est enregistrée que sur votre appareil.", "Your key is personal: do not share it. It is stored only on your device."], ["Los textos que envías a la IA se procesan en los servidores del proveedor que elijas.", "AAri bidaltzen dizkiozun testuak aukeratzen duzun hornitzailearen zerbitzarietan prozesatzen dira.", "Les textes que vous envoyez à l’IA sont traités sur les serveurs du fournisseur que vous choisissez.", "The texts you send to the AI are processed on the servers of the provider you choose."], ["Los planes, límites y precios los fija cada proveedor y pueden cambiar: consulta su página oficial.", "Planak, mugak eta prezioak hornitzaile bakoitzak ezartzen ditu eta alda daitezke: kontsultatu bere webgune ofiziala.", "Les offres, limites et prix sont fixés par chaque fournisseur et peuvent changer : consultez son site officiel.", "Plans, limits and prices are set by each provider and may change: check its official page."], ["Sin clave siguen funcionando los PDF con texto, las anotaciones, la voz del sistema, el dictado y el guardado.", "Gakorik gabe ere funtzionatzen dute testua duten PDFek, oharpenek, sistemako ahotsak, diktatuak eta gordetzeak.", "Sans clé, les PDF avec texte, les annotations, la voix du système, la dictée et l’enregistrement continuent de fonctionner.", "Without a key, PDFs with text, annotations, the system voice, dictation and saving keep working."]]);
+I18N_ROWS.push(...[["Sirven las claves que empiezan por AIza… y también las nuevas que empiezan por AQ.", "AIza… hizkiekin hasten diren gakoak balio dute, baita AQ. hizkiekin hasten diren berriak ere.", "Les clés commençant par AIza… fonctionnent, ainsi que les nouvelles commençant par AQ.", "Keys starting with AIza… work, and so do the new ones starting with AQ."]]);
+I18N_ROWS.push(...[
+["Personalizada (otro proveedor)","Pertsonalizatua (beste hornitzaile bat)","Personnalisé (autre fournisseur)","Custom (other provider)"],
+["Nombre del proveedor","Hornitzailearen izena","Nom du fournisseur","Provider name"],
+["Ej.: Mistral","Adib.: Mistral","Ex. : Mistral","E.g.: Mistral"],
+["Modelo","Eredua","Modèle","Model"],
+["URL base","Oinarri URLa","URL de base","Base URL"],
+["Ej.: mistral-small-latest","Adib.: mistral-small-latest","Ex. : mistral-small-latest","E.g.: mistral-small-latest"],
+["Ej.: https://api.mistral.ai/v1","Adib.: https://api.mistral.ai/v1","Ex. : https://api.mistral.ai/v1","E.g.: https://api.mistral.ai/v1"],
+["Escribe el nombre del proveedor.","Idatzi hornitzailearen izena.","Saisissez le nom du fournisseur.","Enter the provider name."],
+["La URL base debe empezar por https://","Oinarri URLak https:// hasi behar du.","L’URL de base doit commencer par https://","The base URL must start with https://"],
+["En EKI PDF elige el proveedor: ChatGPT (OpenAI). La URL y el modelo se rellenan solos.","EKI PDFn aukeratu hornitzailea: ChatGPT (OpenAI). URLa eta eredua automatikoki betetzen dira.","Dans EKI PDF, choisissez le fournisseur : ChatGPT (OpenAI). L’URL et le modèle se remplissent automatiquement.","In EKI PDF, choose the provider: ChatGPT (OpenAI). The URL and model are filled in automatically."],
+["Una sola clave para usar modelos de muchas empresas. Hay modelos gratuitos y otros de pago por uso.","Gako bakar batekin enpresa askoren ereduak erabil daitezke. Doako ereduak eta erabileraren araberako ordainpekoak daude.","Une seule clé pour utiliser les modèles de nombreuses entreprises. Il existe des modèles gratuits et d’autres payants à l’usage.","One key to use models from many companies. There are free models and pay-per-use ones."],
+["En EKI PDF elige el proveedor: OpenRouter. La URL y el modelo se rellenan solos.","EKI PDFn aukeratu hornitzailea: OpenRouter. URLa eta eredua automatikoki betetzen dira.","Dans EKI PDF, choisissez le fournisseur : OpenRouter. L’URL et le modèle se remplissent automatiquement.","In EKI PDF, choose the provider: OpenRouter. The URL and model are filled in automatically."],
+["Conseguir clave de OpenRouter","Lortu OpenRouter gakoa","Obtenir une clé OpenRouter","Get an OpenRouter key"],
+["Otro proveedor","Beste hornitzaile bat","Autre fournisseur","Other provider"],
+["¿Usas otro servicio compatible con OpenAI (Mistral, DeepSeek, Together, un servidor propio…)?","OpenAI-rekin bateragarria den beste zerbitzu bat erabiltzen duzu (Mistral, DeepSeek, Together, zure zerbitzaria…)?","Vous utilisez un autre service compatible OpenAI (Mistral, DeepSeek, Together, un serveur personnel…) ?","Do you use another OpenAI-compatible service (Mistral, DeepSeek, Together, your own server…)?"],
+["En EKI PDF elige \"Personalizada\" e introduce el nombre del proveedor, el modelo, la URL base y la clave API.","EKI PDFn aukeratu \"Pertsonalizatua\" eta sartu hornitzailearen izena, eredua, oinarri URLa eta API gakoa.","Dans EKI PDF, choisissez « Personnalisé » et saisissez le nom du fournisseur, le modèle, l’URL de base et la clé API.","In EKI PDF, choose \"Custom\" and enter the provider name, the model, the base URL and the API key."]
+]);
+I18N_ROWS.push(["Ir al principio","Hasierara joan","Aller au début","Go to top"]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(r=>{I18N.eu[r[0]]=r[1];I18N.fr[r[0]]=r[2];I18N.en[r[0]]=r[3]});
 let uiLang='es';
@@ -584,7 +645,6 @@ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/p
 let pdf=null,bytes,fname,key,scale=1.3,cur=1,tool='select',anns={},rendered={},obs,voices=[],tok=0,speaking=false,paused=false;
 let selectedTx=null; 
 let readerTextCache={};
-let createMode=false,createBak=null;
 let rSpeaking=false, rPaused=false, rTok=0;
 
 // ── SISTEMA DE IA ──
@@ -592,9 +652,12 @@ const PROVIDERS = {
   gemini: { name: 'Gemini', base: '', model: 'gemini-2.5-flash' },
   agnes: { name: 'Agnes', base: 'https://apihub.agnes-ai.com/v1', model: 'agnes-3.0-flash' },
   groq: { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
-  freellm: { name: 'FreeLLMAPI', base: 'https://api.freellmapi.com/v1', model: 'gpt-4o' },
-  openai: { name: 'OpenAI Comp.', base: '', model: '' }
+  openai: { name: 'ChatGPT (OpenAI)', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini' },
+  custom: { name: 'Personalizada', base: '', model: '' },
+  freellm: { name: 'FreeLLMAPI', base: 'https://api.freellmapi.com/v1', model: 'gpt-4o' } // solo para claves antiguas ya guardadas
 };
+const provName = k => k.pname || (PROVIDERS[k.p] && PROVIDERS[k.p].name) || k.p || '?';
 
 // Las claves se guardan por duplicado (localStorage + IndexedDB) y se pide almacenamiento persistente,
 // para que el navegador no las borre entre sesiones.
@@ -635,7 +698,7 @@ function renderKeys() {
   } else {
     list.innerHTML = K.map((k, i) => `
       <div class="key-item">
-        <span><b>${PROVIDERS[k.p].name}</b> (…${k.key.slice(-4)})</span>
+        <span><b>${esc(provName(k))}</b> · ${esc(k.model||'')} (…${esc(k.key.slice(-4))})</span>
         <button class="btn btn-outline" style="padding:0.2rem 0.5rem;border:none;color:var(--danger)" onclick="K.splice(${i},1);ksave();renderKeys()">✕</button>
       </div>
     `).join('');
@@ -647,16 +710,22 @@ $('#keyBtn').onclick = () => { renderKeys(); $('#aiModal').hidden = false; };
 function updateProviderFields() {
   const p = $('#aiProvider').value;
   const prov = PROVIDERS[p];
+  const custom = p === 'custom';
+  // Se rellenan solos el modelo y la URL del proveedor elegido
   $('#aiModel').value = prov.model;
   $('#aiUrl').value = prov.base;
-  $('#aiUrlGroup').style.display = (p === 'gemini' || p === 'openai') ? 'none' : 'block';
-  if (p === 'openai') {
-    $('#aiModel').readOnly = false;
-    $('#aiUrl').readOnly = false;
-  } else {
-    $('#aiModel').readOnly = true;
-    $('#aiUrl').readOnly = true;
-  }
+  $('#aiName').value = '';
+  $('#aiNameGroup').hidden = !custom;
+  $('#aiUrlGroup').style.display = (p === 'gemini') ? 'none' : 'block';
+  // Modelo editable en ChatGPT, OpenRouter y Personalizada; URL solo editable en Personalizada
+  const modelEdit = ['openai', 'openrouter', 'custom'].includes(p);
+  const setRO = (el, ro) => { el.readOnly = ro; el.style.background = ro ? 'var(--surface-2)' : 'var(--bg)'; el.style.color = ro ? 'var(--text-muted)' : 'var(--text)'; };
+  setRO($('#aiModel'), !modelEdit);
+  setRO($('#aiUrl'), !custom);
+  $$('#aiModal .lp').forEach(l => l.hidden = custom);
+  $$('#aiModal .lc').forEach(l => l.hidden = !custom);
+  $('#aiModel').placeholder = custom ? T('Ej.: mistral-small-latest') : '';
+  $('#aiUrl').placeholder = custom ? T('Ej.: https://api.mistral.ai/v1') : '';
 }
 $('#aiProvider').onchange = updateProviderFields;
 updateProviderFields();
@@ -667,22 +736,73 @@ function addKey() {
   const model = $('#aiModel').value.trim();
   const base = $('#aiUrl').value.trim();
   
-  if (!key) return alert(T('Pega una clave válida.'));
+  const pname = $('#aiName').value.trim();
+
+  if (p === 'custom' && !pname) return alert(T('Escribe el nombre del proveedor.'));
   if (!model) return alert(T('El modelo no puede estar vacío.'));
   if (p !== 'gemini' && !base) return alert(T('Falta la URL base.'));
-  
-  K.push({ p, key, model, base, until: 0 });
+  if (p !== 'gemini' && !/^https?:\/\//i.test(base)) return alert(T('La URL base debe empezar por https://'));
+  if (!key) return alert(T('Pega una clave válida.'));
+
+  const entry = { p, key, model, base: p === 'gemini' ? '' : base, until: 0 };
+  if (p === 'custom') entry.pname = pname;
+  K.push(entry);
   ksave();
   renderKeys();
   $('#aiKey').value = '';
+  if (p === 'custom') $('#aiName').value = '';
   alert(T('Clave guardada correctamente.'));
+}
+
+// Gemini: las claves de Google AI Studio (ahora "AQ.…", antes "AIza…") se envían en la cabecera
+// x-goog-api-key a generativelanguage.googleapis.com. Si el servidor dice que la clave no es válida,
+// se prueba Vertex AI exprés (aiplatform.googleapis.com) y se recuerda el que funciona.
+// Si el modelo ya no existe o la cuenta no tiene acceso (404), se busca uno vigente en la lista de modelos.
+const GL_BASE='https://generativelanguage.googleapis.com/v1beta/',VX_BASE='https://aiplatform.googleapis.com/v1/publishers/google/models/';
+const gErr=(r,j)=>({status:r.status,msg:(j&&j.error&&j.error.message)||(Array.isArray(j)&&j[0]&&j[0].error&&j[0].error.message)||''});
+async function gPost(ep,k,model,body){
+  const r=await fetch((ep==='vx'?VX_BASE:GL_BASE+'models/')+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k.key},body:JSON.stringify(body)});
+  return[r,await r.json().catch(()=>({}))];
+}
+async function gModels(k){
+  const r=await fetch(GL_BASE+'models?pageSize=1000',{headers:{'x-goog-api-key':k.key}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw gErr(r,j);
+  return(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''));
+}
+function gPick(names,kind){
+  const re=kind==='tts'?/^gemini-(\d+(?:\.\d+)*)-flash-tts(-preview.*)?$/:/^gemini-(\d+(?:\.\d+)*)-flash(-preview.*|-\d+)?$/;
+  const c=names.map(n=>{const m=re.exec(n);return m&&{n,v:m[1].split('.').map(Number),pre:/preview/.test(n)?1:0}}).filter(Boolean);
+  c.sort((x,y)=>{if(x.pre!==y.pre)return x.pre-y.pre;for(let i=0;i<4;i++){const d=(y.v[i]||0)-(x.v[i]||0);if(d)return d}return 0});
+  return c[0]&&c[0].n;
+}
+async function geminiFetch(k,model,body,kind){
+  kind=kind||'text';let useModel=model,first=null;
+  const eps=k.ep?[k.ep]:['ai','vx'];
+  for(let pass=0;pass<2;pass++){
+    first=null;
+    for(const ep of eps){
+      let r,j;
+      try{[r,j]=await gPost(ep,k,useModel,body)}catch(e){first=first||{status:0,msg:String(e&&e.message||e)};continue}
+      if(r.ok){if(k.ep!==ep){k.ep=ep;ksave()}return j}
+      const err=gErr(r,j);first=first||err;
+      if(!([400,401,403].includes(r.status)&&/api key|credential|unregistered|not valid|permission|token/i.test(err.msg)))break;
+    }
+    if(pass===0&&first&&first.status===404&&(k.ep||'ai')==='ai'){
+      try{
+        const m=gPick(await gModels(k),kind);
+        if(m&&m!==useModel){useModel=m;if(kind==='tts')k.tts=m;else k.model=m;ksave();continue}
+      }catch(e){}
+    }
+    break;
+  }
+  throw first||{status:0,msg:''};
 }
 
 async function call(k,text,img){
  if(k.p==='gemini'){
   const parts=[{text}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${k.model}:generateContent?key=${k.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0,maxOutputTokens:8192}})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw{status:r.status,msg:j.error?.message};
+  const j=await geminiFetch(k,k.model,{contents:[{parts}],generationConfig:{temperature:0,maxOutputTokens:8192}});
   return (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
  }
  const c=[{type:'text',text}];if(img)c.push({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+img}});
@@ -692,16 +812,16 @@ async function call(k,text,img){
 }
 
 async function ai(text,img){
- if(!K.length)throw new Error(T('Añade al menos una clave pulsando "🔑 Claves IA".'));
+ if(!K.length)throw new Error(T('Añade al menos una clave pulsando "🔑 API key".'));
  let last;
  for(const k of K){
   if(k.until>Date.now())continue;
   try{return await call(k,text,img)}
   catch(e){last=e;const lim=[429,402].includes(e.status)||/quota|limit|exhaust/i.test(e.msg||'');
    k.until=Date.now()+(lim?30:5)*60000;ksave();
-   toast(`${PROVIDERS[k.p].name}: ${lim?T('se acabó la cuota'):T('dio error')}. ${T('Salto a la siguiente…')}`)}
+   toast(`${provName(k)}: ${lim?T('se acabó la cuota'):T('dio error')}. ${T('Salto a la siguiente…')}`)}
  }
- throw new Error(T('Ninguna clave pudo responder')+(last?.msg?': '+last.msg:'.'));
+ console.warn('IA:',last);throw new Error(T('Ninguna clave pudo responder')+(last?': '+(last.msg||last.message||('HTTP '+(last.status||'?'))):'.'));
 }
 
 // ── PWA ──
@@ -905,7 +1025,7 @@ function buildOcrLayer(n){
 }
 function ocrNow(n){
   const pg=$(`.page[data-n="${n}"]`);if(!pg||pg.dataset.ocrBusy)return;
-  if(!K.length){toast(T('Para seleccionar texto en una imagen hace falta una clave de IA (🔑 Claves IA).'),5000);$('#keyBtn').click();return}
+  if(!K.length){toast(T('Para seleccionar texto en una imagen hace falta una clave de IA (🔑 API key).'),5000);$('#keyBtn').click();return}
   pg.dataset.ocrBusy=1;toast(T('Analizando la página con IA para poder seleccionar y resaltar el texto…'),90000);
   ocrPage(n).then(()=>{buildOcrLayer(n);toast(T('✅ Listo: ya puedes seleccionar, resaltar y subrayar el texto.'),4500)})
     .catch(e=>toast(T('No se pudo analizar la página: ')+e.message,6000))
@@ -1713,6 +1833,7 @@ $('#playR').onclick = () => {
   });
   hl.innerHTML = h + esc(txt.slice(last));
   const spans = [...hl.children];
+  const lineEl = document.createElement('div'); lineEl.id = 'rline'; hl.append(lineEl);
   let curWord = -1;
 
   const mark = (i) => {
@@ -1720,7 +1841,8 @@ $('#playR').onclick = () => {
     if (spans[curWord]) spans[curWord].classList.remove('cur');
     curWord = i;
     const s = spans[i];
-    s.classList.add('cur');
+    const r0 = s.getClientRects()[0], hr = hl.getBoundingClientRect();
+    if (r0) { const lh = parseFloat(getComputedStyle(hl).lineHeight) || r0.height; lineEl.style.top = (r0.top - hr.top + hl.scrollTop + r0.height / 2 - lh / 2) + 'px'; lineEl.style.height = lh + 'px'; lineEl.style.display = 'block'; }
     if (s.offsetTop < hl.scrollTop + 20 || s.offsetTop > hl.scrollTop + hl.clientHeight - 70) {
       hl.scrollTop = s.offsetTop - 80;
     }
@@ -1770,14 +1892,16 @@ $('#playR').onclick = () => {
       u.lang = lang;
       if (v) u.voice = v;
 
-      u.onboundary = (e) => {
+      let gotB = false, timer = 0, delay = 0, el = 0;
+      u.onstart = () => { delay = setTimeout(() => { if (gotB) return; timer = setInterval(() => { if (rPaused || rTok !== my) return; el += 70; const p = chunk.a + Math.min(chunkText.length - 1, Math.floor(el / 1000 * 14 * rate)); let wi = 0; while (wi < words.length && words[wi].e <= p) wi++; mark(wi); }, 70); }, 900); };
+      u.onboundary = (e) => { if (!e.name || e.name === 'word') { gotB = true; clearInterval(timer); }
         if (rTok !== my || (e.name && e.name !== 'word')) return;
         const p = chunk.a + e.charIndex;
         let wi = 0; while (wi < words.length && words[wi].e <= p) wi++;
         mark(wi);
       };
-      u.onend = res;
-      u.onerror = res;
+      u.onend = () => { clearInterval(timer); clearTimeout(delay); res(); };
+      u.onerror = () => { clearInterval(timer); clearTimeout(delay); res(); };
       speechSynthesis.speak(u);
     });
   };
@@ -1802,19 +1926,13 @@ $('#playR').onclick = () => {
 
 async function callTTS(k, text, t){
   const TTSM='gemini-3.1-flash-tts-preview';
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TTSM}:generateContent?key=${k.key}`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-      contents:[{parts:[{text}]}],
-      generationConfig:{
-        responseModalities:['AUDIO'],
-        speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:t.voice}},languageCode:t.lang}
-      }
-    })
-  });
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw{status:r.status,msg:j.error?.message};
+  const j=await geminiFetch(k,k.tts||TTSM,{
+    contents:[{parts:[{text}]}],
+    generationConfig:{
+      responseModalities:['AUDIO'],
+      speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:t.voice}},languageCode:t.lang}
+    }
+  },'tts');
   const d=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.inlineData||p.inline_data).find(Boolean);
   if(!d)throw{msg:'la respuesta no trae audio'};
   const b64=d.data;
@@ -1849,7 +1967,7 @@ function safe(str){
   return o;
 }
 async function saveReaderPdf(){
-  const text=exportText();
+  const text=$('#rtext').value;
   if(!text.trim())return alert(T('No hay texto para guardar.'));
   const{PDFDocument,rgb,StandardFonts}=PDFLib,o=readerOpts();
   const doc=await PDFDocument.create();
@@ -1869,7 +1987,7 @@ async function saveReaderPdf(){
     if(cur){page.drawText(cur,{x:M,y:y-fs,size:fs,font,color:rgb(0,0,0)});nl()}
     y-=lh*.3;
   }
-  downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),docFileName('pdf'));
+  downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),docFile('pdf'));
 }
 $('#saveR').onclick=async()=>{try{await saveReaderPdf()}catch(e){alert(T('Error al guardar el PDF: ')+e.message)}};
 
@@ -1911,9 +2029,9 @@ function makeDocx(text,o){
 }
 $('#saveW').onclick=()=>{
   try{
-    const text=exportText();
+    const text=$('#rtext').value;
     if(!text.trim())return alert(T('No hay texto para guardar.'));
-    downloadBlob(makeDocx(text,readerOpts()),docFileName('docx'));
+    downloadBlob(makeDocx(text,readerOpts()),docFile('docx'));
   }catch(e){alert(T('Error al guardar el documento: ')+e.message)}
 };
 
@@ -1969,7 +2087,7 @@ $('#shareB').onclick=async()=>{
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(!$('#aiModal').hidden) { $('#aiModal').hidden=true; return; }
-    if(!$('#reader').hidden){ $('#reader').hidden=true; stopR(); }
+    if(!$('#reader').hidden){ $('#rx').click(); }
     else stopTTS();
     return;
   }
@@ -1998,186 +2116,151 @@ $('#rcfg').onclick=()=>{const b=$('.rbar'),o=b.classList.toggle('open');$('#rcfg
 // Si cambia el tamaño o se gira el dispositivo, se recoge el panel de ajustes del modo lectura
 matchMedia(MOBILE_MQ).addEventListener&&matchMedia(MOBILE_MQ).addEventListener('change',e=>{if(!e.matches){$('.rbar').classList.remove('open');$('#rcfg').setAttribute('aria-expanded','false')}});
 
-
-// ══════════════════════════════════════════════════════════════
-// CREAR DOCUMENTO NUEVO + DICTADO POR VOZ
-// ══════════════════════════════════════════════════════════════
-function docFileName(ext){
-  if(createMode){
-    const t=($('#docTitle').value||'').trim().replace(/[\\\/:*?"<>|]+/g,'_').slice(0,80)||T('documento');
-    return t+'.'+ext;
-  }
-  return fname.replace(/\.pdf$/i,'')+'-texto.'+ext;
-}
-function exportText(){
-  const t=$('#rtext').value;
-  if(!createMode)return t;
-  const ti=($('#docTitle').value||'').trim();
-  return ti?ti+'\n\n'+t:t;
-}
-function saveDraft(){
-  if(!createMode)return;
-  try{localStorage.setItem('eki_draft',$('#rtext').value);localStorage.setItem('eki_draft_title',$('#docTitle').value)}catch(e){}
-}
-$('#rtext').addEventListener('input',saveDraft);
-$('#docTitle').addEventListener('input',saveDraft);
-
-function openCreate(){
-  stopTTS();stopR();
-  if(!createMode){createBak={cur,cache:readerTextCache,orig:readerOrig,fname}}
-  createMode=true;document.body.classList.add('create-mode');
-  cur=1;readerTextCache={};readerOrig={};
-  let d='',t='';try{d=localStorage.getItem('eki_draft')||'';t=localStorage.getItem('eki_draft_title')||''}catch(e){}
-  const rt=$('#rtext');rt.readOnly=false;rt.disabled=false;
-  rt.value=d;readerTextCache[1]=d;$('#docTitle').value=t;
-  rt.placeholder=T('Escribe aquí o pulsa «Dictar» para hablar…');
-  $('#rtitle').textContent=T('Documento nuevo');
-  $('#reader').hidden=false;updateTransUI();
-  if(d.trim())toast(T('Se ha recuperado tu borrador.'),2500);
-  else if(!matchMedia('(pointer:coarse)').matches)rt.focus();
-}
-function exitCreate(){
-  if(!createMode)return;
-  dictStop();saveDraft();
-  createMode=false;document.body.classList.remove('create-mode');
-  const b=createBak;createBak=null;
-  if(b){cur=b.cur;readerTextCache=b.cache;readerOrig=b.orig;fname=b.fname}
-  $('#rtext').value='';$('#rtext').removeAttribute('placeholder');
-  if(pdf)$('#rtitle').textContent=Tf('Pág {0} / {1}',cur,pdf.numPages);
-}
-$('#createBtn').onclick=$('#heroCreate').onclick=openCreate;
-$('#rx').addEventListener('click',exitCreate);
-$('#clearDoc').onclick=()=>{
-  if(!$('#rtext').value.trim()&&!$('#docTitle').value.trim())return;
-  if(!confirm(T('¿Borrar todo el texto del documento?')))return;
-  dictStop();stopR();
-  $('#rtext').value='';$('#docTitle').value='';readerTextCache[cur]='';delete readerOrig[cur];
-  updateTransUI();saveDraft();
-};
-
-// ── Dictado por voz (Web Speech API: Chrome, Edge, Safari; también móvil y tablet) ──
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const IS_ANDROID=/Android/i.test(navigator.userAgent);
-const dict={on:false,rec:null,timer:0};
-try{if(localStorage.getItem('eki_dictpunct')==='0')$('#dictPunct').checked=false}catch(e){}
-$('#dictPunct').addEventListener('change',()=>{try{localStorage.setItem('eki_dictpunct',$('#dictPunct').checked?'1':'0')}catch(e){}});
-
-const SPOKEN={
-  es:[['punto y aparte','.\n'],['punto y coma',';'],['dos puntos',':'],['nuevo párrafo','\n\n'],['nuevo parrafo','\n\n'],['nueva línea','\n'],['nueva linea','\n'],['coma',','],['punto','.']],
-  en:[['new paragraph','\n\n'],['new line','\n'],['question mark','?'],['exclamation mark','!'],['exclamation point','!'],['full stop','.'],['semicolon',';'],['colon',':'],['comma',','],['period','.']],
-  fr:[['nouveau paragraphe','\n\n'],['à la ligne','\n'],["point d'interrogation",'?'],["point d’interrogation",'?'],["point d'exclamation",'!'],["point d’exclamation",'!'],['point-virgule',';'],['point virgule',';'],['deux points',':'],['virgule',','],['point','.']]
-};
-function applySpoken(txt,lang){
-  const list=SPOKEN[(lang||'es').slice(0,2)];if(!list)return txt;
-  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  for(const[w,tok]of list){
-    txt=txt.replace(new RegExp('(^|\\s)'+esc(w)+'(?=$|\\s|[.,;:!?])','gi'),()=>tok);
-  }
-  return txt.replace(/\s+([,.;:!?])/g,'$1').replace(/ *\n */g,'\n');
-}
-function insertDictated(raw){
-  const t=$('#rtext'),lang=$('#rlang').value,punct=$('#dictPunct').checked;
-  let piece=raw.trim();if(!piece)return;
-  if(punct)piece=applySpoken(piece,lang);
-  const p=t.selectionStart??t.value.length,q=t.selectionEnd??p;
-  const before=t.value.slice(0,p),after=t.value.slice(q);
-  const startsPunct=/^[\s,.;:!?]/.test(piece);
-  if(before&&!/\s$/.test(before)&&!startsPunct)piece=' '+piece;
-  if(punct){
-    const atStart=!before.trim()||/[.!?]\s*$/.test(before)||/\n\s*$/.test(before);
-    if(atStart)piece=piece.replace(/^(\s*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
-    piece=piece.replace(/([.!?]\s+|\n)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
-  }
-  t.value=before+piece+after;
-  const pos=(before+piece).length;t.setSelectionRange(pos,pos);
-  if(!after)t.scrollTop=t.scrollHeight;
-  readerTextCache[cur]=t.value;delete readerOrig[cur];updateTransUI();saveDraft();
-}
-function dictUI(on,msg){
-  const b=$('#dictBtn');b.classList.toggle('rec',on);b.setAttribute('aria-pressed',on);
-  b.textContent=on?T('⏹ Parar dictado'):T('🎙️ Dictar');
-  $('#dictState').textContent=msg||'';
-}
-function dictStart(){
-  if(!SR){toast(T('Tu navegador no admite el dictado por voz. Usa Chrome, Edge o Safari.'),5000);return}
-  stopR();
-  dict.on=true;dictUI(true,T('🔴 Escuchando…'));dictRun();
-}
-function dictRun(){
-  if(!dict.on)return;
-  const rec=new SR();dict.rec=rec;
-  rec.lang=$('#rlang').value||'es-ES';
-  rec.interimResults=true;rec.continuous=!IS_ANDROID;rec.maxAlternatives=1;
-  rec.onresult=e=>{
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const r=e.results[i];
-      if(r.isFinal)insertDictated(r[0].transcript);else interim+=r[0].transcript;
-    }
-    $('#dictState').textContent=interim?('🎙️ '+interim.slice(-60)):T('🔴 Escuchando…');
-  };
-  rec.onerror=e=>{
-    const er=e.error;
-    if(er==='no-speech'||er==='aborted')return;
-    dict.on=false;
-    if(er==='not-allowed'||er==='service-not-allowed')toast(T('Permiso de micrófono denegado. Actívalo en el navegador (hace falta conexión segura https).'),6000);
-    else if(er==='audio-capture')toast(T('No se detecta ningún micrófono.'),5000);
-    else if(er==='network')toast(T('El dictado necesita conexión a Internet.'),5000);
-    else if(er==='language-not-supported')toast(T('Este idioma no está disponible para dictar en tu navegador.'),5000);
-    else toast(T('Error de dictado: ')+er,5000);
-    dictUI(false);
-  };
-  rec.onend=()=>{
-    if(dict.rec!==rec)return;
-    if(dict.on){clearTimeout(dict.timer);dict.timer=setTimeout(dictRun,250)} // el navegador corta tras unos segundos de silencio: se reanuda solo
-    else dictUI(false);
-  };
-  try{rec.start()}catch(err){dict.on=false;dictUI(false)}
-}
-function dictStop(){
-  dict.on=false;clearTimeout(dict.timer);
-  const r=dict.rec;dict.rec=null;
-  if(r){try{r.stop()}catch(e){}}
-  dictUI(false);
-}
-$('#dictBtn').onclick=()=>dict.on?dictStop():dictStart();
-// Si cambia el idioma de la voz mientras se dicta, se reinicia el dictado con el idioma nuevo
-$('#rlang').addEventListener('change',()=>{if(dict.on){const r=dict.rec;try{r&&r.stop()}catch(e){}}});
-// Leer en voz alta y dictar a la vez no es posible (el micrófono captaría la voz sintética)
-$('#playR').addEventListener('click',()=>{if(dict.on)dictStop()});
-
-// ── Guardar en OpenOffice / LibreOffice (.odt) ──
-function makeOdt(text,o){
-  const X='<?xml version="1.0" encoding="UTF-8"?>\n';
-  const fam=xesc(o.fam);
-  const paras=text.replace(/\r\n?/g,'\n').split('\n').map(l=>l.trim()?`<text:p text:style-name="P1">${xesc(l)}</text:p>`:'<text:p text:style-name="P1"/>').join('');
-  const ns='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"';
-  const mime='application/vnd.oasis.opendocument.text';
-  const zip=makeZip([
-    {name:'mimetype',data:mime},
-    {name:'META-INF/manifest.xml',data:X+`<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="${mime}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>`},
-    {name:'content.xml',data:X+`<office:document-content ${ns} office:version="1.2"><office:font-face-decls><style:font-face style:name="F1" svg:font-family="'${fam}'"/></office:font-face-decls><office:automatic-styles><style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round(o.lh*100)}%" fo:margin-bottom="0.15cm"/><style:text-properties style:font-name="F1" fo:font-size="${o.pt}pt" fo:color="#000000"/></style:style></office:automatic-styles><office:body><office:text>${paras}</office:text></office:body></office:document-content>`}
-  ]);
-  return new Blob([zip],{type:mime});
-}
-$('#saveO').onclick=()=>{
-  try{
-    const text=exportText();
-    if(!text.trim())return alert(T('No hay texto para guardar.'));
-    downloadBlob(makeOdt(text,readerOpts()),docFileName('odt'));
-  }catch(e){alert(T('Error al guardar el documento: ')+e.message)}
-};
-
 // Al cambiar de idioma de la interfaz se refrescan los textos que se generan por código
 function refreshDynamicUI(){
   try{
     $('#play').textContent=speaking?(paused?T('▶ Continuar'):T('⏸ Pausar')):T('▶ Leer');
     $('#playR').textContent=rSpeaking?(rPaused?T('▶ Continuar'):T('⏸ Pausar')):T('▶ Leer');
-    if(createMode)$('#rtitle').textContent=T('Documento nuevo');else if(pdf)$('#rtitle').textContent=Tf('Pág {0} / {1}',cur,pdf.numPages);
+    if(pdf)$('#rtitle').textContent=Tf('Pág {0} / {1}',cur,pdf.numPages);
     loadVoices();updateRVoices();
     if(!$('#aiModal').hidden)renderKeys();
   }catch(e){}
 }
+
+// ── CREAR DOCUMENTO + DICTÁFONO ──
+let writerMode=false,wrSavedCur=1,wrRec=null,wrOn=false,wrPos=0,wrRetry=0;
+const WR_KEY='eki_newdoc',WR_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function docFile(ext){
+  if(!writerMode)return fname.replace(/\.pdf$/i,'')+'-texto.'+ext;
+  return(($('#wTitle').value||'').replace(/[\\/:*?"<>|]+/g,'').trim()||'documento')+'.'+ext;
+}
+function wrSave(){try{localStorage.setItem(WR_KEY,JSON.stringify({text:$('#rtext').value,title:$('#wTitle').value}))}catch(e){}}
+function openWriter(){
+  stopTTS();stopR();
+  writerMode=true;wrSavedCur=cur;cur=0;document.body.classList.add('wmode');
+  let d={};try{d=JSON.parse(localStorage.getItem(WR_KEY)||'{}')}catch(e){}
+  const rt=$('#rtext');rt.readOnly=false;rt.disabled=false;rt.value=d.text||'';
+  $('#wTitle').value=d.title||T('Documento nuevo');
+  readerTextCache[0]=rt.value;delete readerOrig[0];updateTransUI();
+  refreshWriterUI();
+  $('#reader').hidden=false;rt.focus();
+}
+function leaveWriter(){
+  if(!writerMode)return;
+  wrStop();wrSave();writerMode=false;cur=wrSavedCur;document.body.classList.remove('wmode');
+  $('#rtext').placeholder='';
+  if(pdf)$('#rtitle').textContent=Tf('Pág {0} / {1}',cur,pdf.numPages);
+}
+function refreshWriterUI(){
+  if(!writerMode)return;
+  $('#rtitle').textContent=T('✍ Documento nuevo');
+  $('#rtext').placeholder=T('Escribe aquí o pulsa "Dictar" y habla…');
+  $('#micR').textContent=wrOn?T('⏹ Parar dictado'):T('🎙 Dictar');
+}
+$('#newDocBtn').onclick=$('#heroNew').onclick=openWriter;
+$('#rx').addEventListener('click',leaveWriter);
+$('#rtext').addEventListener('input',()=>{if(writerMode)wrSave()});
+$('#wTitle').addEventListener('input',wrSave);
+$('#newDoc').onclick=()=>{
+  const rt=$('#rtext');
+  if(rt.value.trim()&&!confirm(T('¿Borrar el documento actual y empezar uno nuevo?')))return;
+  wrStop();stopR();rt.value='';readerTextCache[0]='';delete readerOrig[0];updateTransUI();
+  $('#wTitle').value=T('Documento nuevo');wrSave();rt.focus();
+};
+
+// Dictado por voz (micrófono del PC, tableta o móvil)
+const WR_CMDS={
+  es:[[/\b(?:punto y aparte|nuevo párrafo)\b/gi,'.\n\n'],[/\bnueva línea\b/gi,'\n'],[/\bpunto y coma\b/gi,';'],[/\bdos puntos\b/gi,':'],[/\bpuntos suspensivos\b/gi,'…'],[/\bsigno de interrogación\b/gi,'?'],[/\bsigno de exclamación\b/gi,'!'],[/\babrir paréntesis\b/gi,'('],[/\bcerrar paréntesis\b/gi,')'],[/\bcoma\b/gi,','],[/\bpunto\b/gi,'.']],
+  fr:[[/\b(?:point à la ligne|nouveau paragraphe)\b/gi,'.\n\n'],[/\bnouvelle ligne\b/gi,'\n'],[/\bpoint[- ]virgule\b/gi,';'],[/\bdeux[- ]points\b/gi,':'],[/\bpoints de suspension\b/gi,'…'],[/\bpoint d['’]interrogation\b/gi,'?'],[/\bpoint d['’]exclamation\b/gi,'!'],[/\bouvrir (?:la )?parenthèse\b/gi,'('],[/\bfermer (?:la )?parenthèse\b/gi,')'],[/\bvirgule\b/gi,','],[/\bpoint final\b/gi,'.'],[/\bpoint\b/gi,'.']],
+  en:[[/\bnew paragraph\b/gi,'.\n\n'],[/\bnew line\b/gi,'\n'],[/\bsemicolon\b/gi,';'],[/\bcolon\b/gi,':'],[/\bellipsis\b/gi,'…'],[/\bquestion mark\b/gi,'?'],[/\bexclamation (?:mark|point)\b/gi,'!'],[/\bopen (?:parenthesis|bracket)\b/gi,'('],[/\bclose (?:parenthesis|bracket)\b/gi,')'],[/\bcomma\b/gi,','],[/\b(?:period|full stop)\b/gi,'.']],
+  eu:[[/\bparagrafo berria\b/gi,'.\n\n'],[/\blerro berria\b/gi,'\n'],[/\bkoma\b/gi,','],[/\bpuntua\b/gi,'.'],[/\bgaldera[- ]ikurra\b/gi,'?'],[/\bharridura[- ]ikurra\b/gi,'!']]
+};
+function wrProcess(t){
+  if($('#dictCmd').checked){
+    for(const[re,r]of(WR_CMDS[$('#rlang').value.split('-')[0]]||[]))t=t.replace(re,r);
+    t=t.replace(/[ \t]+([.,;:!?…)])/g,'$1').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\(\s+/g,'(');
+  }
+  return t;
+}
+function wrInsert(t){
+  t=wrProcess(t).trim();if(!t)return;
+  const ta=$('#rtext'),v=ta.value,pos=Math.min(wrPos,v.length),prev=v[pos-1];
+  if(prev&&!/[\s(«"¿¡]/.test(prev)&&!/^[.,;:!?…)»\n]/.test(t))t=' '+t;
+  const before=v.slice(0,pos).trimEnd();
+  if(!before||/[.!?…]$/.test(before)||/\n\s*$/.test(v.slice(0,pos)))t=t.replace(/^(\s*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
+  const atEnd=pos>=v.length;
+  ta.value=v.slice(0,pos)+t+v.slice(pos);
+  wrPos=pos+t.length;ta.setSelectionRange(wrPos,wrPos);
+  if(atEnd)ta.scrollTop=ta.scrollHeight;
+  ta.dispatchEvent(new Event('input'));
+}
+function wrLive(t){const l=$('#dictLive');l.style.display=wrOn?'block':'none';l.textContent=t||'🎙 …'}
+function wrStop(){
+  wrOn=false;wrRetry=0;
+  if(wrRec){const r=wrRec;wrRec=null;r.onend=r.onerror=r.onresult=null;try{r.stop()}catch(e){}}
+  $('#micR').classList.remove('rec');$('#micR').textContent=T('🎙 Dictar');wrLive('');
+}
+function wrStart(){
+  if(!WR_SR){toast(T('Tu navegador no admite el dictado por voz. Usa Chrome, Edge o Safari.'),6000);return}
+  stopR();
+  const ta=$('#rtext');wrPos=document.activeElement===ta?ta.selectionEnd:ta.value.length;
+  wrOn=true;$('#micR').classList.add('rec');$('#micR').textContent=T('⏹ Parar dictado');wrLive('');
+  wrListen();toast(T('Dictado activado: habla con normalidad.'),2500);
+}
+function wrListen(){
+  const r=wrRec=new WR_SR();
+  r.lang=$('#rlang').value;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onresult=e=>{
+    wrRetry=0;let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const x=e.results[i];
+      if(x.isFinal)wrInsert(x[0].transcript);else interim+=x[0].transcript;
+    }
+    wrLive(interim);
+  };
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){wrStop();toast(T('No se pudo acceder al micrófono. Permite el acceso en el navegador y comprueba que haya un micrófono conectado.'),7000)}
+    else if(e.error==='audio-capture'){wrStop();toast(T('No se detecta ningún micrófono.'),5000)}
+  };
+  // Los navegadores cortan el reconocimiento tras unos segundos de silencio: se reanuda solo.
+  r.onend=()=>{if(wrOn&&wrRec===r&&wrRetry++<50)setTimeout(()=>{if(wrOn)try{wrListen()}catch(e){wrStop()}},250);else if(wrOn)wrStop()};
+  try{r.start()}catch(e){wrStop()}
+}
+$('#micR').onclick=()=>wrOn?wrStop():wrStart();
+$('#playR').addEventListener('click',()=>{if(wrOn)wrStop()});
+$('#rlang').addEventListener('change',()=>{if(wrOn){wrStop();wrStart()}});
+['click','keyup'].forEach(ev=>$('#rtext').addEventListener(ev,()=>{if(wrOn)wrPos=$('#rtext').selectionStart}));
+
+// Guardar como OpenDocument (.odt): LibreOffice, OpenOffice, Google Docs, Word
+function makeOdt(text,o){
+  const X='<?xml version="1.0" encoding="UTF-8"?>\n';
+  const NSd='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
+  const body=text.replace(/\r\n?/g,'\n').split('\n').map(l=>l.trim()).filter((l,i,a)=>l||(i>0&&a[i-1])).map(l=>l?`<text:p text:style-name="P1">${xesc(l)}</text:p>`:'<text:p text:style-name="P1"/>').join('');
+  const blob=makeZip([
+    {name:'mimetype',data:'application/vnd.oasis.opendocument.text'},
+    {name:'META-INF/manifest.xml',data:X+'<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>'},
+    {name:'styles.xml',data:X+`<office:document-styles ${NSd} office:version="1.2"><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="2.5cm" fo:margin-bottom="2.5cm" fo:margin-left="2.5cm" fo:margin-right="2.5cm"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles></office:document-styles>`},
+    {name:'content.xml',data:X+`<office:document-content ${NSd} office:version="1.2"><office:automatic-styles><style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round(o.lh*100)}%" fo:margin-bottom="0.2cm"/><style:text-properties fo:font-family="${xesc(o.fam).replace(/"/g,'')}" fo:font-size="${o.pt}pt" fo:color="#000000"/></style:style></office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`}
+  ]);
+  return new Blob([blob],{type:'application/vnd.oasis.opendocument.text'});
+}
+$('#saveO').onclick=()=>{
+  try{
+    const text=$('#rtext').value;
+    if(!text.trim())return alert(T('No hay texto para guardar.'));
+    downloadBlob(makeOdt(text,readerOpts()),docFile('odt'));
+  }catch(e){alert(T('Error al guardar el documento: ')+e.message)}
+};
+
+// Al cambiar el idioma de la interfaz se refrescan también los textos del modo escritura
+{const _rdu=refreshDynamicUI;refreshDynamicUI=function(){_rdu();refreshWriterUI()}}
+
+// Guía de claves API: botón que abre el panel de claves
+$('#openKeysHelp').onclick=()=>$('#keyBtn').click();
+// Pulsar en EKI PDF lleva al principio de la pantalla
+function goTop(){if(pdf&&!$('#app').hidden){cur=1;$('#pn').value=1}scrollTo({top:0,behavior:'smooth'})}
+$('#logoTop').onclick=goTop;
+$('#logoTop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTop()}};
 </script>
 </body>
 </html>
