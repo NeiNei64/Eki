@@ -152,16 +152,22 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 
 /* ── Modal de API key ── */
 #aiModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem}
-.modal-content{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:500px;padding:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.modal-content{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:500px;padding:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
 .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
 .modal-header h3{margin:0;font-size:1.2rem}
-.modal-body{display:flex;flex-direction:column;gap:1rem}
+.modal-body{display:flex;flex-direction:column;gap:1rem;flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:.4rem}
+.modal-header,.modal-footer{flex:none}
 .modal-body label{font-size:0.9rem;color:var(--text-muted)}
 .modal-body input, .modal-body select{width:100%;padding:0.6rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.9rem}
 .modal-footer{display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1.5rem}
-.key-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;max-height:150px;overflow-y:auto}
+.key-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:.5rem;max-height:220px;overflow-y:auto}
+.key-item>span:first-child{flex:1;min-width:0}
+.key-move{display:flex;gap:.25rem;flex:none}
+.key-move .btn{padding:.2rem .55rem;min-width:32px;justify-content:center}
+.key-move .btn:disabled{opacity:.3;cursor:default}
+.key-hint{font-size:.8rem;color:var(--text-muted)}
 .key-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:0.5rem;border-radius:6px;border:1px solid var(--border);font-size:0.85rem}
-.key-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.key-item>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ── Selector de idioma de la interfaz ── */
 .uilang{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.4rem .5rem;font:inherit;font-size:.85rem;max-width:130px;cursor:pointer}
@@ -326,7 +332,7 @@ body:has(#app:not([hidden])) #navK{display:none}
       <p>EKI PDF utiliza IA para los textos: extraer texto de imágenes y páginas escaneadas, traducir y la voz IA. Las claves API son necesarias para que estas funciones funcionen.</p>
       <p>Hay planes gratuitos y de pago: elige el que mejor te encaje.</p></div>
     <div class="features-grid">
-      <div class="feature-card reveal"><h3>Gemini (Google) <span class="kbadge">Recomendado</span></h3><p>Plan gratuito con límites de uso. Si necesitas más, hay un plan de pago por consumo.</p><p class="kmini">En EKI PDF elige el proveedor: Gemini.</p><p class="kmini">Sirven las claves que empiezan por AIza… y también las nuevas que empiezan por AQ.</p><a class="btn btn-primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Conseguir clave de Gemini</a></div>
+      <div class="feature-card reveal"><h3>Gemini (Google)</h3><p>Plan gratuito con límites de uso. Si necesitas más, hay un plan de pago por consumo.</p><p class="kmini">En EKI PDF elige el proveedor: Gemini.</p><p class="kmini">Sirven las claves que empiezan por AIza… y también las nuevas que empiezan por AQ.</p><a class="btn btn-primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Conseguir clave de Gemini</a></div>
       <div class="feature-card reveal"><h3>Agnes</h3><p>Ofrece modelos gratuitos y planes de pago. Consulta su página para ver las condiciones actuales.</p><p class="kmini">En EKI PDF elige el proveedor: Agnes.</p><a class="btn btn-primary" href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener noreferrer">Conseguir clave de Agnes</a></div>
       <div class="feature-card reveal"><h3>Groq</h3><p>Plan gratuito con límites de uso y plan de pago para usar más.</p><p class="kmini">En EKI PDF elige el proveedor: Groq.</p><a class="btn btn-primary" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Conseguir clave de Groq</a></div>
       <div class="feature-card reveal"><h3>OpenAI (ChatGPT)</h3><p>La API es de pago por uso y necesita saldo en la cuenta. La suscripción de ChatGPT no incluye clave API.</p><p class="kmini">En EKI PDF elige el proveedor: ChatGPT (OpenAI). La URL y el modelo se rellenan solos.</p><a class="btn btn-primary" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Conseguir clave de OpenAI</a></div>
@@ -421,12 +427,13 @@ body:has(#app:not([hidden])) #navK{display:none}
       <p style="font-size:0.85rem;color:var(--text-muted)">Las claves se guardan en tu dispositivo y permanecen de una sesión a otra (solo se borran si pulsas ✕). Si usas varias, se alternarán automáticamente si una falla.</p>
       
       <div id="keyList" class="key-list"></div>
+      <p class="key-hint">La app usa las claves por orden, de arriba abajo: la primera es la que se prueba antes. Usa ▲ ▼ para cambiar el orden.</p>
 
       <div style="margin-top:1rem">
         <div>
           <label>Proveedor</label>
           <select id="aiProvider" style="width:100%">
-            <option value="gemini">Gemini (Recomendado)</option>
+            <option value="gemini">Gemini</option>
             <option value="agnes">Agnes</option>
             <option value="groq">Groq</option>
             <option value="openai">ChatGPT (OpenAI)</option>
@@ -584,6 +591,7 @@ I18N_ROWS.push(...[
 ["En EKI PDF elige \"Personalizada\" e introduce el nombre del proveedor, el modelo, la URL base y la clave API.","EKI PDFn aukeratu \"Pertsonalizatua\" eta sartu hornitzailearen izena, eredua, oinarri URLa eta API gakoa.","Dans EKI PDF, choisissez « Personnalisé » et saisissez le nom du fournisseur, le modèle, l’URL de base et la clé API.","In EKI PDF, choose \"Custom\" and enter the provider name, the model, the base URL and the API key."]
 ]);
 I18N_ROWS.push(["Ir al principio","Hasierara joan","Aller au début","Go to top"]);
+I18N_ROWS.push(...[["Subir","Igo","Monter","Move up"],["Bajar","Jaitsi","Descendre","Move down"],["La app usa las claves por orden, de arriba abajo: la primera es la que se prueba antes. Usa ▲ ▼ para cambiar el orden.","Aplikazioak gakoak ordenan erabiltzen ditu, goitik behera: lehenengoa da lehenik probatzen dena. Erabili ▲ ▼ ordena aldatzeko.","L’app utilise les clés dans l’ordre, de haut en bas : la première est essayée en premier. Utilisez ▲ ▼ pour changer l’ordre.","The app uses the keys in order, from top to bottom: the first one is tried first. Use ▲ ▼ to change the order."]]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(r=>{I18N.eu[r[0]]=r[1];I18N.fr[r[0]]=r[2];I18N.en[r[0]]=r[3]});
 let uiLang='es';
@@ -691,6 +699,14 @@ const ksave=()=>{
   }catch(e){}
 })();
 
+function moveKey(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= K.length) return;
+  [K[i], K[j]] = [K[j], K[i]];
+  K[j].until = 0; // la clave movida vuelve a estar disponible
+  ksave();
+  renderKeys();
+}
 function renderKeys() {
   const list = $('#keyList');
   if (K.length === 0) {
@@ -698,7 +714,11 @@ function renderKeys() {
   } else {
     list.innerHTML = K.map((k, i) => `
       <div class="key-item">
-        <span><b>${esc(provName(k))}</b> · ${esc(k.model||'')} (…${esc(k.key.slice(-4))})</span>
+        <span><b>${i + 1}.</b> <b>${esc(provName(k))}</b> · ${esc(k.model||'')} (…${esc(k.key.slice(-4))})</span>
+        <span class="key-move">
+          <button class="btn btn-outline" ${i === 0 ? 'disabled' : ''} title="${T('Subir')}" aria-label="${T('Subir')}" onclick="moveKey(${i},-1)">▲</button>
+          <button class="btn btn-outline" ${i === K.length - 1 ? 'disabled' : ''} title="${T('Bajar')}" aria-label="${T('Bajar')}" onclick="moveKey(${i},1)">▼</button>
+        </span>
         <button class="btn btn-outline" style="padding:0.2rem 0.5rem;border:none;color:var(--danger)" onclick="K.splice(${i},1);ksave();renderKeys()">✕</button>
       </div>
     `).join('');
