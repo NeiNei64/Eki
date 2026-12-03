@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EKI PDF · Lector y anotador accesible</title>
 <meta name="description" content="Lee, escucha y anota PDF con herramientas de accesibilidad para dislexia y baja visión.">
@@ -510,7 +511,7 @@ body:has(#app:not([hidden])) #navK{display:none}
 
       <div class="ract" style="margin-left:auto; display:flex; gap:6px; align-items:center">
         <label class="ropt" style="font-size:12px; display:flex; align-items:center; gap:4px">
-          <input type="checkbox" id="useAI" checked> Voz IA (Gemini)
+          <input type="checkbox" id="useAI"> Voz IA (Gemini)
         </label>
         <label class="ropt wonly" title="Di «coma», «punto», «nueva línea»…" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="dictCmd" checked> Puntuación por voz</label>
         <button class="tb wonly" id="micR" title="Escribir con la voz (dictáfono)">🎙 Dictar</button>
@@ -590,6 +591,13 @@ I18N_ROWS.push(...[
 ["Otro proveedor","Beste hornitzaile bat","Autre fournisseur","Other provider"],
 ["¿Usas otro servicio compatible con OpenAI (Mistral, DeepSeek, Together, un servidor propio…)?","OpenAI-rekin bateragarria den beste zerbitzu bat erabiltzen duzu (Mistral, DeepSeek, Together, zure zerbitzaria…)?","Vous utilisez un autre service compatible OpenAI (Mistral, DeepSeek, Together, un serveur personnel…) ?","Do you use another OpenAI-compatible service (Mistral, DeepSeek, Together, your own server…)?"],
 ["En EKI PDF elige \"Personalizada\" e introduce el nombre del proveedor, el modelo, la URL base y la clave API.","EKI PDFn aukeratu \"Pertsonalizatua\" eta sartu hornitzailearen izena, eredua, oinarri URLa eta API gakoa.","Dans EKI PDF, choisissez « Personnalisé » et saisissez le nom du fournisseur, le modèle, l’URL de base et la clé API.","In EKI PDF, choose \"Custom\" and enter the provider name, the model, the base URL and the API key."]
+]);
+I18N_ROWS.push(...[
+["Ninguna voz ha podido leer en euskera. Comprueba tu conexión a internet.","Ezein ahotsek ezin izan du euskaraz irakurri. Egiaztatu Interneteko konexioa.","Aucune voix n’a pu lire en basque. Vérifiez votre connexion Internet.","No voice could read in Basque. Check your internet connection."],
+["💾 Euskara · voz local (descarga de 114 MB)","💾 Euskara · tokiko ahotsa (114 MB deskargatu)","💾 Euskara · voix locale (téléchargement de 114 Mo)","💾 Euskara · local voice (114 MB download)"],
+["Otras voces del navegador (pronunciación aproximada)","Nabigatzailearen beste ahotsak (gutxi gorabeherako ahoskera)","Autres voix du navigateur (prononciation approximative)","Other browser voices (approximate pronunciation)"],
+["Esa voz no responde: probando con otra…","Ahots horrek ez du erantzuten: beste batekin saiatzen…","Cette voix ne répond pas : essai avec une autre…","That voice is not responding: trying another…"],
+["Descargando voz local en euskera (solo la primera vez)…","Euskarazko tokiko ahotsa deskargatzen (lehen aldian bakarrik)…","Téléchargement de la voix locale en basque (la première fois seulement)…","Downloading the local Basque voice (first time only)…"]
 ]);
 I18N_ROWS.push(["Ir al principio","Hasierara joan","Aller au début","Go to top"]);
 I18N_ROWS.push(...[["Subir","Igo","Monter","Move up"],["Bajar","Jaitsi","Descendre","Move down"],["La app usa las claves por orden, de arriba abajo: la primera es la que se prueba antes. Usa ▲ ▼ para cambiar el orden.","Aplikazioak gakoak ordenan erabiltzen ditu, goitik behera: lehenengoa da lehenik probatzen dena. Erabili ▲ ▼ ordena aldatzeko.","L’app utilise les clés dans l’ordre, de haut en bas : la première est essayée en premier. Utilisez ▲ ▼ pour changer l’ordre.","The app uses the keys in order, from top to bottom: the first one is tried first. Use ▲ ▼ to change the order."]]);
@@ -782,11 +790,11 @@ function addKey() {
 const GL_BASE='https://generativelanguage.googleapis.com/v1beta/',VX_BASE='https://aiplatform.googleapis.com/v1/publishers/google/models/';
 const gErr=(r,j)=>({status:r.status,msg:(j&&j.error&&j.error.message)||(Array.isArray(j)&&j[0]&&j[0].error&&j[0].error.message)||''});
 async function gPost(ep,k,model,body){
-  const r=await fetch((ep==='vx'?VX_BASE:GL_BASE+'models/')+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k.key},body:JSON.stringify(body)});
+  const r=await fetch((ep==='vx'?VX_BASE:GL_BASE+'models/')+model+':generateContent',{method:'POST',referrerPolicy:'strict-origin-when-cross-origin',headers:{'Content-Type':'application/json','x-goog-api-key':k.key},body:JSON.stringify(body)});
   return[r,await r.json().catch(()=>({}))];
 }
 async function gModels(k){
-  const r=await fetch(GL_BASE+'models?pageSize=1000',{headers:{'x-goog-api-key':k.key}});
+  const r=await fetch(GL_BASE+'models?pageSize=1000',{referrerPolicy:'strict-origin-when-cross-origin',headers:{'x-goog-api-key':k.key}});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw gErr(r,j);
   return(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''));
@@ -827,7 +835,7 @@ async function call(k,text,img){
   return (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
  }
  const c=[{type:'text',text}];if(img)c.push({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+img}});
- const r=await fetch(k.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k.key},body:JSON.stringify({model:k.model,messages:[{role:'user',content:c}],temperature:0,max_tokens:4096})});
+ const r=await fetch(k.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',referrerPolicy:'strict-origin-when-cross-origin',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k.key},body:JSON.stringify({model:k.model,messages:[{role:'user',content:c}],temperature:0,max_tokens:4096})});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw{status:r.status,msg:j.error?.message||j.message};
  return j.choices?.[0]?.message?.content||'';
 }
@@ -1134,13 +1142,10 @@ function speakChunk(c,lang,rate,voice,my,next){
       drawWord(parts);
     };
     const fin=()=>{stopT();res()};
-    if(!voice&&onlineVoiceFor(lang)){ // voz en línea (euskera sin voz del sistema)
+    if(isEu(lang)){ // euskera: voz elegida, con alternativas automáticas
       (async()=>{
-        notifyOnline();mark(0);
-        const pcs=splitForTTS(c.text).map(pc=>({text:pc.t,onProg:p=>mark(Math.min(c.text.length-1,Math.floor(pc.a+p*(pc.b-pc.a))))}));
-        const nx=next&&splitForTTS(next.text)[0];
-        const ok=await playOnlineList(pcs,lang,rate,()=>ttsTok!==my,nx&&nx.t);
-        if(!ok&&ttsTok===my){toast(T(ONLINE_ERR),5000);stopTTS()}
+        const ok=await euSpeak(c.text,$('#voice').value,rate,()=>ttsTok!==my,mark);
+        if(!ok&&ttsTok===my){toast(T(ONLINE_ERR),6000);stopTTS()}
         res();
       })();
       return;
@@ -1182,7 +1187,7 @@ async function getUnits(n,my){
 async function startTTS(){
   if(!pdf)return;
   if(!('speechSynthesis' in window))return toast(T('Tu navegador no admite síntesis de voz.'));
-  stopTTS();const my=++ttsTok;speaking=true;paused=false;$('#play').textContent=T('⏸ Pausar');
+  stopTTS();deadVoices.clear();const my=++ttsTok;speaking=true;paused=false;$('#play').textContent=T('⏸ Pausar');
   const rate=+$('#rate').value;
   for(let n=cur;n<=pdf.numPages&&ttsTok===my;n++){
     if(n!==cur)goto(n);
@@ -1191,7 +1196,7 @@ async function startTTS(){
     if(!U)break;
     if(!U.units.length){toast(Tf('No hay texto que leer en la página {0}.',n),3000);continue}
     let lang=$('#langSel').value,voice=speechSynthesis.getVoices().find(x=>x.voiceURI===$('#voice').value);
-    if(U.lang){syncLang(U.lang);lang=U.lang;voice=voiceFor(U.lang)}
+    if(U.lang&&!isEu(lang)){syncLang(U.lang);lang=U.lang;voice=voiceFor(U.lang)} // si se eligió euskera, se respeta
     const chs=makeChunks(U.units);
     for(let ci=0;ci<chs.length;ci++){
       if(ttsTok!==my)return;
@@ -1507,7 +1512,7 @@ $('#rlang').innerHTML = Object.entries(LANGS).map(([k,v])=>`<option value="${k}"
 // Si el dispositivo tiene voz en euskera se usa; si no, aparece "☁ Euskara · voz en línea (Google)".
 const ONLINE_LANGS={eu:'eu'};
 const ONLINE_LABEL='☁ Euskara · voz en línea (Google)';
-const ONLINE_ERR='No se pudo reproducir la voz en línea en euskera. Comprueba tu conexión a internet.';
+const ONLINE_ERR='Ninguna voz ha podido leer en euskera. Comprueba tu conexión a internet.';
 const ONLINE_NOTE='Voz en línea: el texto se envía a Google para generar el audio.';
 const SILENT_WAV='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const onlineVoiceFor=lang=>ONLINE_LANGS[(lang||'').slice(0,2).toLowerCase()];
@@ -1541,11 +1546,10 @@ function splitForTTS(text,max=180){
 // Dos elementos <audio>: mientras uno suena, el otro ya está descargando el trozo siguiente (lectura fluida).
 const ttsEls=[new Audio(),new Audio()];
 let warmed=null,onlineFin=null,onlineEl=null;
-// ── Voz LOCAL en euskera (Meta MMS-TTS, VITS) con transformers.js: se descarga una vez y queda en caché; sin servidores de Google ──
-const LOCAL_MODEL=window.LOCAL_EU_MODEL||'Xenova/mms-tts-eus';
+// ── Voz LOCAL en euskera (Meta MMS-TTS, VITS) con transformers.js: se descarga una vez (~114 MB) y queda en caché. Licencia CC-BY-NC 4.0 ──
+const LOCAL_MODEL='Brainmom/teclado-fonologico-voces';
 const LOCAL_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
-let localTTS=null,localFallback=false;
-const useLocal=()=>localFallback||[$('#voice'),$('#rvoice')].some(s=>s&&s.value==='local:eu');
+let localTTS=null,olEngine='google';
 function f32ToWavUrl(x,sr){
   const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
@@ -1553,19 +1557,33 @@ function f32ToWavUrl(x,sr){
   for(let i=0;i<n;i++){const t=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,t<0?t*0x8000:t*0x7fff,true)}
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
 }
+// La voz local no sabe leer cifras: se escriben con letras en euskera
+function euNum(n){
+  const U=['zero','bat','bi','hiru','lau','bost','sei','zazpi','zortzi','bederatzi','hamar','hamaika','hamabi','hamahiru','hamalau','hamabost','hamasei','hamazazpi','hemezortzi','hemeretzi'];
+  if(n<20)return U[n];
+  if(n<100){const t=['hogei','berrogei','hirurogei','laurogei'][Math.floor(n/20)-1],r=n%20;return r?t+'ta '+U[r]:t}
+  if(n<1000){const h=['ehun','berrehun','hirurehun','laurehun','bostehun','seiehun','zazpiehun','zortziehun','bederatziehun'][Math.floor(n/100)-1],r=n%100;return r?h+' eta '+euNum(r):h}
+  const m=Math.floor(n/1000),r=n%1000,t=(m>1?euNum(m)+' ':'')+'mila';
+  return r?t+((r<100||r%100===0)?' eta ':' ')+euNum(r):t;
+}
+const euSpellNumbers=t=>t.replace(/\d+/g,d=>' '+((d.length>6||/^0\d/.test(d))?[...d].map(c=>euNum(+c)).join(' '):euNum(+d))+' ');
 async function localTTSUrl(text){
   if(!localTTS){
-    toast(T('Descargando voz local en euskera (solo la primera vez)…'),8000);
-    localTTS=import(LOCAL_LIB).then(m=>m.pipeline('text-to-speech',LOCAL_MODEL)).catch(e=>{localTTS=null;throw e});
+    toast(T('Descargando voz local en euskera (solo la primera vez)…'),60000);
+    localTTS=import(LOCAL_LIB).then(m=>{
+      m.env.allowLocalModels=false;
+      m.env.remotePathTemplate='{model}/resolve/{revision}/eus/';
+      return m.pipeline('text-to-speech',LOCAL_MODEL,{dtype:'fp32'});
+    }).then(p=>{$('#status').hidden=true;return p}).catch(e=>{localTTS=null;throw e});
   }
-  const t=await localTTS,o=await t(text.toLowerCase());
+  const t=await localTTS,o=await t(euSpellNumbers(text).toLowerCase());
   return f32ToWavUrl(o.audio,o.sampling_rate);
 }
 function olSet(el,text,lang,rate,flip){
   el.onended=el.onerror=el.ontimeupdate=null;el._bad=0;
-  if(onlineVoiceFor(lang)&&useLocal()){
+  if(olEngine==='local'){
     el.defaultPlaybackRate=rate;el.playbackRate=rate;
-    el._p=localTTSUrl(text).then(u=>{el.src=u}).catch(e=>{console.warn('voz local:',e);el._bad=1});
+    el._p=localTTSUrl(text).then(u=>{el.src=u;el.playbackRate=rate}).catch(e=>{console.warn('voz local:',e);el._bad=1});
     return;
   }
   el._p=null;
@@ -1575,23 +1593,27 @@ function olSet(el,text,lang,rate,flip){
 }
 function olPlay(el,onProg,cancelled){
   return new Promise(res=>{
-    let done=false;
-    const fin=ok=>{if(done)return;done=true;el.onended=el.onerror=el.ontimeupdate=null;if(onlineFin===fin){onlineFin=null}res(ok)};
+    let done=false,wd=0;
+    const fin=ok=>{if(done)return;done=true;clearTimeout(wd);el.onended=el.onerror=el.ontimeupdate=null;if(onlineFin===fin){onlineFin=null}res(ok)};
     onlineFin=fin;onlineEl=el;
     el.onended=()=>fin(true);
     el.onerror=()=>fin(false);
-    el.ontimeupdate=()=>{if(!cancelled()&&el.duration)onProg(el.currentTime/el.duration)};
+    el.ontimeupdate=()=>{clearTimeout(wd);if(!cancelled()&&el.duration)onProg(el.currentTime/el.duration)};
     el.playbackRate=el.defaultPlaybackRate||1;
-    const go=()=>{const p=el.play();if(p&&p.catch)p.catch(()=>fin(false))};
+    const go=()=>{
+      if(done||isPaused())return; // si está en pausa, arrancará al pulsar Continuar
+      wd=setTimeout(()=>{if(!isPaused())fin(false)},10000);
+      const p=el.play();if(p&&p.catch)p.catch(()=>{if(!isPaused())fin(false)});
+    };
     if(el._p)el._p.then(()=>{el._bad?fin(false):go()});else go();
   });
 }
 // pieces=[{text,onProg(p 0..1)}]; warmText=primer trozo de lo siguiente (se precarga). Devuelve false si falla.
 async function playOnlineList(pieces,lang,rate,cancelled,warmText){
   if(!pieces.length)return true;
+  const same=w=>w&&w.lang===lang&&w.rate===rate&&w.engine===olEngine&&w.text===pieces[0].text;
   let ei=ttsEls.indexOf(onlineEl);ei=ei<0?0:1-ei;
-  if(warmed&&warmed.lang===lang&&warmed.rate===rate&&warmed.text===pieces[0].text){ei=warmed.ei}
-  else olSet(ttsEls[ei],pieces[0].text,lang,rate);
+  if(same(warmed))ei=warmed.ei;else olSet(ttsEls[ei],pieces[0].text,lang,rate);
   warmed=null;
   for(let i=0;i<pieces.length;i++){
     if(cancelled())return true;
@@ -1600,21 +1622,14 @@ async function playOnlineList(pieces,lang,rate,cancelled,warmText){
     if(nextText)olSet(other,nextText,lang,rate);
     let ok=await olPlay(el,pieces[i].onProg,cancelled);
     if(cancelled())return true;
-    if(!ok){ // reintento por la vía alternativa
+    if(!ok&&olEngine==='google'){ // reintento por la dirección alternativa
       olSet(el,pieces[i].text,lang,rate,true);
       ok=await olPlay(el,pieces[i].onProg,cancelled);
       if(cancelled())return true;
-      if(!ok&&!localFallback&&onlineVoiceFor(lang)){ // Google falla: se pasa a la voz local
-        localFallback=true;toast(T('Voz de Google no disponible: usando voz local en euskera…'),4000);
-        olSet(el,pieces[i].text,lang,rate);
-        ok=await olPlay(el,pieces[i].onProg,cancelled);
-        if(cancelled())return true;
-        if(ok&&nextText)olSet(other,nextText,lang,rate);
-      }
-      if(!ok)return false;
-      if(!localFallback)onlineAlt=!onlineAlt;
+      if(ok)onlineAlt=!onlineAlt;
     }
-    if(i+1===pieces.length&&warmText)warmed={text:warmText,lang,rate,ei:1-ei};
+    if(!ok)return false;
+    if(i+1===pieces.length&&warmText)warmed={text:warmText,lang,rate,engine:olEngine,ei:1-ei};
     ei=1-ei;
   }
   return true;
@@ -1639,14 +1654,106 @@ function sysVoicesFor(lang){
   const sc=v=>(_vnorm(v)===lang?4:0)+(_vnat(v)?2:0)+(/google/i.test(v.name)?1:0);
   return speechSynthesis.getVoices().filter(v=>_vnorm(v).toLowerCase().startsWith(pre)).sort((x,y)=>sc(y)-sc(x));
 }
+const isEu=l=>/^eu(\b|[-_])/i.test(l||'');
+const isEuVoice=v=>isEu(_vnorm(v))||/basque|euskara|euskera|\bvasco\b/i.test(v.name);
+const isPaused=()=>(speaking&&paused)||(rSpeaking&&rPaused);
+const euVoices=()=>speechSynthesis.getVoices().filter(isEuVoice).sort((x,y)=>_vnat(y)-_vnat(x));
+function otherVoices(){ // para euskera: primero las castellanas (la pronunciación más parecida)
+  const sc=v=>{const l=_vnorm(v).toLowerCase();return(l==='es-es'?8:l.startsWith('es')?4:0)+(_vnat(v)?2:0)};
+  return speechSynthesis.getVoices().filter(v=>!isEuVoice(v)).sort((x,y)=>sc(y)-sc(x)||_vnorm(x).localeCompare(_vnorm(y)));
+}
 function fillVoiceSelect(sel,lang){
-  const prev=sel.value,sys=sysVoicesFor(lang);
-  let h=sys.map(v=>`<option value="${esc(v.voiceURI)}">${_vnat(v)?'⭐ ':''}${esc(v.name)}</option>`).join('');
-  if(onlineVoiceFor(lang))h+=`<option value="online:${esc(lang.slice(0,2).toLowerCase())}">${esc(T(ONLINE_LABEL))}</option>`;
-  if(onlineVoiceFor(lang))h+=`<option value="local:eu">💾 Euskara · voz local (MMS, sin Google)</option>`;
+  let prev=sel.dataset.lang===lang?sel.value:'';
+  sel.dataset.lang=lang;
+  const opt=(v,extra)=>`<option value="${esc(v.voiceURI)}">${_vnat(v)?'⭐ ':''}${esc(v.name)}${extra||''}</option>`;
+  let h,sys;
+  if(isEu(lang)){
+    sys=euVoices();
+    h=sys.map(v=>opt(v)).join('');
+    h+=`<option value="online:eu">${esc(T(ONLINE_LABEL))}</option><option value="local:eu">${esc(T('💾 Euskara · voz local (descarga de 114 MB)'))}</option>`;
+    const o=otherVoices();
+    if(o.length)h+=`<optgroup label="${esc(T('Otras voces del navegador (pronunciación aproximada)'))}">${o.map(v=>opt(v,' ('+esc(_vnorm(v))+')')).join('')}</optgroup>`;
+    if(!prev){try{prev=localStorage.getItem('eki_euvoice')||''}catch(e){}}
+  }else{
+    sys=sysVoicesFor(lang);
+    h=sys.map(v=>opt(v)).join('');
+  }
   sel.innerHTML=h||`<option value="">${esc(T('(Sin voz)'))}</option>`;
   if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
   return sys;
+}
+// Adapta la ortografía vasca para que la lea una voz castellana, conservando la posición de cada letra
+function euForSpanish(text){
+  let out='';const pos=[];
+  const re=/tx|tz|ts|g(?=[ei])|x|z/gi;let last=0,m;
+  const add=(str,from,len)=>{for(let k=0;k<str.length;k++){out+=str[k];pos.push(from+Math.min(k,len-1))}};
+  const R={tx:'ch',tz:'ts',ts:'ts',g:'gu',x:'sh',z:'s'};
+  while((m=re.exec(text))){
+    add(text.slice(last,m.index),last,m.index-last);
+    let r=R[m[0].toLowerCase()];if(m[0][0]!==m[0][0].toLowerCase())r=r[0].toUpperCase()+r.slice(1);
+    add(r,m.index,m[0].length);last=m.index+m[0].length;
+  }
+  add(text.slice(last),last,text.length-last);
+  return{text:out,orig:i=>pos[Math.max(0,Math.min(pos.length-1,i))]||0};
+}
+// Lee un fragmento con una voz del navegador. Devuelve false si la voz no suena o da error.
+function sysSpeak(text,voice,rate,cancelled,onChar){
+  return new Promise(res=>{
+    const es=!isEuVoice(voice)&&/^es/i.test(voice.lang);
+    const p=es?euForSpanish(text):{text,orig:i=>i};
+    const u=new SpeechSynthesisUtterance(p.text);
+    u.voice=voice;u.lang=voice.lang;u.rate=rate; // el idioma debe ser el de la voz; si no, algunos navegadores se quedan mudos
+    window._utt=u; // evita que el navegador pierda los eventos
+    let done=false,started=false,gotB=false,wait=0,el=0;
+    const fin=ok=>{if(done)return;done=true;clearInterval(tm);u.onstart=u.onend=u.onerror=u.onboundary=null;res(ok)};
+    const tm=setInterval(()=>{
+      if(cancelled())return fin(true);
+      if(isPaused())return;
+      if(!started){wait+=100;if(wait>=7000){try{speechSynthesis.cancel()}catch(e){}fin(false)}return}
+      el+=100;
+      if(!gotB)onChar(Math.min(text.length-1,Math.floor(el/1000*14*rate)));
+      if(el>15000+text.length*250/rate){try{speechSynthesis.cancel()}catch(e){}fin(true)}
+    },100);
+    u.onstart=()=>{started=true;onChar(0)};
+    u.onboundary=e=>{if(cancelled()||(e.name&&e.name!=='word'))return;started=true;gotB=true;onChar(p.orig(e.charIndex))};
+    u.onend=()=>fin(cancelled()||started);
+    u.onerror=()=>fin(cancelled());
+    if(speechSynthesis.paused&&!isPaused())speechSynthesis.resume();
+    speechSynthesis.speak(u);
+  });
+}
+// Orden de intentos: la voz elegida y, si falla, voz vasca del navegador → Google → voz local → voz castellana
+function euChain(sel){
+  const all=speechSynthesis.getVoices(),sys=v=>({id:v.voiceURI,v});
+  const list=[],chosen=all.find(v=>v.voiceURI===sel);
+  if(chosen)list.push(sys(chosen));
+  else if(sel==='online:eu')list.push({id:'google'});
+  else if(sel==='local:eu')list.push({id:'local'});
+  list.push(...euVoices().map(sys),{id:'google'},{id:'local'},...otherVoices().filter(v=>/^es/i.test(v.lang)).slice(0,2).map(sys));
+  return list.filter((e,i)=>list.findIndex(x=>x.id===e.id)===i);
+}
+const deadVoices=new Set();
+async function euSpeak(text,sel,rate,cancelled,onChar){
+  for(const pc of splitForTTS(text)){
+    let ok=false;
+    for(const e of euChain(sel)){
+      if(cancelled())return true;
+      if(deadVoices.has(e.id))continue;
+      const mark=i=>onChar(Math.min(text.length-1,pc.a+i));
+      if(e.v)ok=await sysSpeak(pc.t,e.v,rate,cancelled,mark);
+      else{
+        olEngine=e.id;if(e.id==='google')notifyOnline();
+        mark(0);
+        ok=await playOnlineList([{text:pc.t,onProg:p=>mark(Math.floor(p*(pc.b-pc.a)))}],'eu-ES',rate,cancelled);
+      }
+      if(cancelled())return true;
+      if(ok)break;
+      deadVoices.add(e.id);
+      toast(T('Esa voz no responde: probando con otra…'),3000);
+    }
+    if(!ok)return false;
+  }
+  return true;
 }
 function loadVoices(){voices=fillVoiceSelect($('#voice'),$('#langSel').value)}
 function updateRVoices(){fillVoiceSelect($('#rvoice'),$('#rlang').value)}
@@ -1666,6 +1773,11 @@ loadVoices();updateRVoices();
     s.addEventListener('change',()=>{try{localStorage.setItem('eki_vlang',s.value)}catch(e){}})});
   loadVoices();updateRVoices();
 })();
+
+// El idioma de la barra y el del Modo lectura van a la par; se recuerda la voz vasca elegida
+$('#langSel').addEventListener('change',()=>{const v=$('#langSel').value;if([...$('#rlang').options].some(o=>o.value===v)){$('#rlang').value=v;updateRVoices()}});
+$('#rlang').addEventListener('change',()=>{const v=$('#rlang').value;if([...$('#langSel').options].some(o=>o.value===v)){$('#langSel').value=v;loadVoices()}stopTTS();stopR()});
+['#voice','#rvoice'].forEach(id=>$(id).addEventListener('change',()=>{const s=$(id);if(!isEu(s.dataset.lang))return;try{localStorage.setItem('eki_euvoice',s.value)}catch(e){}const o=$(id==='#voice'?'#rvoice':'#voice');if(isEu(o.dataset.lang))o.value=s.value;if(id==='#rvoice'){$('#useAI').checked=false;stopR()}}));
 
 // ── MODO LECTURA CON IA ──
 function rstyle(){
@@ -1868,9 +1980,8 @@ $('#playR').onclick = () => {
   const lang = $('#rlang').value;
   const voiceName = $('#rvoice').value;
   const rate = +$('#rrate').value;
-  const useAI = $('#useAI').checked && K.some(k => k.p === 'gemini');
-  const sysV0 = speechSynthesis.getVoices().find(x => x.voiceURI === voiceName);
-  const onlineMode = !useAI && !sysV0 && !!onlineVoiceFor(lang);
+  let useAI = $('#useAI').checked && K.some(k => k.p === 'gemini');
+  deadVoices.clear();
   if (onlineVoiceFor(lang)) unlockOnline();
 
   // Preparar el resaltador
@@ -1930,16 +2041,15 @@ $('#playR').onclick = () => {
         await new Promise(res => { a.onended = res; a.onerror = res; a.play().catch(res); });
         return;
       } catch (e) {
+        useAI = false;
         toast(T('Fallo en voz IA, usando voz del sistema...'), 2000);
       }
     }
 
     const v = speechSynthesis.getVoices().find(x => x.voiceURI === voiceName);
-    if (!v && onlineVoiceFor(lang)) {
-      notifyOnline();
-      const pcs = splitForTTS(chunkText).map(pc => ({ text: pc.t, onProg: p => { const pos = chunk.a + pc.a + p * (pc.b - pc.a); let wi = 0; while (wi < words.length && words[wi].e <= pos) wi++; mark(wi); } }));
-      const ok = await playOnlineList(pcs, lang, rate, () => rTok !== my);
-      if (!ok && rTok === my) { toast(T(ONLINE_ERR), 5000); stopR(); }
+    if (isEu(lang)) {
+      const ok = await euSpeak(chunkText, voiceName, rate, () => rTok !== my, i => { const pos = chunk.a + i; let wi = 0; while (wi < words.length && words[wi].e <= pos) wi++; mark(wi); });
+      if (!ok && rTok === my) { toast(T(ONLINE_ERR), 6000); stopR(); }
       return;
     }
     return new Promise((res) => {
@@ -1963,15 +2073,6 @@ $('#playR').onclick = () => {
   };
 
   (async () => {
-    if (onlineMode) { // voz en línea: se reproduce todo el texto de seguido, precargando el trozo siguiente
-      notifyOnline();
-      const pcs = splitForTTS(txt).map(pc => ({ text: pc.t, onProg: p => { const pos = pc.a + p * (pc.b - pc.a); let wi = 0; while (wi < words.length && words[wi].e <= pos) wi++; mark(wi); } }));
-      mark(0);
-      const ok = await playOnlineList(pcs, lang, rate, () => rTok !== my);
-      if (!ok && rTok === my) toast(T(ONLINE_ERR), 5000);
-      if (rTok === my) stopR();
-      return;
-    }
     for (const c of chunks) {
       if (rTok !== my) break;
       await speakChunk(c);
