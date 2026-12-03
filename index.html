@@ -152,7 +152,7 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 
 /* ── Modal de API key ── */
 #aiModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem}
-.modal-content{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:500px;padding:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
+.modal-content{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:560px;padding:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
 .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
 .modal-header h3{margin:0;font-size:1.2rem}
 .modal-body{display:flex;flex-direction:column;gap:1rem;flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:.4rem}
@@ -160,7 +160,8 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 .modal-body label{font-size:0.9rem;color:var(--text-muted)}
 .modal-body input, .modal-body select{width:100%;padding:0.6rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.9rem}
 .modal-footer{display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1.5rem}
-.key-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:.5rem;max-height:220px;overflow-y:auto}
+.key-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:.5rem;flex:none;max-height:23rem;overflow-y:auto;padding-right:.25rem}
+.key-list .key-item{flex:none}
 .key-item>span:first-child{flex:1;min-width:0}
 .key-move{display:flex;gap:.25rem;flex:none}
 .key-move .btn{padding:.2rem .55rem;min-width:32px;justify-content:center}
@@ -1540,8 +1541,34 @@ function splitForTTS(text,max=180){
 // Dos elementos <audio>: mientras uno suena, el otro ya está descargando el trozo siguiente (lectura fluida).
 const ttsEls=[new Audio(),new Audio()];
 let warmed=null,onlineFin=null,onlineEl=null;
+// ── Voz LOCAL en euskera (Meta MMS-TTS, VITS) con transformers.js: se descarga una vez y queda en caché; sin servidores de Google ──
+const LOCAL_MODEL=window.LOCAL_EU_MODEL||'Xenova/mms-tts-eus';
+const LOCAL_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+let localTTS=null,localFallback=false;
+const useLocal=()=>localFallback||[$('#voice'),$('#rvoice')].some(s=>s&&s.value==='local:eu');
+function f32ToWavUrl(x,sr){
+  const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,t<0?t*0x8000:t*0x7fff,true)}
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+async function localTTSUrl(text){
+  if(!localTTS){
+    toast(T('Descargando voz local en euskera (solo la primera vez)…'),8000);
+    localTTS=import(LOCAL_LIB).then(m=>m.pipeline('text-to-speech',LOCAL_MODEL)).catch(e=>{localTTS=null;throw e});
+  }
+  const t=await localTTS,o=await t(text.toLowerCase());
+  return f32ToWavUrl(o.audio,o.sampling_rate);
+}
 function olSet(el,text,lang,rate,flip){
-  el.onended=el.onerror=el.ontimeupdate=null;
+  el.onended=el.onerror=el.ontimeupdate=null;el._bad=0;
+  if(onlineVoiceFor(lang)&&useLocal()){
+    el.defaultPlaybackRate=rate;el.playbackRate=rate;
+    el._p=localTTSUrl(text).then(u=>{el.src=u}).catch(e=>{console.warn('voz local:',e);el._bad=1});
+    return;
+  }
+  el._p=null;
   el.src=onlineTTSUrl(text,lang,flip);el.preload='auto';
   el.defaultPlaybackRate=rate;el.playbackRate=rate;
   try{el.load()}catch(e){}
@@ -1555,7 +1582,8 @@ function olPlay(el,onProg,cancelled){
     el.onerror=()=>fin(false);
     el.ontimeupdate=()=>{if(!cancelled()&&el.duration)onProg(el.currentTime/el.duration)};
     el.playbackRate=el.defaultPlaybackRate||1;
-    const p=el.play();if(p&&p.catch)p.catch(()=>fin(false));
+    const go=()=>{const p=el.play();if(p&&p.catch)p.catch(()=>fin(false))};
+    if(el._p)el._p.then(()=>{el._bad?fin(false):go()});else go();
   });
 }
 // pieces=[{text,onProg(p 0..1)}]; warmText=primer trozo de lo siguiente (se precarga). Devuelve false si falla.
@@ -1576,8 +1604,15 @@ async function playOnlineList(pieces,lang,rate,cancelled,warmText){
       olSet(el,pieces[i].text,lang,rate,true);
       ok=await olPlay(el,pieces[i].onProg,cancelled);
       if(cancelled())return true;
+      if(!ok&&!localFallback&&onlineVoiceFor(lang)){ // Google falla: se pasa a la voz local
+        localFallback=true;toast(T('Voz de Google no disponible: usando voz local en euskera…'),4000);
+        olSet(el,pieces[i].text,lang,rate);
+        ok=await olPlay(el,pieces[i].onProg,cancelled);
+        if(cancelled())return true;
+        if(ok&&nextText)olSet(other,nextText,lang,rate);
+      }
       if(!ok)return false;
-      onlineAlt=!onlineAlt;
+      if(!localFallback)onlineAlt=!onlineAlt;
     }
     if(i+1===pieces.length&&warmText)warmed={text:warmText,lang,rate,ei:1-ei};
     ei=1-ei;
@@ -1608,6 +1643,7 @@ function fillVoiceSelect(sel,lang){
   const prev=sel.value,sys=sysVoicesFor(lang);
   let h=sys.map(v=>`<option value="${esc(v.voiceURI)}">${_vnat(v)?'⭐ ':''}${esc(v.name)}</option>`).join('');
   if(onlineVoiceFor(lang))h+=`<option value="online:${esc(lang.slice(0,2).toLowerCase())}">${esc(T(ONLINE_LABEL))}</option>`;
+  if(onlineVoiceFor(lang))h+=`<option value="local:eu">💾 Euskara · voz local (MMS, sin Google)</option>`;
   sel.innerHTML=h||`<option value="">${esc(T('(Sin voz)'))}</option>`;
   if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
   return sys;
