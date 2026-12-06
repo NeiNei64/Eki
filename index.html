@@ -301,6 +301,10 @@ body.wmode .ronly{display:none!important}
 .ksteps{margin:0 0 1.25rem 1.25rem;color:var(--text-muted)}.ksteps li{margin-bottom:.4rem}
 .knotes{margin:1.25rem 0 0 1.25rem;color:var(--text-muted);font-size:.88rem}.knotes li{margin-bottom:.3rem}
 body:has(#app:not([hidden])) #navK{display:none}
+body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
+#annBar{position:fixed;z-index:420;display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:5px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#annBar[hidden]{display:none}
+.txbox.nobd:not(.selected):not(:hover){border-color:transparent!important}
 </style>
 </head>
 <body data-tool="select">
@@ -391,6 +395,7 @@ body:has(#app:not([hidden])) #navK{display:none}
     </div>
     <div class="grp" id="tools">
       <button class="tb" data-tool="select" title="Seleccionar (V)" aria-label="Seleccionar (V)">↖</button>
+      <button class="tb" data-tool="ed" title="Editar anotaciones (E)" aria-label="Editar anotaciones (E)">✎</button>
       <button class="tb" data-tool="hl" title="Resaltar texto (H)" aria-label="Resaltar texto (H)">🖍</button>
       <button class="tb" data-tool="ul" title="Subrayar texto (U)" aria-label="Subrayar texto (U)">U̲</button>
       <button class="tb" data-tool="nt" title="Nota (N)" aria-label="Nota (N)">📝</button>
@@ -624,6 +629,7 @@ I18N_ROWS.push(...[
 I18N_ROWS.push(...[
 ["Detectar el idioma del texto automáticamente","Detektatu testuaren hizkuntza automatikoki","Détecter automatiquement la langue du texte","Detect the text language automatically"]
 ]);
+I18N_ROWS.push(...[["Editar anotaciones (E)", "Editatu oharpenak (E)", "Modifier les annotations (E)", "Edit annotations (E)"], ["Color de la anotación", "Oharpenaren kolorea", "Couleur de l’annotation", "Annotation color"], ["Editar texto o comentario", "Editatu testua edo iruzkina", "Modifier le texte ou le commentaire", "Edit text or comment"], ["Borrar anotación", "Ezabatu oharpena", "Supprimer l’annotation", "Delete annotation"], ["Comentario:", "Iruzkina:", "Commentaire :", "Comment:"], ["Se han leído {0} anotaciones del PDF: ya puedes editarlas.", "{0} oharpen irakurri dira PDFtik: orain editatu ditzakezu.", "{0} annotations lues dans le PDF : vous pouvez maintenant les modifier.", "{0} annotations read from the PDF: you can now edit them."]]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(row=>{I18N.eu[row[0]]=row[1];I18N.fr[row[0]]=row[2];I18N.en[row[0]]=row[3]});
 let uiLang='es';
@@ -908,11 +914,17 @@ async function loadFile(f){
   }catch(e){alert(T('No se pudo abrir el archivo: ')+e.message)}
 }
 async function openBytes(u8,name){
-  stopTTS();stopR();bytes=u8.slice();fname=name;readerTextCache={};readerOrig={};
-  pdf=await pdfjsLib.getDocument({data:u8.slice()}).promise;
+  stopTTS();stopR();fname=name;readerTextCache={};readerOrig={};
   key='eki:'+name+':'+u8.length;
-  try{anns=JSON.parse(localStorage.getItem(key)||'{}')}catch{anns={}}
+  // Las anotaciones reales del PDF (resaltados, notas, dibujos, cuadros de texto…) se leen y pasan a ser editables;
+  // el PDF que se muestra va sin ellas para no verlas duplicadas, y al guardar se vuelven a escribir como anotaciones reales.
+  let imp=null;try{imp=await importPdfAnnots(u8)}catch(e){console.warn('Anotaciones del PDF:',e)}
+  bytes=(imp&&imp.bytes?imp.bytes:u8).slice();
+  pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+  let saved=null;try{saved=localStorage.getItem(key)}catch{}
+  if(saved!=null){try{anns=JSON.parse(saved)||{}}catch{anns={}}}else anns=(imp&&imp.anns)||{};
   snapReset();
+  if(imp&&imp.count&&saved==null)setTimeout(()=>toast(Tf('Se han leído {0} anotaciones del PDF: ya puedes editarlas.',imp.count),5000),700);
   ['#home','#features','footer'].forEach(s=>$(s).hidden=true);$('#app').hidden=false;document.body.classList.add('inapp');
   $('#navF').hidden=true;cur=1;scrollTo(0,0);
   if(isMobileUI()){try{const pageWidth=(await pdf.getPage(1)).getViewport({scale:1}).width;scale=Math.max(.3,Math.min(2.5,(document.documentElement.clientWidth-16)/pageWidth))}catch(e){}}
@@ -983,7 +995,7 @@ async function pageSpans(n){
 // deshacer / rehacer: fotos del JSON de anotaciones
 let undoSt=[],redoSt=[],lastSnap='{}',lastCoAt=0,selAnn=null;
 function updUndo(){$('#undoB').disabled=!undoSt.length;$('#redoB').disabled=!redoSt.length}
-function snapReset(){undoSt=[];redoSt=[];lastSnap=JSON.stringify(anns);lastCoAt=0;selAnn=null;updUndo()}
+function snapReset(){undoSt=[];redoSt=[];lastSnap=JSON.stringify(anns);lastCoAt=0;selAnn=null;{const ab=document.getElementById('annBar');if(ab)ab.hidden=true}updUndo()}
 function commit(coalesce){
   const current=JSON.stringify(anns);if(current===lastSnap)return;
   const now=Date.now();
@@ -1006,7 +1018,7 @@ function delSel(){
 }
 $('#undoB').onclick=undo;$('#redoB').onclick=redo;
 document.addEventListener('pointerdown',e=>{
-  if(selAnn&&!e.target.closest('[data-i]')){const n=selAnn.n;selAnn=null;drawAnns(n)}
+  if(selAnn&&!e.target.closest('[data-i],#annBar')){const n=selAnn.n;selAnn=null;drawAnns(n)}
 },true);
 
 // OCR con IA para páginas escaneadas (bloques y líneas con su caja)
@@ -1252,16 +1264,17 @@ function drawAnns(n){
     if(a.t==='tx')return ''; 
     const isSel=selAnn&&selAnn.n===n&&selAnn.i===i;
     const g=`data-i="${i}"${isSel?' class="asel"':''}`;
-    const gk=`data-i="${i}" data-k="1"`;
+    const gk=`data-i="${i}" data-k="1"`,gkc=gk+(isSel?' class="asel"':'');
     const hit=(tag,attrs)=>`<${tag} data-i="${i}" ${attrs} fill="none" stroke="transparent" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
     const fs=Math.max(6,Math.min(80,a.fs||14));
-    if(a.t==='hl')return a.r.map(r=>`<rect ${gk} x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${a.c}" opacity=".4"/>`).join('');
-    if(a.t==='ul')return a.r.map(r=>`<line ${gk} x1="${r[0]}" x2="${r[0]+r[2]}" y1="${r[1]+r[3]}" y2="${r[1]+r[3]}" stroke="${a.c}" stroke-width="1.6"/>`).join('');
-    if(a.t==='rc')return `<rect ${g} x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="${a.c}" stroke-width="2"/>`+hit('rect',`x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"`);
-    if(a.t==='pn')return `<polyline ${g} points="${a.p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${a.c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`+hit('polyline',`points="${a.p.map(q=>q.join(',')).join(' ')}"`);
+    if(a.t==='hl')return a.r.map(r=>`<rect ${gkc} x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${a.c}" opacity="${a.op??.4}">${a.s?`<title>${esc(a.s)}</title>`:''}</rect>`).join('');
+    if(a.t==='ul')return a.r.map(r=>`<line ${gkc} x1="${r[0]}" x2="${r[0]+r[2]}" y1="${r[1]+r[3]}" y2="${r[1]+r[3]}" stroke="${a.c}" stroke-width="1.6">${a.s?`<title>${esc(a.s)}</title>`:''}</line>`).join('');
+    if(a.t==='rc')return `<rect ${g} x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="${a.c}" stroke-width="${a.lw||2}">${a.s?`<title>${esc(a.s)}</title>`:''}</rect>`+hit('rect',`x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"`)+(isSel?`<rect data-i="${i}" data-rz="1" x="${a.x+a.w-5}" y="${a.y+a.h-5}" width="10" height="10" fill="#38bdf8" stroke="#fff" style="cursor:nwse-resize"/>`:'');
+    if(a.t==='pn')return `<polyline ${g} points="${a.p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${a.c}" stroke-width="${a.lw||2}" stroke-linecap="round" stroke-linejoin="round">${a.s?`<title>${esc(a.s)}</title>`:''}</polyline>`+hit('polyline',`points="${a.p.map(q=>q.join(',')).join(' ')}"`);
     if(a.t==='nt'){const box=Math.max(12,fs);return `<g ${g}><rect x="${a.x}" y="${a.y}" width="${box}" height="${box}" rx="3" fill="${a.c}"/><text x="${a.x+box/2}" y="${a.y+box-3}" font-size="${Math.max(9,box*.6)}" font-weight="700" fill="#000" text-anchor="middle">N</text><title>${esc(a.s)}</title></g>`}
     return '';
   }).join('');
+  updAnnBar(n);
 }
 function save(n){drawAnns(n);try{localStorage.setItem(key,JSON.stringify(anns))}catch{}commit()}
 function svgPoint(overlay,e){const bounds=overlay.getBoundingClientRect(),b=overlay.viewBox.baseVal;return[(e.clientX-bounds.left)/bounds.width*b.width,(e.clientY-bounds.top)/bounds.height*b.height].map(v=>+v.toFixed(1))}
@@ -1279,7 +1292,7 @@ function annBBox(a,overlay){
 function createTxBox(pageEl,n,idx,a){
   if(pageEl.querySelector(`.txbox[data-idx="${idx}"]`))return;
   const box=document.createElement('div');
-  box.className='txbox'+(a.bg===false?' transparent':'');
+  box.className='txbox'+(a.bg===false?' transparent':'')+(a.bw===0?' nobd':'');
   box.dataset.idx=idx;
   box.dataset.n=n;
   box.style.left=(a.x*scale)+'px';
@@ -1405,6 +1418,12 @@ function createTxBox(pageEl,n,idx,a){
 function bindOv(overlay){
   const n=+overlay.dataset.n;let origin=null,draft=null;
   overlay.addEventListener('pointerdown',e=>{
+    if(e.target.dataset&&e.target.dataset.rz&&selAnn&&selAnn.n===n){   // tirador para cambiar el tamaño del rectángulo
+      e.preventDefault();const ra=(anns[n]||[])[selAnn.i];if(!ra)return;overlay.setPointerCapture(e.pointerId);
+      const mv=ev=>{const h=svgPoint(overlay,ev);ra.w=+Math.max(4,h[0]-ra.x).toFixed(1);ra.h=+Math.max(4,h[1]-ra.y).toFixed(1);drawAnns(n)};
+      const up=()=>{overlay.removeEventListener('pointermove',mv);overlay.removeEventListener('pointerup',up);overlay.removeEventListener('pointercancel',up);save(n)};
+      overlay.addEventListener('pointermove',mv);overlay.addEventListener('pointerup',up);overlay.addEventListener('pointercancel',up);return;
+    }
     const i=e.target.closest('[data-i]');
     if((tool==='hl'||tool==='ul')&&overlay.closest('.page').classList.contains('notext')){
       e.preventDefault();
@@ -1412,7 +1431,7 @@ function bindOv(overlay){
       const q0=svgPoint(overlay,e);origin=q0;overlay.setPointerCapture(e.pointerId);
       draft={t:tool,r:[[q0[0],q0[1],0,0]],c:curColor()};(anns[n]??=[]).push(draft);return;
     }
-    if(tool==='select'){
+    if(tool==='select'||tool==='ed'){
       document.querySelectorAll('.txbox.selected').forEach(b=>b.classList.remove('selected'));
       selectedTx=null;
     }
@@ -1420,8 +1439,9 @@ function bindOv(overlay){
       e.preventDefault();
       const idx=+i.dataset.i,a=(anns[n]||[])[idx];
       if(!a)return;
-      if(a.t==='hl'||a.t==='ul')return;
+      if((a.t==='hl'||a.t==='ul')&&tool!=='ed')return;
       {const old=selAnn;selAnn={n,i:idx};if(old&&old.n!==n)drawAnns(old.n);drawAnns(n)}
+      if(a.t==='hl'||a.t==='ul')return;
       const bb=annBBox(a,overlay),drag0=svgPoint(overlay,e);
       overlay.setPointerCapture(e.pointerId);
       const move=ev=>{
@@ -1506,7 +1526,8 @@ function setTool(next){
   tool=next;document.body.dataset.tool=next;
   if(isMobileUI()&&(next==='hl'||next==='ul')&&prevT!==next)toast(T('Mantén pulsado el texto para seleccionarlo; la marca se aplica al terminar de seleccionar.'),4500);
   $$('#tools .tb[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===next));
-  if(next!=='select'&&next!=='tx'){
+  if(next!=='select'&&next!=='ed'&&selAnn){const sn=selAnn.n;selAnn=null;drawAnns(sn)}
+  if(next!=='select'&&next!=='tx'&&next!=='ed'){
     document.querySelectorAll('.txbox.selected').forEach(b=>b.classList.remove('selected'));
     selectedTx=null;
   }
@@ -2283,38 +2304,96 @@ $('#saveW').onclick=()=>{
   }catch(e){alert(T('Error al guardar el documento: ')+e.message)}
 };
 
+// Exporta el PDF con ANOTACIONES REALES (Highlight, Underline, Square, Ink, Text, FreeText),
+// no dibujos sobre la página: se pueden seleccionar, mover, editar y borrar en Adobe Acrobat/Reader,
+// Foxit, Preview, Okular, etc. Cada anotación lleva además su apariencia (AP) para verse en cualquier visor.
 async function makePdf(){
-  const{PDFDocument,rgb,StandardFonts}=PDFLib,d=await PDFDocument.load(bytes),f=await d.embedFont(StandardFonts.Helvetica);fontSet=new Set(f.getCharacterSet());
-  const col=hexColor=>{const n=parseInt(hexColor.slice(1),16);return rgb((n>>16)/255,((n>>8)&255)/255,(n&255)/255)};
+  const{PDFDocument,StandardFonts,PDFHexString,PDFString}=PDFLib,d=await PDFDocument.load(bytes),f=await d.embedFont(StandardFonts.Helvetica);
+  fontSet=new Set(f.getCharacterSet());
+  const ctx=d.context,n3=v=>+Number(v).toFixed(3);
+  const rgbA=h=>{const n=parseInt(String(h||'#000000').slice(1),16)||0;return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255].map(v=>+v.toFixed(4))};
+  const utf=s=>PDFHexString.fromText(String(s||''));
+  const ap=(bbox,content,res)=>ctx.register(ctx.stream(content,{Type:'XObject',Subtype:'Form',BBox:bbox.map(n3),Resources:res||{}}));
+  const bbox=pts=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+  const grow=(r,e)=>[r[0]-e,r[1]-e,r[2]+e,r[3]+e];
+  // coordenadas de pantalla (arriba-izquierda, escala 1) -> coordenadas PDF (respeta CropBox y rotación de página)
+  const mapper=pg=>{
+    const cb=pg.getCropBox(),rot=((pg.getRotation().angle%360)+360)%360,cw=cb.width,ch=cb.height;
+    return(vx,vy)=>rot===90?[cb.x+vy,cb.y+vx]:rot===180?[cb.x+cw-vx,cb.y+vy]:rot===270?[cb.x+cw-vy,cb.y+ch-vx]:[cb.x+vx,cb.y+ch-vy];
+  };
+  const wrap=(text,fs,maxW)=>{
+    const out=[];
+    String(text||'').split('\n').forEach(par=>{
+      let line='';
+      par.split(/(\s+)/).forEach(w=>{
+        const t=line+w;
+        if(line&&f.widthOfTextAtSize(safe(t.trimEnd()),fs)>maxW){out.push(line.trimEnd());line=w.trimStart()}else line=t;
+      });
+      out.push(line.trimEnd());
+    });
+    return out;
+  };
+  const add=(pg,a,dict)=>pg.node.addAnnot(ctx.register(ctx.obj({Type:'Annot',F:4,T:utf(a.au||'EKI PDF'),...(a.s&&a.t!=='nt'&&a.t!=='tx'?{Contents:utf(a.s)}:{}),...dict})));
+  const gsRes=(ca,mul)=>({ExtGState:{GS0:{Type:'ExtGState',ca,CA:ca,...(mul?{BM:'Multiply'}:{})}}});
+
   d.getPages().forEach((pg,i)=>{
-    const H=pg.getHeight();
+    const m=mapper(pg);
     (anns[i+1]||[]).forEach(a=>{
-      const ink=col(a.c);
-      if(a.t==='hl')a.r.forEach(r=>pg.drawRectangle({x:r[0],y:H-r[1]-r[3],width:r[2],height:r[3],color:ink,opacity:.4}));
-      if(a.t==='ul')a.r.forEach(r=>pg.drawLine({start:{x:r[0],y:H-r[1]-r[3]},end:{x:r[0]+r[2],y:H-r[1]-r[3]},thickness:1.5,color:ink}));
-      if(a.t==='rc')pg.drawRectangle({x:a.x,y:H-a.y-a.h,width:a.w,height:a.h,borderColor:ink,borderWidth:2});
-      if(a.t==='pn')for(let k=1;k<a.p.length;k++)pg.drawLine({start:{x:a.p[k-1][0],y:H-a.p[k-1][1]},end:{x:a.p[k][0],y:H-a.p[k][1]},thickness:2,color:ink});
-      
-      if(a.t==='tx'){
-        const hasBg = a.bg !== false; 
-        if(hasBg) {
-          pg.drawRectangle({x:a.x,y:H-a.y-a.h,width:a.w,height:a.h,color:rgb(1,1,1),opacity:.75,borderColor:ink,borderWidth:1.5});
-        } else {
-          pg.drawRectangle({x:a.x,y:H-a.y-a.h,width:a.w,height:a.h,borderColor:ink,borderWidth:1,opacity:0});
-        }
-        
-        const fs=Math.max(6,Math.min(80,a.fs||14));
-        const textColor=col(a.fc||'#111111'); 
-        const lines=String(a.s||'').split('\n');
-        const lh=fs*1.2;
-        let ty=H-a.y-fs;
-        lines.forEach(line=>{
-          if(ty<a.y)return;
-          pg.drawText(safe(line),{x:a.x+4,y:ty,size:fs,font:f,color:textColor,maxWidth:Math.max(10,a.w-8)});
-          ty-=lh;
+      const c=rgbA(a.c),cs=c.join(' ');
+      // ── Resaltado / subrayado de texto ──
+      if(a.t==='hl'||a.t==='ul'){
+        const rects=(a.r||[]).filter(r=>r&&r[2]>0&&r[3]>0);if(!rects.length)return;
+        const quads=[],all=[],boxes=[],lines=[];
+        rects.forEach(r=>{
+          const tl=m(r[0],r[1]),tr=m(r[0]+r[2],r[1]),bl=m(r[0],r[1]+r[3]),br=m(r[0]+r[2],r[1]+r[3]);
+          quads.push(...tl,...tr,...bl,...br);all.push(tl,tr,bl,br);boxes.push(bbox([tl,tr,bl,br]));lines.push([bl,br]);
         });
+        const R=grow(bbox(all),1.5);
+        if(a.t==='hl'){
+          const content='/GS0 gs '+cs+' rg\n'+boxes.map(b=>`${n3(b[0])} ${n3(b[1])} ${n3(b[2]-b[0])} ${n3(b[3]-b[1])} re f`).join('\n');
+          add(pg,a,{Subtype:'Highlight',Rect:R.map(n3),QuadPoints:quads.map(n3),C:c,CA:(a.op??.4),AP:{N:ap(R,content,gsRes(a.op??.4,true))}});
+        }else{
+          const content=cs+' RG 1.5 w\n'+lines.map(([p,q])=>`${n3(p[0])} ${n3(p[1])} m ${n3(q[0])} ${n3(q[1])} l S`).join('\n');
+          add(pg,a,{Subtype:'Underline',Rect:R.map(n3),QuadPoints:quads.map(n3),C:c,AP:{N:ap(R,content)}});
+        }
+        return;
       }
-      if(a.t==='nt'){pg.drawRectangle({x:a.x,y:H-a.y-18,width:18,height:18,color:ink});pg.drawText('N',{x:a.x+5,y:H-a.y-13,size:12,font:f,color:rgb(0,0,0)});pg.drawText(safe(a.s),{x:a.x+22,y:H-a.y-13,size:10,font:f,color:rgb(0,0,0)})}
+      // ── Rectángulo ──
+      if(a.t==='rc'){
+        const p1=m(a.x,a.y),p2=m(a.x+a.w,a.y+a.h),b=bbox([p1,p2]),lw=Math.max(.5,a.lw||2),g=lw/2+.5,R=grow(b,g);
+        const content=`${cs} RG ${lw} w ${n3(b[0])} ${n3(b[1])} ${n3(b[2]-b[0])} ${n3(b[3]-b[1])} re S`;
+        add(pg,a,{Subtype:'Square',Rect:R.map(n3),C:c,BS:{W:lw,S:'S'},RD:[g,g,g,g],AP:{N:ap(R,content)}});
+        return;
+      }
+      // ── Dibujo a mano ──
+      if(a.t==='pn'){
+        let pts=(a.p||[]).map(q=>m(q[0],q[1]));if(!pts.length)return;if(pts.length===1)pts.push([pts[0][0]+.01,pts[0][1]]);
+        const lw=Math.max(.5,a.lw||2),R=grow(bbox(pts),lw/2+.5),content=cs+' RG '+lw+' w 1 J 1 j\n'+pts.map((p,k)=>`${n3(p[0])} ${n3(p[1])} ${k?'l':'m'}`).join('\n')+'\nS';
+        add(pg,a,{Subtype:'Ink',Rect:R.map(n3),InkList:[pts.flatMap(p=>[n3(p[0]),n3(p[1])])],C:c,BS:{W:lw,S:'S'},AP:{N:ap(R,content)}});
+        return;
+      }
+      // ── Nota (comentario) ──
+      if(a.t==='nt'){
+        const sz=Math.max(12,Math.min(80,a.fs||14)),b=bbox([m(a.x,a.y),m(a.x+sz,a.y+sz)]),[x,y]=[b[0],b[1]],w=b[2]-b[0],h=b[3]-b[1];
+        const content=`${cs} rg ${n3(x)} ${n3(y)} ${n3(w)} ${n3(h)} re f 0 0 0 RG .8 w ${n3(x)} ${n3(y)} ${n3(w)} ${n3(h)} re S `+
+          [.3,.5,.7].map(k=>`${n3(x+w*.2)} ${n3(y+h*k)} m ${n3(x+w*.8)} ${n3(y+h*k)} l S`).join(' ');
+        add(pg,a,{Subtype:'Text',Rect:b.map(n3),Contents:utf(a.s),C:c,Name:'Comment',Open:false,F:28,AP:{N:ap(b,content)}});
+        return;
+      }
+      // ── Cuadro de texto libre (editable en Acrobat con la herramienta "Editar texto") ──
+      if(a.t==='tx'){
+        const b=bbox([m(a.x,a.y),m(a.x+a.w,a.y+a.h)]),w=b[2]-b[0],h=b[3]-b[1];
+        const fs=Math.max(6,Math.min(80,a.fs||14)),fc=rgbA(a.fc||'#111111'),hasBg=a.bg!==false,bw=a.bw!=null?Math.max(0,a.bw):(hasBg?1.5:1),lh=fs*1.2;
+        const lines=wrap(a.s,fs,Math.max(10,w-8));
+        let content='';
+        if(hasBg)content+=`q /GS0 gs 1 1 1 rg ${n3(b[0])} ${n3(b[1])} ${n3(w)} ${n3(h)} re f Q\n`;
+        if(bw>0)content+=`${cs} RG ${bw} w ${n3(b[0]+bw/2)} ${n3(b[1]+bw/2)} ${n3(w-bw)} ${n3(h-bw)} re S\n`;
+        content+=`q ${n3(b[0])} ${n3(b[1])} ${n3(w)} ${n3(h)} re W n BT /Helv ${fs} Tf ${fc.join(' ')} rg ${n3(lh)} TL ${n3(b[0]+4)} ${n3(b[3]-fs-1)} Td\n`+
+          lines.map((l,k)=>`${k?'T* ':''}${f.encodeText(safe(l)).toString()} Tj`).join('\n')+'\nET Q';
+        const res={...gsRes(.75,false),Font:{Helv:f.ref}};
+        add(pg,a,{Subtype:'FreeText',Rect:b.map(n3),Contents:utf(a.s),DA:PDFString.of(`/Helv ${fs} Tf ${fc.join(' ')} rg`),Q:0,C:c,
+          BS:{W:bw,S:'S'},...(hasBg?{IC:[1,1,1]}:{}),AP:{N:ap(b,content,res)}});
+      }
     });
   });
   return d.save();
@@ -2349,7 +2428,7 @@ addEventListener('keydown',e=>{
     if((e.key==='Delete'||e.key==='Backspace')&&selAnn){delSel();e.preventDefault();return}
   }
   if(!pdf||$('#app').hidden||!$('#reader').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
-  const k=e.key,m={v:'select',h:'hl',u:'ul',n:'nt',t:'tx',d:'pn',r:'rc'};
+  const k=e.key,m={v:'select',e:'ed',h:'hl',u:'ul',n:'nt',t:'tx',d:'pn',r:'rc'};
   if(k==='ArrowRight'||k==='PageDown')goto(cur+1);
   else if(k==='ArrowLeft'||k==='PageUp')goto(cur-1);
   else if(k==='+'||k==='=')setScale(scale+.2);
@@ -2618,6 +2697,121 @@ setAuto(autoLang,false);updLangBadge();
 function goTop(){if(pdf&&!$('#app').hidden){cur=1;$('#pn').value=1}scrollTo({top:0,behavior:'smooth'})}
 $('#logoTop').onclick=goTop;
 $('#logoTop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTop()}};
+
+// ── Anotaciones PDF reales: lectura y edición (como Acrobat Reader) ──
+// Lee del PDF las anotaciones Highlight, Underline, Square, Ink, Text y FreeText y las convierte en objetos editables.
+// Devuelve {anns, count, bytes}: "bytes" es el PDF sin esas anotaciones (el resto —enlaces, formularios, sellos…— no se toca).
+async function importPdfAnnots(u8){
+  if(u8.length>80*1024*1024)return null;
+  const{PDFDocument,PDFName,PDFArray,PDFNumber,PDFString,PDFHexString,PDFDict,PDFRef}=PDFLib;
+  let doc;try{doc=await PDFDocument.load(u8,{updateMetadata:false})}catch(e){return null}
+  const N=k=>PDFName.of(k),out={};let count=0;
+  const getN=(d,k)=>{const v=d.lookup(N(k));return v instanceof PDFNumber?v.asNumber():null};
+  const getA=(d,k)=>{const v=d.lookup(N(k));if(!(v instanceof PDFArray))return null;const r=[];for(let i=0;i<v.size();i++){const x=v.lookup(i);r.push(x instanceof PDFNumber?x.asNumber():NaN)}return r};
+  const getS=(d,k)=>{const v=d.lookup(N(k));return(v instanceof PDFString||v instanceof PDFHexString)?v.decodeText():''};
+  const getNm=(d,k)=>{const v=d.lookup(N(k));return v instanceof PDFName?v.decodeText():''};
+  const hx=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
+  const toRGB=a=>!a||!a.length||a.some(isNaN)?null:a.length===1?hx([a[0],a[0],a[0]]):a.length===3?hx(a):a.length===4?hx([(1-a[0])*(1-a[3]),(1-a[1])*(1-a[3]),(1-a[2])*(1-a[3])]):null;
+  const parseDA=da=>{
+    const o={fs:14,fc:'#111111'};da=da||'';let m=/([\d.]+)\s+Tf/.exec(da);if(m&&+m[1]>0)o.fs=+m[1];
+    if(m=/([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+rg/.exec(da))o.fc=hx([+m[1],+m[2],+m[3]]);
+    else if(m=/([\d.]+)\s+g\b/.exec(da))o.fc=hx([+m[1],+m[1],+m[1]]);
+    else if(m=/([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+k\b/.exec(da))o.fc=toRGB([+m[1],+m[2],+m[3],+m[4]]);
+    return o;
+  };
+  const r1=v=>+v.toFixed(1),SUBS=['Highlight','Underline','Square','Ink','Text','FreeText'];
+  doc.getPages().forEach((pg,pi)=>{
+    const annots=pg.node.Annots();if(!annots)return;
+    const cb=pg.getCropBox(),rot=((pg.getRotation().angle%360)+360)%360,cw=cb.width,ch=cb.height;
+    // coordenadas PDF -> coordenadas de pantalla (arriba-izquierda, escala 1)
+    const toView=(px,py)=>rot===90?[py-cb.y,px-cb.x]:rot===180?[cb.x+cw-px,py-cb.y]:rot===270?[cb.y+ch-py,cb.x+cw-px]:[px-cb.x,cb.y+ch-py];
+    const bb=pts=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}};
+    const kill=new Set(),popRefs=new Set();
+    for(let k=0;k<annots.size();k++){
+      const d=annots.lookup(k);if(!(d instanceof PDFDict))continue;
+      const sub=getNm(d,'Subtype');if(!SUBS.includes(sub))continue;
+      if(d.has(N('IRT')))continue;                         // respuestas a otros comentarios: se dejan como están
+      if((getN(d,'F')||0)&2)continue;                      // anotaciones ocultas
+      const rect=getA(d,'Rect');if(!rect||rect.length<4||rect.some(isNaN))continue;
+      const x0=Math.min(rect[0],rect[2]),x1=Math.max(rect[0],rect[2]),y0=Math.min(rect[1],rect[3]),y1=Math.max(rect[1],rect[3]);
+      const c=toRGB(getA(d,'C')),s=getS(d,'Contents').replace(/\r\n?/g,'\n'),au=getS(d,'T');
+      const bs=d.lookup(N('BS'));let lw=bs instanceof PDFDict?getN(bs,'W'):null;
+      if(lw==null){const bd=getA(d,'Border');lw=bd&&bd.length>=3&&!isNaN(bd[2])?bd[2]:1}
+      lw=Math.min(20,lw);
+      const items=[],R=()=>bb([toView(x0,y0),toView(x1,y1)]);
+      if(sub==='Highlight'||sub==='Underline'){
+        const qp=getA(d,'QuadPoints'),rects=[];
+        if(qp&&qp.length>=8&&!qp.some(isNaN))for(let q=0;q+7<qp.length;q+=8){const b=bb([0,2,4,6].map(j=>toView(qp[q+j],qp[q+j+1])));if(b.w>0&&b.h>0)rects.push([r1(b.x),r1(b.y),r1(b.w),r1(b.h)])}
+        if(!rects.length){const b=R();if(b.w>0&&b.h>0)rects.push([r1(b.x),r1(b.y),r1(b.w),r1(b.h)])}
+        if(!rects.length)continue;
+        const hl=sub==='Highlight',it={t:hl?'hl':'ul',r:rects,c:c||(hl?'#ffff00':'#ff0000')};
+        if(hl){const ca=getN(d,'CA');it.op=ca!=null&&ca>0&&ca<1?+ca.toFixed(2):.4}
+        if(s)it.s=s;items.push(it);
+      }else if(sub==='Square'){
+        const ic=getA(d,'IC');if((ic&&ic.length)||lw<=0)continue;     // con relleno o sin borde: se deja en el PDF
+        const rd=getA(d,'RD')||[0,0,0,0],b=bb([toView(x0+(rd[0]||0),y0+(rd[3]||0)),toView(x1-(rd[2]||0),y1-(rd[1]||0))]);
+        if(!(b.w>0&&b.h>0))continue;
+        const it={t:'rc',x:r1(b.x),y:r1(b.y),w:r1(b.w),h:r1(b.h),c:c||'#000000',lw:Math.max(.5,lw)};if(s)it.s=s;items.push(it);
+      }else if(sub==='Ink'){
+        const il=d.lookup(N('InkList'));if(!(il instanceof PDFArray))continue;
+        for(let j=0;j<il.size();j++){
+          const st=il.lookup(j);if(!(st instanceof PDFArray))continue;const pts=[];
+          for(let q=0;q+1<st.size();q+=2){const xx=st.lookup(q),yy=st.lookup(q+1);if(xx instanceof PDFNumber&&yy instanceof PDFNumber){const v=toView(xx.asNumber(),yy.asNumber());pts.push([r1(v[0]),r1(v[1])])}}
+          if(!pts.length)continue;if(pts.length===1)pts.push([pts[0][0]+.1,pts[0][1]]);
+          const it={t:'pn',p:pts,c:c||'#000000',lw:Math.max(.5,lw||1)};if(!items.length&&s)it.s=s;items.push(it);
+        }
+      }else if(sub==='Text'){
+        const b=R();items.push({t:'nt',x:r1(b.x),y:r1(b.y),s,c:c||'#facc15',fs:Math.max(12,Math.min(40,Math.round(Math.max(b.w,b.h))||20))});
+      }else if(sub==='FreeText'){
+        if(d.has(N('CL')))continue;                                    // con línea de llamada: se deja en el PDF
+        const b=R();if(b.w<8||b.h<8)continue;const da=parseDA(getS(d,'DA')),ic=getA(d,'IC');
+        items.push({t:'tx',x:r1(b.x),y:r1(b.y),w:r1(b.w),h:r1(b.h),s,c:c||da.fc,fc:da.fc,fs:da.fs,bg:!!(ic&&ic.length),bw:Math.max(0,lw)});
+      }
+      if(!items.length)continue;
+      items.forEach(it=>{if(au)it.au=au;(out[pi+1]??=[]).push(it)});
+      kill.add(k);count++;
+      const pr=d.get(N('Popup'));if(pr instanceof PDFRef)popRefs.add(pr.toString());
+    }
+    if(!kill.size)return;
+    for(let k=0;k<annots.size();k++){                                  // ventanas emergentes de lo que se retira
+      const raw=annots.get(k),d=annots.lookup(k);
+      if(d instanceof PDFDict&&getNm(d,'Subtype')==='Popup'&&raw instanceof PDFRef&&popRefs.has(raw.toString()))kill.add(k);
+    }
+    [...kill].sort((a,b)=>b-a).forEach(k=>annots.remove(k));
+  });
+  if(!count)return{anns:{},count:0,bytes:null};
+  return{anns:out,count,bytes:await doc.save()};
+}
+
+// Barra flotante al seleccionar una anotación: color, editar texto/comentario y borrar
+const annBar=document.createElement('div');annBar.id='annBar';annBar.hidden=true;
+annBar.innerHTML=`<input type="color" id="abColor" title="${T('Color de la anotación')}" aria-label="${T('Color de la anotación')}"><button class="tb" id="abText" title="${T('Editar texto o comentario')}" aria-label="${T('Editar texto o comentario')}">✎</button><button class="tb" id="abDel" title="${T('Borrar anotación')}" aria-label="${T('Borrar anotación')}">🗑</button>`;
+document.body.append(annBar);
+function updAnnBar(n){
+  if(!selAnn){annBar.hidden=true;return}
+  if(selAnn.n!==n)return;
+  const a=(anns[n]||[])[selAnn.i],ov=$(`.ov[data-n="${n}"]`);
+  if(!a||!ov||a.t==='tx'){annBar.hidden=true;return}
+  const bb=annBBox(a,ov),r=ov.getBoundingClientRect(),k=r.width/ov.viewBox.baseVal.width;
+  annBar.hidden=false;$('#abColor').value=/^#[0-9a-f]{6}$/i.test(a.c)?a.c:'#facc15';
+  const w=annBar.offsetWidth||130,h=annBar.offsetHeight||40,x=r.left+bb.x*k;let top=r.top+bb.y*k-h-8;
+  if(top<110)top=r.top+(bb.y+bb.h)*k+8;
+  annBar.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';annBar.style.top=Math.max(60,Math.min(innerHeight-h-8,top))+'px';
+}
+addEventListener('scroll',()=>{if(selAnn)updAnnBar(selAnn.n)},{passive:true});
+$('#abColor').addEventListener('input',e=>{
+  if(!selAnn)return;const{n,i}=selAnn,a=(anns[n]||[])[i];if(!a)return;
+  a.c=e.target.value;drawAnns(n);try{localStorage.setItem(key,JSON.stringify(anns))}catch{}commit(true);
+});
+$('#abText').onclick=()=>{
+  if(!selAnn)return;const{n,i}=selAnn,a=(anns[n]||[])[i];if(!a)return;
+  const v=prompt(T(a.t==='nt'?'Texto de la nota:':'Comentario:'),a.s||'');if(v==null)return;
+  const txt=v.replace(/\r\n?/g,'\n').trim();
+  if(a.t==='nt'&&txt==='')return;
+  if(txt)a.s=txt;else delete a.s;
+  save(n);
+};
+$('#abDel').onclick=()=>delSel();
 </script>
 </body>
 </html>
