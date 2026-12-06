@@ -2913,6 +2913,10 @@ body.acx-present-hover #acxPresBar,#acxPresBar:focus-within{opacity:1}
 .acx-card input[type=text]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.45rem .6rem;font:inherit}
 .acx-card label.chk{display:flex;align-items:center;gap:.5rem;font-size:.85rem;margin-top:.6rem}
 .acx-card .tb{padding:.45rem .7rem}
+
+/* ventana de claves de IA: botones del pie más pequeños */
+#aiModal .modal-footer .btn{padding:.3rem .7rem;font-size:.78rem;border-radius:8px;gap:.3rem}
+@media (pointer:coarse){#aiModal .modal-footer .btn{min-height:40px}}
 </style>
 <script id="acx-js">
 // ══ EKI PDF · funciones tipo Acrobat Reader ══
@@ -4068,6 +4072,48 @@ window.refreshDynamicUI=function(){if(typeof _rdu==='function')_rdu.apply(this,a
 if(docOpen()){onNewDoc();afterBuild()}
 })();
 
+</script>
+<script id="acx-bk">
+// ══ EKI PDF · copia de seguridad de las claves de IA (bloque añadido) ══
+(function(){
+'use strict';
+if(window.__acxBk)return;window.__acxBk=1;
+[
+['💾 Guardar copia de las claves','💾 Gorde gakoen kopia','💾 Enregistrer une copie des clés','💾 Save a backup of the keys'],
+['📥 Recuperar copia','📥 Berreskuratu kopia','📥 Restaurer une copie','📥 Restore backup'],
+['No hay claves que guardar.','Ez dago gordetzeko gakorik.','Aucune clé à enregistrer.','There are no keys to save.'],
+['Esta copia contiene tus claves: guárdala en un lugar privado.','Kopia honek zure gakoak ditu: gorde leku pribatu batean.','Cette copie contient vos clés : conservez-la dans un endroit privé.','This backup contains your keys: keep it somewhere private.'],
+['Claves recuperadas: {0}','Berreskuratutako gakoak: {0}','Clés restaurées : {0}','Keys restored: {0}'],
+['El archivo no contiene claves válidas.','Fitxategiak ez du baliozko gakorik.','Le fichier ne contient aucune clé valide.','The file contains no valid keys.']
+].forEach(r=>{I18N.eu[r[0]]=r[1];I18N.fr[r[0]]=r[2];I18N.en[r[0]]=r[3]});
+const foot=document.querySelector('#aiModal .modal-footer');if(!foot)return;
+const row=document.createElement('div');row.style.cssText='display:flex;gap:.5rem;flex-wrap:wrap;margin-right:auto';
+row.innerHTML='<button class="btn btn-outline" id="acxKeyExp" type="button">💾 Guardar copia de las claves</button><button class="btn btn-outline" id="acxKeyImp" type="button">📥 Recuperar copia</button><input type="file" id="acxKeyFile" accept=".json,application/json" hidden>';
+foot.prepend(row);applyI18n(row);
+document.getElementById('acxKeyExp').onclick=()=>{
+  if(!K.length)return alert(T('No hay claves que guardar.'));
+  downloadBlob(new Blob([JSON.stringify({app:'EKI PDF',version:1,keys:K},null,1)],{type:'application/json'}),'eki-pdf-claves.json');
+  alert(T('Esta copia contiene tus claves: guárdala en un lugar privado.'));
+};
+const fi=document.getElementById('acxKeyFile');
+document.getElementById('acxKeyImp').onclick=()=>fi.click();
+fi.onchange=async()=>{
+  const f=fi.files[0];fi.value='';if(!f)return;
+  let n=0;
+  try{
+    const d=JSON.parse(await f.text()),list=Array.isArray(d)?d:d.keys;
+    (list||[]).forEach(k=>{
+      if(!k||typeof k.key!=='string'||!k.key.trim()||typeof k.p!=='string'||typeof k.model!=='string')return;
+      if(K.some(x=>x.p===k.p&&x.key===k.key))return;
+      const e={p:k.p,key:k.key.trim(),model:k.model,base:typeof k.base==='string'?k.base:'',until:0};
+      if(typeof k.pname==='string'&&k.pname)e.pname=k.pname;
+      K.push(e);n++;
+    });
+  }catch(e){}
+  if(!n)return alert(T('El archivo no contiene claves válidas.'));
+  ksave();renderKeys();alert(Tf('Claves recuperadas: {0}',n));
+};
+})();
 </script>
 </body>
 </html>
