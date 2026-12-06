@@ -67,6 +67,7 @@ footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);co
 .pop .prow{display:flex;flex-direction:column;gap:.25rem;color:var(--text-muted);font-size:.78rem}
 .pop .prow select,.pop .prow input[type=range]{width:100%;max-width:none}
 .pop .prow input[type=range]{height:28px}
+.pop .chk{flex-direction:row;align-items:center;gap:.5rem;color:var(--text);font-size:.82rem}
 .pop .tb{width:100%;text-align:left;padding:.5rem .7rem;font-size:.85rem}
 @media (max-width:1400px) and (pointer:coarse),(max-width:760px){.pop select,.pop .tb{min-height:44px;font-size:16px}.pop .prow input[type=range]{height:40px}}
 .tb.go{background:var(--success);border-color:var(--success);color:#04210f}
@@ -217,6 +218,7 @@ body.inapp .page{scroll-margin-top:calc(var(--tbh) + 8px)!important}
   #play,#stopB{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;min-height:54px;border-radius:27px;box-shadow:0 6px 22px rgba(0,0,0,.55)}
   #play{right:78px;padding:.6rem 1.3rem;font-size:1.05rem;max-width:calc(100vw - 100px)}
   #stopB{right:14px;min-width:54px;padding:0;font-size:1.1rem;background:var(--surface)}
+  #readCfg{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;min-height:54px;padding:0 1rem;border-radius:27px;box-shadow:0 6px 22px rgba(0,0,0,.55);background:var(--surface);font-size:1rem}
   #status{bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center;border-radius:16px}
   .install-banner{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
   /* agarres de las cajas de texto, a tamaño dedo */
@@ -410,6 +412,7 @@ body:has(#app:not([hidden])) #navK{display:none}
     </div>
   </div>
   <div class="pop" id="readPanel" hidden role="group" aria-label="Ajustes de voz">
+    <label class="prow chk"><input type="checkbox" id="autoLang" checked> Detectar el idioma del texto automáticamente</label>
     <label class="prow">Velocidad <input type="range" id="rate" min=".5" max="2" step=".1" value="1" aria-label="Velocidad de voz"></label>
     <label class="prow">Idioma <select id="langSel" aria-label="Idioma"></select></label>
     <label class="prow">Voz <select id="voice" aria-label="Voz"></select></label>
@@ -511,6 +514,7 @@ body:has(#app:not([hidden])) #navK{display:none}
         <label class="ropt" style="font-size:12px; display:flex; align-items:center; gap:4px">
           <input type="checkbox" id="useAI"> Voz IA (Gemini)
         </label>
+        <label class="ropt" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="autoLangR" checked> Detectar el idioma del texto automáticamente</label>
         <label class="ropt wonly" title="Di «coma», «punto», «nueva línea»…" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="dictCmd" checked> Puntuación por voz</label>
       </div>
     </div>
@@ -616,6 +620,9 @@ I18N_ROWS.push(...[
 ["Más opciones","Aukera gehiago","Plus d’options","More options"],
 ["💾 Guardar ▾","💾 Gorde ▾","💾 Enregistrer ▾","💾 Save ▾"],
 ["Guardar el documento","Gorde dokumentua","Enregistrer le document","Save the document"]
+]);
+I18N_ROWS.push(...[
+["Detectar el idioma del texto automáticamente","Detektatu testuaren hizkuntza automatikoki","Détecter automatiquement la langue du texte","Detect the text language automatically"]
 ]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(row=>{I18N.eu[row[0]]=row[1];I18N.fr[row[0]]=row[2];I18N.en[row[0]]=row[3]});
@@ -910,6 +917,7 @@ async function openBytes(u8,name){
   $('#navF').hidden=true;cur=1;scrollTo(0,0);
   if(isMobileUI()){try{const pageWidth=(await pdf.getPage(1)).getViewport({scale:1}).width;scale=Math.max(.3,Math.min(2.5,(document.documentElement.clientWidth-16)/pageWidth))}catch(e){}}
   await build();
+  autoDetectDoc();
 }
 $('#closeB').onclick=()=>{stopTTS();stopR();pdf=null;$('#viewer').innerHTML='';$('#app').hidden=true;document.body.classList.remove('inapp');['#home','#features','footer'].forEach(s=>$(s).hidden=false);$('#navF').hidden=false};
 
@@ -1215,8 +1223,8 @@ async function startTTS(){
     if(ttsTok!==session)return;
     if(!pageData)break;
     if(!pageData.units.length){toast(Tf('No hay texto que leer en la página {0}.',n),3000);continue}
-    let lang=$('#langSel').value,voice=speechSynthesis.getVoices().find(x=>x.voiceURI===$('#voice').value);
-    if(pageData.lang&&!isEu(lang)){syncLang(pageData.lang);lang=pageData.lang;voice=voiceFor(pageData.lang)} // pero no pisamos el euskera elegido a mano
+    if(autoLang){const detected=pageData.lang||detectLang(pageData.units.map(u=>u.text).join(' '));if(detected)setReadLang(detected)}
+    const lang=$('#langSel').value,voice=speechSynthesis.getVoices().find(x=>x.voiceURI===$('#voice').value);
     const chs=makeChunks(pageData.units);
     for(let ci=0;ci<chs.length;ci++){
       if(ttsTok!==session)return;
@@ -1771,8 +1779,56 @@ async function euSpeak(text,sel,rate,cancelled,onChar){
   }
   return true;
 }
-function loadVoices(){voices=fillVoiceSelect($('#voice'),$('#langSel').value)}
+function loadVoices(){voices=fillVoiceSelect($('#voice'),$('#langSel').value);updLangBadge()}
 function updateRVoices(){fillVoiceSelect($('#rvoice'),$('#rlang').value)}
+
+// idioma de lectura automático: se detecta por las palabras más frecuentes del texto
+let autoLang=true;try{autoLang=localStorage.getItem('eki_autolang')!=='0'}catch(e){}
+const LANG_SETS=Object.fromEntries(Object.entries({
+  es:'de la el en y que los las del se por un una con para es al lo como más pero sus ya este esta entre cuando muy sin sobre también hasta hay donde desde todo nos durante está son fue ser',
+  fr:'le la les des du de et en un une que qui dans pour pas sur au avec est sont ce cette par plus ne se il elle nous vous ils mais ou où aux ses son sa leur comme être avoir fait très aussi tout',
+  en:'the of and to in is that for it as with was on be by this are at from or have an not but they which you his had their we can will',
+  de:'der die das und ist nicht ein eine zu den mit von sich auf für auch dem im des es sie wir ich aber wie oder bei nach wird sind',
+  it:'il lo la le gli di che e un una per con non sono del della dei nel nella è più come ma anche si questo',
+  pt:'o a os as de do da dos das em um uma que não para com por mais como mas foi ao se são você',
+  ca:'el la els les de del i que en un una per amb no és són com més però al als això aquest',
+  gl:'o a os as de do da dos das e que en un unha para con non é son como máis pero ao',
+  eu:'eta da du ez bat zen dira izan egin bere hau hori zuen baina ere edo dute dago ziren gara naiz zara nire gure batean'
+}).map(([k,v])=>[k,new Set(v.split(/\s+/))]));
+const LANG_CODE={es:'es-ES',fr:'fr-FR',en:'en-US',de:'de-DE',it:'it-IT',pt:'pt-BR',ca:'ca-ES',gl:'gl-ES',eu:'eu-ES'};
+function detectLang(text){
+  const sample=String(text||'').slice(0,2500).toLowerCase();
+  const words=sample.match(/[\p{L}·]+/gu)||[];
+  if(words.length<12)return null;
+  const score={};for(const k in LANG_SETS)score[k]=0;
+  for(const w of words)for(const k in LANG_SETS)if(LANG_SETS[k].has(w))score[k]++;
+  const bonus=(re,k,v)=>{const m=sample.match(re);if(m)score[k]+=Math.min(v*m.length,12)};
+  bonus(/ñ/g,'es',3);bonus(/[ãõ]/g,'pt',3);bonus(/[ßäöü]/g,'de',3);bonus(/l·l/g,'ca',4);
+  const ranked=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+  if(ranked[0][1]<words.length*0.1||ranked[0][1]-ranked[1][1]<2)return null; // sin seguridad: no se cambia nada
+  return LANG_CODE[ranked[0][0]];
+}
+// pone el mismo idioma en los dos selectores; una variante del mismo idioma (es-MX…) se respeta
+function setReadLang(lang){
+  if(!lang)return;
+  const pre=lang.slice(0,2).toLowerCase();let changed=false;
+  [$('#langSel'),$('#rlang')].forEach(sel=>{
+    if(sel.value.toLowerCase().startsWith(pre))return;
+    const o=[...sel.options].find(o=>o.value.toLowerCase()===lang.toLowerCase())||[...sel.options].find(o=>o.value.toLowerCase().startsWith(pre));
+    if(o){sel.value=o.value;changed=true}
+  });
+  if(changed){loadVoices();updateRVoices()}
+}
+function updLangBadge(){const b=document.getElementById('readCfg');if(b)b.textContent='🔊 '+(($('#langSel').value||'').slice(0,2).toUpperCase()||'?')+' ▾'}
+function setAuto(on,save){
+  autoLang=!!on;$('#autoLang').checked=autoLang;$('#autoLangR').checked=autoLang;
+  if(save){try{localStorage.setItem('eki_autolang',autoLang?'1':'0')}catch(e){}}
+}
+async function autoDetectDoc(){
+  if(!autoLang||!pdf)return;
+  try{const plain=await embeddedText(cur);const d=plain.length>=SCAN_MIN_CHARS?detectLang(plain):null;if(d)setReadLang(d)}catch(e){}
+}
+
 
 speechSynthesis.onvoiceschanged=()=>{loadVoices();updateRVoices()};
 $('#langSel').onchange=loadVoices;
@@ -1796,7 +1852,7 @@ document.addEventListener('change',ev=>{
   const readLang=$('#rlang');
   if(readLang.value.startsWith(uiLang+'-'))return;
   readLang.value=UI_LOCALE[uiLang];
-  readLang.dispatchEvent(new Event('change'));
+  window._uiSync=true;readLang.dispatchEvent(new Event('change'));window._uiSync=false;
 });
 
 // los dos selectores de idioma van sincronizados
@@ -1951,6 +2007,7 @@ $('#readB').onclick=async()=>{
   const reader=$('#rtext');reader.readOnly=false;reader.disabled=false;
   $('#reader').hidden=false;
   await readerText();
+  if(autoLang){const detected=detectLang($('#rtext').value);if(detected)setReadLang(detected)}
   $('#rtext').focus();
 };
 
@@ -2006,6 +2063,7 @@ $('#playR').onclick = () => {
   rPaused = false;
   $('#playR').textContent = T('⏸ Pausar');
 
+  if(autoLang){const detected=detectLang(txt);if(detected)setReadLang(detected)}
   const lang = $('#rlang').value;
   const voiceName = $('#rvoice').value;
   const rate = +$('#rrate').value;
@@ -2551,6 +2609,11 @@ POPS.forEach(([btn,pnl])=>{
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,[aria-haspopup]'))closePops()},true);
 document.addEventListener('click',e=>{if(e.target.closest('.pop button'))closePops()});
 addEventListener('resize',()=>closePops());
+
+// idioma automático: las casillas van a la par; elegir un idioma a mano lo desactiva
+setAuto(autoLang,false);updLangBadge();
+['#autoLang','#autoLangR'].forEach(id=>$(id).addEventListener('change',e=>{setAuto(e.target.checked,true);if(autoLang)autoDetectDoc()}));
+['#langSel','#rlang'].forEach(id=>$(id).addEventListener('change',e=>{if(!window._uiSync&&autoLang)setAuto(false,true)}));
 // el logo vuelve arriba
 function goTop(){if(pdf&&!$('#app').hidden){cur=1;$('#pn').value=1}scrollTo({top:0,behavior:'smooth'})}
 $('#logoTop').onclick=goTop;
