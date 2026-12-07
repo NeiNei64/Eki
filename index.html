@@ -1473,7 +1473,7 @@ function makeChunks(units){
   });
   flush();return chunks;
 }
-function speakChunk(chunk,lang,rate,voice,session){
+function speakChunk(chunk,lang,rate,voice,session,next){
   return new Promise(done=>{
     if(ttsTok!==session)return done();
     const utter=new SpeechSynthesisUtterance(chunk.text);utter.lang=lang;utter.rate=rate;if(voice)utter.voice=voice;
@@ -1495,7 +1495,7 @@ function speakChunk(chunk,lang,rate,voice,session){
     const finish=()=>{stopT();done()};
     if(isEu(lang)){ // el euskera va por su propia cadena de voces
       (async()=>{
-        const spoken=await euSpeak(chunk.text,$('#voice').value,rate,()=>ttsTok!==session,mark);
+        const spoken=await euSpeak(chunk.text,$('#voice').value,rate,()=>ttsTok!==session,mark,next&&next.text);
         if(!spoken&&ttsTok===session){toast(T(ONLINE_ERR),6000);stopTTS()}
         done();
       })();
@@ -1551,7 +1551,7 @@ async function startTTS(){
     const chs=makeChunks(pageData.units);
     for(let ci=0;ci<chs.length;ci++){
       if(ttsTok!==session)return;
-      await speakChunk(chs[ci],lang,rate,voice,session);
+      await speakChunk(chs[ci],lang,rate,voice,session,chs[ci+1]);
     }
     clearWord();
   }
@@ -1912,6 +1912,65 @@ function splitForTTS(text,max=180){
 // dos <audio> alternos: mientras suena uno, el otro va bajando el trozo siguiente
 const ttsEls=[new Audio(),new Audio()];
 let warmed=null,onlineFin=null,onlineEl=null;
+// --- Las voces locales (modelo MMS y Piper) pesan mucho: en el hilo principal congelaban la app.
+// Ahora sintetizan en un Worker; si el navegador no lo permite, se usa el hilo principal como antes. ---
+function ttsWorkerMain(){
+  let synth=null,piperMod=null,piperVoice='',queue=Promise.resolve(),cancelUpTo=0,dbp=null;
+  const openDB=()=>dbp||(dbp=new Promise((ok,ko)=>{const r=indexedDB.open('eki-voz',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+  const store=(mode,run)=>openDB().then(db=>new Promise((ok,ko)=>{const tx=db.transaction('files',mode),rq=run(tx.objectStore('files'));tx.oncomplete=()=>ok(rq.result);tx.onerror=tx.onabort=()=>ko(tx.error)}));
+  const cache={
+    async match(k){try{const b=await store('readonly',st=>st.get(String(k)));return b?new Response(b):undefined}catch(e){}},
+    async put(k,res){try{const b=await res.blob();await store('readwrite',st=>st.put(b,String(k)))}catch(e){}}
+  };
+  const getLocal=cfg=>synth||(synth=import(cfg.lib).then(m=>{
+    m.env.allowLocalModels=false;m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=cache;
+    m.env.remotePathTemplate='{model}/resolve/{revision}/eus/';
+    return m.pipeline('text-to-speech',cfg.model,{dtype:'fp32'});
+  }).catch(e=>{synth=null;throw e}));
+  const getPiper=cfg=>piperMod||(piperMod=import(cfg.lib).then(m=>{
+    for(const n of ['maider','antton'])
+      m.PATH_MAP['eu_ES-'+n+'-medium']='../../../../rhasspy/piper-voices/resolve/main/eu/eu_ES/'+n+'/medium/eu_ES-'+n+'-medium.onnx';
+    return m;
+  }).catch(e=>{piperMod=null;throw e}));
+  self.onmessage=ev=>{
+    const m=ev.data;
+    if(m.cancelUpTo!==undefined){cancelUpTo=Math.max(cancelUpTo,m.cancelUpTo);return}
+    queue=queue.then(async()=>{
+      if(m.id<=cancelUpTo)return self.postMessage({id:m.id,error:'cancelado'});
+      try{
+        if(m.kind==='local'){
+          const pipe=await getLocal(m.cfg),out=await pipe(m.text),samples=new Float32Array(out.audio);
+          self.postMessage({id:m.id,samples,sr:out.sampling_rate},[samples.buffer]);
+        }else{
+          const mod=await getPiper(m.cfg),voiceId='eu_ES-'+m.name+'-medium';
+          if(piperVoice!==voiceId){if(mod.TtsSession)mod.TtsSession._instance=null;piperVoice=voiceId}
+          let blob;try{blob=await mod.predict({text:m.text,voiceId})}catch(e){piperVoice='';throw e}
+          self.postMessage({id:m.id,blob});
+        }
+      }catch(err){self.postMessage({id:m.id,error:String((err&&err.message)||err)})}
+    });
+  };
+}
+let ttsW=null,ttsWdead=false,ttsJobN=0;const ttsJobs=new Map(),engDead={};
+function ttsWorker(){
+  if(ttsWdead)return null;if(ttsW)return ttsW;
+  try{
+    const w=new Worker(URL.createObjectURL(new Blob(['('+ttsWorkerMain.toString()+')()'],{type:'text/javascript'})));
+    w.onmessage=ev=>{const j=ttsJobs.get(ev.data.id);if(!j)return;ttsJobs.delete(ev.data.id);ev.data.error?j.ko(new Error(ev.data.error)):j.ok(ev.data)};
+    w.onerror=ev=>{try{ev.preventDefault()}catch(e){}ttsWfail(new Error('worker'))};
+    ttsW=w;return w;
+  }catch(e){ttsWdead=true;return null}
+}
+function ttsWfail(err){ttsWdead=true;try{ttsW&&ttsW.terminate()}catch(e){}ttsW=null;const js=[...ttsJobs.values()];ttsJobs.clear();js.forEach(j=>j.ko(err))}
+function ttsJob(msg){
+  const w=ttsWorker();if(!w)return Promise.reject(new Error('worker'));
+  return new Promise((ok,ko)=>{const id=++ttsJobN;ttsJobs.set(id,{ok,ko});try{w.postMessage({...msg,id})}catch(e){ttsJobs.delete(id);ko(e)}});
+}
+function ttsCancel(){
+  if(ttsW){try{ttsW.postMessage({cancelUpTo:ttsJobN})}catch(e){}}
+  const js=[...ttsJobs.values()];ttsJobs.clear();js.forEach(j=>j.ko(new Error('cancelado')));
+}
+const isCancel=e=>!!(e&&/cancelado/.test(e.message));
 // voz local en euskera: Meta MMS-TTS (VITS) con transformers.js. ~114 MB la primera vez, luego caché. CC-BY-NC 4.0
 const LOCAL_MODEL='Brainmom/teclado-fonologico-voces';
 const LOCAL_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
@@ -1933,11 +1992,36 @@ function euNum(n){
   return r?t+((r<100||r%100===0)?' eta ':' ')+euNum(r):t;
 }
 const euSpellNumbers=t=>t.replace(/\d+/g,d=>' '+((d.length>6||/^0\d/.test(d))?[...d].map(c=>euNum(+c)).join(' '):euNum(+d))+' ');
-async function localTTSUrl(text){
+// guarda el modelo en IndexedDB: funciona también abriendo la app como archivo
+let voiceDB=null;
+function voiceStore(mode,run){
+  if(!voiceDB)voiceDB=new Promise((ok,ko)=>{
+    const r=indexedDB.open('eki-voz',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('files');
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);
+  });
+  return voiceDB.then(db=>new Promise((ok,ko)=>{
+    const tx=db.transaction('files',mode),req=run(tx.objectStore('files'));
+    tx.oncomplete=()=>ok(req.result);tx.onerror=tx.onabort=()=>ko(tx.error);
+  }));
+}
+const voiceCache={
+  async match(key){
+    try{const blob=await voiceStore('readonly',st=>st.get(String(key)));return blob?new Response(blob):undefined}
+    catch(e){console.warn('voz guardada:',e)}
+  },
+  async put(key,response){
+    try{const blob=await response.blob();await voiceStore('readwrite',st=>st.put(blob,String(key)))}
+    catch(e){console.warn('no se pudo guardar la voz:',e)}
+  }
+};
+async function localTTSUrlMain(text){
   if(!localTTS){
-    toast(T('Descargando voz local en euskera (solo la primera vez)…'),60000);
+    toast(T('Preparando la voz local en euskera…'),60000);
+    try{navigator.storage.persist().catch(()=>{})}catch(e){}
     localTTS=import(LOCAL_LIB).then(m=>{
       m.env.allowLocalModels=false;
+      m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=voiceCache;
       m.env.remotePathTemplate='{model}/resolve/{revision}/eus/';
       return m.pipeline('text-to-speech',LOCAL_MODEL,{dtype:'fp32'});
     }).then(pipe=>{$('#status').hidden=true;return pipe}).catch(e=>{localTTS=null;throw e});
@@ -1945,11 +2029,26 @@ async function localTTSUrl(text){
   const synth=await localTTS,audio=await synth(euSpellNumbers(text).toLowerCase());
   return f32ToWavUrl(audio.audio,audio.sampling_rate);
 }
+let localReadyW=false;
+async function localTTSUrl(text){
+  if(!ttsWdead&&!engDead.local){
+    if(!localReadyW)toast(T('Preparando la voz local en euskera…'),60000);
+    try{
+      const r=await ttsJob({kind:'local',text:euSpellNumbers(text).toLowerCase(),cfg:{lib:LOCAL_LIB,model:LOCAL_MODEL}});
+      localReadyW=true;$('#status').hidden=true;return f32ToWavUrl(r.samples,r.sr);
+    }catch(e){
+      if(isCancel(e)){$('#status').hidden=true;throw e}
+      console.warn('voz local (hilo aparte):',e);engDead.local=true;
+    }
+  }
+  return localTTSUrlMain(text);
+}
 function olSet(player,text,lang,rate,flip){
   player.onended=player.onerror=player.ontimeupdate=null;player._bad=0;
-  if(olEngine==='local'){
+  const tok=player._tok=(player._tok||0)+1;
+  if(olEngine!=='google'){
     player.defaultPlaybackRate=rate;player.playbackRate=rate;
-    player._p=localTTSUrl(text).then(url=>{player.src=url;player.playbackRate=rate}).catch(e=>{console.warn('voz local:',e);player._bad=1});
+    player._p=(olEngine.startsWith('piper:')?piperWav(olEngine.slice(6),text).then(w=>URL.createObjectURL(w)):localTTSUrl(text)).then(url=>{if(player._tok!==tok)return;player.src=url;player.playbackRate=rate}).catch(e=>{if(player._tok!==tok)return;console.warn('voz local:',e);player._bad=1});
     return;
   }
   player._p=null;
@@ -2001,7 +2100,7 @@ async function playOnlineList(pieces,lang,rate,cancelled,warmText){
   return true;
 }
 function stopOnline(){
-  warmed=null;const pendingFin=onlineFin;onlineFin=null;
+  ttsCancel();warmed=null;const pendingFin=onlineFin;onlineFin=null;
   ttsEls.forEach(e=>{try{e.pause()}catch(x){}});
   if(pendingFin)pendingFin(true);
 }
@@ -2028,6 +2127,60 @@ function otherVoices(){ // para euskera: primero las castellanas (la pronunciaci
   const rank=v=>{const l=_vnorm(v).toLowerCase();return(l==='es-es'?8:l.startsWith('es')?4:0)+(_vnat(v)?2:0)};
   return speechSynthesis.getVoices().filter(v=>!isEuVoice(v)).sort((x,y)=>rank(y)-rank(x)||_vnorm(x).localeCompare(_vnorm(y)));
 }
+// voces Piper en euskera (HiTZ/Aholab, CC BY 4.0): se guardan en el dispositivo
+const PIPER_LIB='https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';
+let piperMod=null,piperVoice='',piperQueue=Promise.resolve();
+function piperLoad(){
+  if(!piperMod)piperMod=import(PIPER_LIB).then(m=>{
+    // las voces vascas no están en el repositorio por defecto de la librería
+    for(const n of ['maider','antton'])
+      m.PATH_MAP[`eu_ES-${n}-medium`]=`../../../../rhasspy/piper-voices/resolve/main/eu/eu_ES/${n}/medium/eu_ES-${n}-medium.onnx`;
+    return m;
+  }).catch(e=>{piperMod=null;throw e});
+  return piperMod;
+}
+// de una en una: la librería comparte una sola sesión
+function piperWavMain(name,text){
+  const job=piperQueue.then(async()=>{
+    const m=await piperLoad(),voiceId=`eu_ES-${name}-medium`;
+    if(piperVoice!==voiceId){if(m.TtsSession)m.TtsSession._instance=null;piperVoice=voiceId}
+    try{return await m.predict({text,voiceId})}
+    catch(e){piperVoice='';throw e}
+  });
+  piperQueue=job.catch(()=>{});
+  return job;
+}
+function piperWav(name,text){
+  if(!ttsWdead&&!engDead.piper)
+    return ttsJob({kind:'piper',name,text,cfg:{lib:PIPER_LIB}}).then(r=>r.blob).catch(e=>{
+      if(isCancel(e))throw e;
+      console.warn('piper (hilo aparte):',e);engDead.piper=true;return piperWavMain(name,text);
+    });
+  return piperWavMain(name,text);
+}
+function piperButton(sel){
+  let b=sel._piperBtn;
+  if(!b){
+    b=sel._piperBtn=document.createElement('button');b.type='button';
+    b.title='Voces de HiTZ/Aholab, CC BY 4.0';
+    sel.after(b);
+    const show=()=>{b.hidden=!(isEu(sel.dataset.lang)&&sel.value.startsWith('piper:'));b.disabled=false;b.textContent=T('⬇ Descargar para usar sin conexión')};
+    sel.addEventListener('change',show);b._show=show;
+    b.onclick=async()=>{
+      const name=sel.value.slice(6);b.disabled=true;
+      try{
+        const m=await piperLoad();
+        try{await navigator.storage.persist()}catch(e){}
+        await m.download(`eu_ES-${name}-medium`,p=>{if(p.total)b.textContent=Math.min(100,Math.round(p.loaded*100/p.total))+' %'});
+        b.textContent=T('Preparando…');
+        await piperWav(name,'Kaixo.'); // prueba y deja en caché el motor
+        deadVoices.delete('piper:'+name);
+        b.textContent=T('✔ Voz descargada');
+      }catch(e){console.warn('piper:',e);b.disabled=false;b.textContent=T('No se pudo descargar. Reintentar')}
+    };
+  }
+  b._show();
+}
 function fillVoiceSelect(sel,lang){
   let prev=sel.dataset.lang===lang?sel.value:'';
   sel.dataset.lang=lang;
@@ -2036,7 +2189,7 @@ function fillVoiceSelect(sel,lang){
   if(isEu(lang)){
     sys=euVoices();
     markup=sys.map(v=>opt(v)).join('');
-    markup+=`<option value="online:eu">${esc(T(ONLINE_LABEL))}</option><option value="local:eu">${esc(T('💾 Euskara · voz local (descarga de 114 MB)'))}</option>`;
+    markup+=`<option value="online:eu">${esc(T(ONLINE_LABEL))}</option><option value="piper:maider">Euskara · Maider (Piper)</option><option value="piper:antton">Euskara · Antton (Piper)</option><option value="local:eu">${esc(T('💾 Euskara · voz local (descarga de 114 MB)'))}</option>`;
     const others=otherVoices();
     if(others.length)markup+=`<optgroup label="${esc(T('Otras voces del navegador (pronunciación aproximada)'))}">${others.map(v=>opt(v,' ('+esc(_vnorm(v))+')')).join('')}</optgroup>`;
     if(!prev){try{prev=localStorage.getItem('eki_euvoice')||''}catch(e){}}
@@ -2046,6 +2199,7 @@ function fillVoiceSelect(sel,lang){
   }
   sel.innerHTML=markup||`<option value="">${esc(T('(Sin voz)'))}</option>`;
   if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+  piperButton(sel);
   return sys;
 }
 // grafía vasca -> algo que una voz castellana pronuncie decente (guardando posiciones)
@@ -2095,14 +2249,19 @@ function euChain(sel){
   if(chosen)list.push(sys(chosen));
   else if(sel==='online:eu')list.push({id:'google'});
   else if(sel==='local:eu')list.push({id:'local'});
+  else if(sel&&sel.startsWith('piper:'))list.push({id:sel});
   list.push(...euVoices().map(sys),{id:'google'},{id:'local'},...otherVoices().filter(v=>/^es/i.test(v.lang)).slice(0,2).map(sys));
   return list.filter((e,i)=>list.findIndex(x=>x.id===e.id)===i);
 }
 const deadVoices=new Set();
 // las voces vascas deletrean las palabras en mayúsculas (EKI → «e, k, i»): se pasan a minúsculas sin cambiar la longitud
 const deSpell=t=>t.replace(/\p{Lu}{2,}/gu,m=>{const l=m.toLowerCase();return l.length===m.length?l:m});
-async function euSpeak(text,sel,rate,cancelled,onChar){
-  for(const pc of splitForTTS(text)){
+async function euSpeak(text,sel,rate,cancelled,onChar,nextText){
+  const pieces=splitForTTS(text),nx=nextText?splitForTTS(nextText)[0]:null;
+  for(let pi=0;pi<pieces.length;pi++){
+    const pc=pieces[pi];
+    // mientras suena este trozo se va preparando el siguiente: sin huecos ni esperas
+    const warm=pi+1<pieces.length?deSpell(pieces[pi+1].t):(nx?deSpell(nx.t):undefined);
     let heard=false;
     for(const e of euChain(sel)){
       if(cancelled())return true;
@@ -2112,11 +2271,11 @@ async function euSpeak(text,sel,rate,cancelled,onChar){
       else{
         olEngine=e.id;if(e.id==='google')notifyOnline();
         mark(0);
-        heard=await playOnlineList([{text:deSpell(pc.t),onProg:p=>mark(Math.floor(p*(pc.b-pc.a)))}],'eu-ES',rate,cancelled);
+        heard=await playOnlineList([{text:deSpell(pc.t),onProg:p=>mark(Math.floor(p*(pc.b-pc.a)))}],'eu-ES',rate,cancelled,warm);
       }
       if(cancelled())return true;
       if(heard)break;
-      deadVoices.add(e.id);
+      deadVoices.add(e.id);ttsCancel();
       toast(T('Esa voz no responde: probando con otra…'),3000);
     }
     if(!heard)return false;
@@ -2235,7 +2394,9 @@ function ocrAsText({blocks}){
   const useful=blocks.filter(b=>b.type!=='header_footer');
   return (useful.length?useful:blocks).map(b=>joinLines(b.lines)).join('\n\n');
 }
+let rStart=null; // punto elegido por el usuario: {pos, len}
 function paintReader(text){
+  rStart=null;
   const area=$('#rtext');
   area.value=text;area.scrollTop=0;area.readOnly=false;area.placeholder='';
 }
@@ -2278,6 +2439,12 @@ async function readerText(){
 }
 
 $('#rtext').addEventListener('input',()=>{readerTextCache[cur]=$('#rtext').value});
+// el punto de inicio de la lectura es donde se pulsa en el texto, se mueve el cursor o se selecciona
+['click','keyup','select','input'].forEach(t=>$('#rtext').addEventListener(t,ev=>{
+  if(typeof writerMode!=='undefined'&&writerMode)return;
+  if(t==='keyup'&&!/^(Arrow|Home$|End$|Page)/.test(ev.key))return;
+  const a=$('#rtext');rStart={pos:a.selectionStart,len:a.value.length};
+}));
 
 // --- traducción ---
 let readerOrig={};   // original de cada página traducida
@@ -2397,6 +2564,7 @@ $('#stopR').onclick = stopR;
 $('#playR').onclick = () => {
   const txt = $('#rtext').value;
   if(!txt.trim()) return toast(T('No hay texto para leer'));
+  let startAt = (rStart && rStart.len === txt.length && rStart.pos > 0 && rStart.pos < txt.length) ? rStart.pos : 0;
 
   if (rSpeaking) {
     if (rPaused) {
@@ -2469,8 +2637,28 @@ $('#playR').onclick = () => {
     if (m[0].trim()) chunks.push({ a: m.index, b: m.index + m[0].length });
   }
   if (!chunks.length) chunks.push({ a: 0, b: txt.length });
+  // empezar donde se haya indicado: al principio de esa palabra
+  if (startAt > 0) {
+    const wi = words.findIndex(w => w.e > startAt);
+    if (wi < 0) startAt = 0; else startAt = words[wi].s;
+  }
+  if (startAt > 0) {
+    const k = chunks.findIndex(c => c.b > startAt);
+    if (k > 0) chunks.splice(0, k);
+    if (k >= 0 && chunks[0].a < startAt) chunks[0] = { a: startAt, b: chunks[0].b };
+    const wi = words.findIndex(w => w.s >= startAt);
+    if (wi >= 0) mark(wi);
+  }
+  // tocar una palabra mientras se lee: la lectura sigue desde ahí
+  hl.onclick = (ev) => {
+    const sp = ev.target.closest && ev.target.closest('span');
+    const i = sp ? spans.indexOf(sp) : -1;
+    if (i < 0 || String(getSelection()).length) return;
+    rStart = { pos: words[i].s, len: txt.length };
+    stopR(); $('#playR').click();
+  };
 
-  const speakChunk = async (chunk) => {
+  const speakChunk = async (chunk, nextChunk) => {
     if (rTok !== session) return;
     const chunkText = txt.slice(chunk.a, chunk.b);
 
@@ -2496,7 +2684,7 @@ $('#playR').onclick = () => {
 
     const sysVoice = speechSynthesis.getVoices().find(x => x.voiceURI === voiceName);
     if (isEu(lang)) {
-      const spoken = await euSpeak(chunkText, voiceName, rate, () => rTok !== session, i => { const pos = chunk.a + i; mark(wordAt(pos)); });
+      const spoken = await euSpeak(chunkText, voiceName, rate, () => rTok !== session, i => { const pos = chunk.a + i; mark(wordAt(pos)); }, nextChunk ? txt.slice(nextChunk.a, nextChunk.b) : undefined);
       if (!spoken && rTok === session) { toast(T(ONLINE_ERR), 6000); stopR(); }
       return;
     }
@@ -2520,9 +2708,9 @@ $('#playR').onclick = () => {
   };
 
   (async () => {
-    for (const c of chunks) {
+    for (let ci = 0; ci < chunks.length; ci++) {
       if (rTok !== session) break;
-      await speakChunk(c);
+      await speakChunk(chunks[ci], chunks[ci + 1]);
     }
     if (rTok === session) stopR();
   })();
