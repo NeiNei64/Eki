@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v1';
+const CACHE_NAME = 'eki-pdf-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -8,66 +8,70 @@ const APP_SHELL = [
   '/icon-512.png'
 ];
 
+// las llamadas a la IA y la voz en línea van siempre directas a la red
+const NO_CACHE_HOSTS = ['googleapis.com', 'agnes-ai.com', 'groq.com', 'freellmapi.com', 'translate.google.com'];
+
+// transformers.js ya guarda el modelo de voz en su propia caché: no duplicarlo
+const isModel = (url) => /(^|\.)(huggingface\.co|hf\.co)$/.test(new URL(url).hostname);
+
+const saveCopy = (request, response) => {
+  const copy = response.clone();
+  caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+};
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      )
-    )
+    (async () => {
+      // borrar solo versiones antiguas de la app, nunca la caché de la voz
+      const names = await caches.keys();
+      await Promise.all(
+        names.filter((n) => n.startsWith('eki-pdf-') && n !== CACHE_NAME).map((n) => caches.delete(n))
+      );
+      // limpiar copias duplicadas del modelo guardadas por la versión anterior
+      const cache = await caches.open(CACHE_NAME);
+      const keys = await cache.keys();
+      await Promise.all(keys.filter((r) => isModel(r.url)).map((r) => cache.delete(r)));
+    })()
   );
   self.clients.claim();
 });
+
+// la página: primero red, y si no hay, la copia guardada
+function pageFromNetwork(request) {
+  return fetch(request)
+    .then((response) => {
+      saveCopy(request, response);
+      return response;
+    })
+    .catch(() => caches.match('/index.html'));
+}
+
+// estáticos y CDN: se sirve la caché al momento y se refresca por detrás
+function assetFromCache(request) {
+  return caches.match(request).then((cached) => {
+    const fresh = fetch(request)
+      .then((response) => {
+        if (response && response.status === 200) saveCopy(request, response);
+        return response;
+      })
+      .catch(() => cached);
+    return cached || fresh;
+  });
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  const url = new URL(request.url);
+  const { hostname } = new URL(request.url);
+  if (NO_CACHE_HOSTS.some((host) => hostname.includes(host))) return;
 
-  // No cachear peticiones a APIs de IA externas
-  if (
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('agnes-ai.com') ||
-    url.hostname.includes('groq.com') ||
-    url.hostname.includes('freellmapi.com')
-  ) {
-    return;
-  }
+  if (isModel(request.url)) return;
 
-  // Estrategia Network-First para navegación HTML y Cache-First con actualización para estáticos/CDN
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(request, copy));
-          return res;
-        })
-        .catch(() => caches.match('/index.html'))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+  event.respondWith(request.mode === 'navigate' ? pageFromNetwork(request) : assetFromCache(request));
 });
