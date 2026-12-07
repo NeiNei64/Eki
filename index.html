@@ -414,6 +414,8 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
     <div class="feature-card reveal"><div class="icon">🔊</div><h3>Síntesis de voz</h3><p>Lectura en voz alta con la línea resaltada, velocidad y voz a elegir.</p></div>
     <div class="feature-card reveal"><div class="icon">🖍️</div><h3>Anotación y estudio</h3><p>Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.</p></div>
     <div class="feature-card reveal"><div class="icon">👁️</div><h3>Accesibilidad</h3><p>Útil para los distintos trastornos «dys» y para la baja visión: colores invertidos, alto contraste, tipografía y espaciado ajustables en el modo lectura, zoom y atajos de teclado.</p></div>
+    <div class="feature-card reveal"><div class="icon">🌐</div><h3>Traducción y lectura en otro idioma</h3><p>Traduce el texto de tus documentos con IA y escúchalo en el idioma al que lo has traducido, con la voz que prefieras.</p></div>
+    <div class="feature-card reveal"><div class="icon">💾</div><h3>Guarda en varios formatos</h3><p>Guarda el documento como PDF, como Word editable (.docx) o como OpenOffice (.odt), con tus anotaciones o con el texto traducido.</p></div>
     <div class="feature-card reveal"><div class="icon">📤</div><h3>Conversión y uso compartido</h3><p>Convierte imágenes a PDF, guarda el PDF anotado y compártelo.</p></div>
     <div class="feature-card reveal"><div class="icon">🎙️</div><h3>Crear documentos y dictado</h3><p>Escribe documentos nuevos o dicta con el micrófono del PC, la tableta o el móvil: la app escribe lo que dices. Guárdalos en PDF, Word u OpenOffice.</p></div>
   </div>
@@ -705,7 +707,7 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 </div>
 
 <div class="pop" id="saveMenu" hidden role="group" aria-label="Guardar el documento">
-  <button class="tb wonly" id="saveO" title="Documento editable en LibreOffice / OpenOffice (.odt)">📄 Guardar OpenOffice (.odt)</button>
+  <button class="tb" id="saveO" title="Documento editable en LibreOffice / OpenOffice (.odt)">📄 Guardar OpenOffice (.odt)</button>
   <button class="tb" id="saveW" title="Documento editable: Word, Google Docs, LibreOffice / OpenOffice">📝 Guardar Word editable (.docx)</button>
   <button class="tb" id="saveR" title="PDF blanco y negro para imprimir">💾 Guardar PDF (blanco y negro)</button>
 </div>
@@ -903,6 +905,12 @@ I18N_ROWS.push(...[
 ["No había claves nuevas en el archivo.","Fitxategian ez zegoen gako berririk.","Aucune nouvelle clé dans le fichier.","There were no new keys in the file."],
 ["El archivo no es una copia de claves válida.","Fitxategia ez da baliozko gako-kopia.","Le fichier n'est pas une copie de clés valide.","The file is not a valid keys backup."],
 ["Si las tenías guardadas en un archivo, restáuralas con el botón de abajo.","Fitxategi batean gordeta bazenituen, berrezarri beheko botoiarekin.","Si vous les aviez enregistrées dans un fichier, restaurez-les avec le bouton ci-dessous.","If you saved them to a file, restore them with the button below."]
+]);
+I18N_ROWS.push(...[
+["Traducción y lectura en otro idioma","Itzulpena eta beste hizkuntza batean irakurtzea","Traduction et lecture dans une autre langue","Translation and reading in another language"],
+["Traduce el texto de tus documentos con IA y escúchalo en el idioma al que lo has traducido, con la voz que prefieras.","Itzuli zure dokumentuetako testua IArekin eta entzun itzuli duzun hizkuntzan, nahi duzun ahotsarekin.","Traduisez le texte de vos documents avec l'IA et écoutez-le dans la langue de traduction, avec la voix de votre choix.","Translate the text of your documents with AI and listen to it in the language you translated it into, with the voice you prefer."],
+["Guarda en varios formatos","Gorde hainbat formatutan","Enregistrez dans plusieurs formats","Save in several formats"],
+["Guarda el documento como PDF, como Word editable (.docx) o como OpenOffice (.odt), con tus anotaciones o con el texto traducido.","Gorde dokumentua PDF gisa, Word editagarri (.docx) gisa edo OpenOffice (.odt) gisa, zure oharpenekin edo itzulitako testuarekin.","Enregistrez le document en PDF, en Word modifiable (.docx) ou en OpenOffice (.odt), avec vos annotations ou avec le texte traduit.","Save the document as a PDF, as editable Word (.docx) or as OpenOffice (.odt), with your annotations or with the translated text."]
 ]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(row=>{I18N.eu[row[0]]=row[1];I18N.fr[row[0]]=row[2];I18N.en[row[0]]=row[3]});
@@ -2091,6 +2099,8 @@ function euChain(sel){
   return list.filter((e,i)=>list.findIndex(x=>x.id===e.id)===i);
 }
 const deadVoices=new Set();
+// las voces vascas deletrean las palabras en mayúsculas (EKI → «e, k, i»): se pasan a minúsculas sin cambiar la longitud
+const deSpell=t=>t.replace(/\p{Lu}{2,}/gu,m=>{const l=m.toLowerCase();return l.length===m.length?l:m});
 async function euSpeak(text,sel,rate,cancelled,onChar){
   for(const pc of splitForTTS(text)){
     let heard=false;
@@ -2098,11 +2108,11 @@ async function euSpeak(text,sel,rate,cancelled,onChar){
       if(cancelled())return true;
       if(deadVoices.has(e.id))continue;
       const mark=i=>onChar(Math.min(text.length-1,pc.a+i));
-      if(e.v)heard=await sysSpeak(pc.t,e.v,rate,cancelled,mark);
+      if(e.v)heard=await sysSpeak(deSpell(pc.t),e.v,rate,cancelled,mark);
       else{
         olEngine=e.id;if(e.id==='google')notifyOnline();
         mark(0);
-        heard=await playOnlineList([{text:pc.t,onProg:p=>mark(Math.floor(p*(pc.b-pc.a)))}],'eu-ES',rate,cancelled);
+        heard=await playOnlineList([{text:deSpell(pc.t),onProg:p=>mark(Math.floor(p*(pc.b-pc.a)))}],'eu-ES',rate,cancelled);
       }
       if(cancelled())return true;
       if(heard)break;
