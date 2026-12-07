@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EKI PDF · Lector y anotador accesible</title>
-<meta name="description" content="Lee, escucha y anota PDF con herramientas de accesibilidad para los distintos trastornos «dys» y la baja visión.">
+<title>Eki PDF</title>
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -950,9 +949,7 @@ function applyI18n(root){
 function setUILang(l,save){
   if(!UI_LANGS[l])l=UI_FALLBACK;
   uiLang=l;document.documentElement.lang=l;
-  document.title=T('EKI PDF · Lector y anotador accesible');
-  const md=document.querySelector('meta[name=description]');
-  if(md)md.content=T('Lee, escucha y anota PDF con herramientas de accesibilidad para los distintos trastornos «dys» y la baja visión.');
+  document.title='Eki PDF';
   document.querySelectorAll('select.uilang').forEach(picker=>{
     if(!picker.options.length)picker.innerHTML=Object.entries(UI_LANGS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
     picker.value=l;
