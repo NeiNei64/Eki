@@ -1,7 +1,6 @@
 {
-  "name": "EKI PDF · Lector y anotador accesible",
-  "short_name": "EKI PDF",
-  "description": "Lee, escucha y anota PDF con herramientas de accesibilidad para los distintos trastornos «dys» y la baja visión.",
+  "name": "Eki PDF",
+  "short_name": "Eki PDF",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
