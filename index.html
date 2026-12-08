@@ -3711,11 +3711,33 @@ function wrGiveUp(){
   wrStop();
   toast(T('Dictado detenido: el reconocimiento de voz no responde.'),6000);
 }
+const WR_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// une los resultados de una sesión sin repetir lo que un resultado ya contiene del anterior
+function wrJoin(results){
+  let acc='';
+  for(let i=0;i<results.length;i++){
+    const t=(results[i][0].transcript||'').trim();
+    if(!t)continue;
+    const a=acc.toLowerCase(),b=t.toLowerCase();
+    if(!acc||b.startsWith(a))acc=t;
+    else if(a.endsWith(b))continue;
+    else acc+=' '+t;
+  }
+  return acc;
+}
 function wrListen(){
   const rec=wrRec=new WR_SR(),born=Date.now();
   let nextFinal=0; // algunos móviles repiten resultados ya entregados
-  rec.lang=$('#rlang').value;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-  rec.onresult=ev=>{
+  rec.lang=$('#rlang').value;rec.continuous=!WR_MOBILE;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=WR_MOBILE?ev=>{
+    // Móviles (Chrome Android, Safari iOS): cada resultado repite lo anterior y las palabras salían duplicadas.
+    // Se reconstruye la frase entera de la sesión, se muestra como borrador y se confirma una sola vez al terminar.
+    wrRetry=0;wrFails=0;
+    wrTakeDraft();
+    const full=wrJoin(ev.results);
+    if(full)wrPreview(full);
+    wrLive(full);
+  }:ev=>{
     wrRetry=0;wrFails=0;
     wrTakeDraft();
     let interim='';
