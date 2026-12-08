@@ -373,6 +373,19 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 #annBar[hidden]{display:none}
 .txbox.nobd:not(.selected):not(:hover){border-color:transparent!important}
 </style>
+<style>
+#fmtBar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:3px 8px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+#fmtBar .tb,#fmtBar label,#fmtBar select{height:28px;min-width:28px;min-height:0;padding:0 5px;font-size:12px;border-radius:5px}
+#fmtBar label{display:flex;align-items:center;gap:2px;cursor:pointer}#fmtBar input{width:18px;height:18px;padding:0;border:0;background:none}
+#fmtBar i{width:1px;height:20px;background:var(--border);margin:0 3px}
+@media(pointer:coarse){#fmtBar{flex-wrap:nowrap;overflow-x:auto}#fmtBar>*{flex:none}#fmtBar .tb,#fmtBar label,#fmtBar select{height:36px;min-width:34px}}
+#wed{flex:1;min-height:0;overflow-y:auto;padding:1.5rem 4rem;outline:none;white-space:pre-wrap;overflow-wrap:break-word}
+#rhighlight ul,#rhighlight ol{padding-left:2em}
+#wed:empty::before{content:attr(data-ph);opacity:.5}#wed ul,#wed ol{padding-left:2em}
+@media(max-width:700px){#wed{padding:1rem}}
+#rtext{display:none!important}
+#micP.rec{background:#b91c1c;color:#fff}
+</style>
 </head>
 <body data-tool="select">
 <a class="skip" href="#main-skip" id="skipLink">Saltar al contenido</a>
@@ -466,6 +479,7 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
       <button class="tb" id="findB" title="Buscar en el documento (Ctrl+F)" aria-label="Buscar en el documento (Ctrl+F)" aria-expanded="false">🔍</button>
       <button class="tb" id="sideB" title="Panel lateral: miniaturas, marcadores y comentarios" aria-label="Panel lateral: miniaturas, marcadores y comentarios" aria-expanded="false" aria-controls="side">☰</button>
     </div>
+    <div class="grp"><button class="tb" id="micP" title="Escribir con la voz (dictáfono)">🎙 Dictar</button><select id="dlang" title="Idioma del dictado" aria-label="Idioma del dictado" style="max-width:150px"></select></div>
     <div class="grp" id="tools">
       <button class="tb" data-tool="select" title="Seleccionar (V)" aria-label="Seleccionar (V)">↖</button>
       <button class="tb" data-tool="hand" title="Mano: arrastrar para desplazarse (G)" aria-label="Mano: arrastrar para desplazarse (G)">✋</button>
@@ -655,7 +669,7 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
       <!-- voz -->
       <div class="rvoicegrp" style="display:flex; gap:4px; align-items:center; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border); margin-left:10px">
         <select id="rlang" aria-label="Idioma" title="Idioma" style="width:110px; font-size:12px; padding:2px;" onchange="updateRVoices()"></select>
-        <button class="tb wonly" id="micR" title="Escribir con la voz (dictáfono)">🎙 Dictar</button>
+        <button class="tb" id="micR" title="Escribir con la voz (dictáfono)">🎙 Dictar</button>
         <select id="rvoice" aria-label="Voz de lectura" style="width:120px; font-size:12px; padding:2px;"></select>
         <input type="range" id="rrate" min=".5" max="2" step=".1" value="1" style="width:60px; margin:0;" title="Velocidad">
         <button class="tb go" id="playR">▶ Leer</button>
@@ -667,11 +681,13 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
           <input type="checkbox" id="useAI"> Voz IA (Gemini)
         </label>
         <label class="ropt" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="autoLangR" checked> Detectar el idioma del texto automáticamente</label>
-        <label class="ropt wonly" title="Di «coma», «punto», «nueva línea»…" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="dictCmd" checked> Puntuación por voz</label>
+        <label class="ropt" title="Di «coma», «punto», «nueva línea»…" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="dictCmd" checked> Puntuación por voz</label>
       </div>
     </div>
     <div style="flex:1; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden;">
-      <div id="dictLive" class="wonly" style="display:none" aria-live="polite"></div>
+      <div id="dictLive" style="display:none" aria-live="polite"></div>
+      <div id="fmtBar" role="toolbar" aria-label="Formato"><select id="fFam" title="Tipo de letra"><option>Aptos</option><option>Arial</option><option>Calibri</option><option>Verdana</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Comic Sans MS</option></select><select id="fSize" title="Tamaño de letra"><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option></select><button class="tb" type="button" data-c="grow" title="Aumentar tamaño" aria-label="Aumentar tamaño">A▴</button><button class="tb" type="button" data-c="shrink" title="Reducir tamaño" aria-label="Reducir tamaño">A▾</button><i></i><button class="tb" type="button" data-c="bold" title="Negrita" aria-label="Negrita"><b>N</b></button><button class="tb" type="button" data-c="italic" title="Cursiva" aria-label="Cursiva"><em>K</em></button><button class="tb" type="button" data-c="underline" title="Subrayado" aria-label="Subrayado"><u>S</u></button><button class="tb" type="button" data-c="strikeThrough" title="Tachado" aria-label="Tachado"><s>ab</s></button><button class="tb" type="button" data-c="subscript" title="Subíndice" aria-label="Subíndice">x₂</button><button class="tb" type="button" data-c="superscript" title="Superíndice" aria-label="Superíndice">x²</button><label title="Color de letra">A<input type="color" id="fColor" value="#e11d48"></label><label title="Resaltado">🖍<input type="color" id="fHi" value="#fde047"></label><i></i><button class="tb" type="button" data-c="insertUnorderedList" title="Viñetas" aria-label="Viñetas">•≡</button><button class="tb" type="button" data-c="insertOrderedList" title="Numeración" aria-label="Numeración">1.≡</button><button class="tb" type="button" data-c="justifyLeft" title="Alinear a la izquierda" aria-label="Alinear a la izquierda"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M0 4.5H9"/><path d="M0 8H14"/><path d="M0 11H9"/></svg></button><button class="tb" type="button" data-c="justifyCenter" title="Centrar" aria-label="Centrar"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M3 4.5H11"/><path d="M0 8H14"/><path d="M3 11H11"/></svg></button><button class="tb" type="button" data-c="justifyRight" title="Alinear a la derecha" aria-label="Alinear a la derecha"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M5 4.5H14"/><path d="M0 8H14"/><path d="M5 11H14"/></svg></button><button class="tb" type="button" data-c="justifyFull" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M0 4.5H14"/><path d="M0 8H14"/><path d="M0 11H14"/></svg></button><button class="tb" type="button" data-c="removeFormat" title="Borrar formato" aria-label="Borrar formato">🧹</button></div>
+      <div id="wed" class="rt-dark" tabindex="0" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Documento"></div>
       <textarea id="rtext" aria-label="Texto de la página" class="rt-dark" tabindex="0" spellcheck="false"></textarea>
       <div id="rhighlight" style="display:none; position:absolute; inset:0; padding:2rem 4rem; font-family:Verdana,Arial,sans-serif; white-space:pre-wrap; word-spacing:.15em; overflow-y:auto; font-size:22px; line-height:1.8;"></div>
     </div>
@@ -1374,6 +1390,57 @@ function ocrPage(n){
   })().finally(()=>{delete ocrJobs[n]});
 }
 // spans transparentes encima del escaneo: así se puede seleccionar y subrayar como en un PDF normal
+/* Coloca las líneas leídas por la IA sobre las líneas de letras reales de la página, siempre en orden */
+function snapBoxes(canvas,lines){
+  if(!canvas||!lines.length)return;
+  const W=800,H=Math.round(W*canvas.height/canvas.width),c=document.createElement('canvas');c.width=W;c.height=H;
+  const cx=c.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(canvas,0,0,W,H);
+  const d=cx.getImageData(0,0,W,H).data,ink=new Uint8Array(W*H),glyphs=[];
+  for(let i=0;i<W*H;i++)ink[i]=d[4*i]*.3+d[4*i+1]*.6+d[4*i+2]*.1<150?1:0;
+  // manchas del tamaño de letras (marcos, rayas y dibujos grandes quedan fuera)
+  for(let i=0;i<W*H;i++){
+    if(!ink[i])continue;
+    let x0=W,x1=0,y0=H,y1=0;const st=[i];ink[i]=0;
+    while(st.length){
+      const p=st.pop(),x=p%W,y=p/W|0;
+      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=p+dy*W+dx;if(x+dx>=0&&x+dx<W&&ink[q]){ink[q]=0;st.push(q)}}
+    }
+    const w=x1-x0+1,h=y1-y0+1;
+    if(h>=5&&h<=28&&w<=70)glyphs.push({x0,x1,y0,y1});
+  }
+  let segs=[];
+  for(const g of glyphs.sort((a,b)=>a.x0-b.x0)){
+    const mid=(g.y0+g.y1)/2;
+    const s=segs.find(s=>g.x0-s.x1<40&&mid>s.y0-2&&mid<s.y1+2&&Math.abs(mid-s.mid)<9);
+    if(s){s.x1=Math.max(s.x1,g.x1);s.y0=Math.min(s.y0,g.y0);s.y1=Math.max(s.y1,g.y1);s.n++}
+    else segs.push({...g,mid,n:1});
+  }
+  segs=segs.filter(s=>s.n>=3&&s.x1-s.x0>22);
+  // dos columnas: primero la izquierda entera y luego la derecha
+  const right=segs.filter(s=>s.x0>W*.48),cross=segs.filter(s=>s.x0<W*.46&&s.x1>W*.54);
+  const col=s=>right.length>segs.length*.3&&cross.length<segs.length*.15&&s.x0>W*.48?1:0;
+  segs.sort((a,b)=>col(a)-col(b)||a.mid-b.mid||a.x0-b.x0);
+  cx.font='10px sans-serif';
+  const wide=l=>cx.measureText(l.text.replace(/_+/g,'')).width||1;
+  const widths=segs.map(s=>s.x1-s.x0).sort((a,b)=>b-a),texts=lines.map(wide).sort((a,b)=>b-a);
+  const k=(widths[1]||widths[0]||1)/(texts[1]||texts[0]);
+  const n=lines.length,m=segs.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0)),P=D.map(r=>r.slice());
+  const cost=(l,s)=>Math.abs(Math.log((s.x1-s.x0)/(wide(l)*k)))*3+(l.box?Math.abs((l.box[0]+l.box[2])/2000-s.mid/H)*.5:0);
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+    if(!i&&!j)continue;
+    const o=[i&&j?D[i-1][j-1]+cost(lines[i-1],segs[j-1]):1e9,i?D[i-1][j]+2:1e9,j?D[i][j-1]+.25:1e9];
+    D[i][j]=Math.min(...o);P[i][j]=o.indexOf(D[i][j]);
+  }
+  for(let i=n,j=m;i||j;){
+    const p=P[i][j];
+    if(p===0){const s=segs[j-1];lines[i-1].fit=[s.y0/H*1000,s.x0/W*1000,s.y1/H*1000,s.x1/W*1000]}
+    if(p!==2)i--;if(p!==1)j--;
+  }
+  // una línea sin pareja se queda junto a la anterior: la barra nunca salta hacia atrás
+  let prev=lines.find(l=>l.fit)?.fit;
+  if(prev)for(const l of lines){if(l.fit)prev=l.fit;else l.fit=prev}
+}
 function buildOcrLayer(n){
   ocrLoad();const cached=ocrCache[n],pageEl=$(`.page[data-n="${n}"]`);if(!cached||!pageEl)return;
   const layer=pageEl.querySelector('.textLayer');if(!layer)return;
@@ -1381,8 +1448,10 @@ function buildOcrLayer(n){
   if(layer.querySelector('span'))return;
   const W=pageEl.clientWidth,H=pageEl.clientHeight,ctx=document.createElement('canvas').getContext('2d');
   let any=false;
+  const copy=cached.blocks.map(b=>b.lines.map(l=>({...l})));
+  try{snapBoxes(pageEl.querySelector('canvas'),copy.flat())}catch(e){}
   cached.blocks.forEach((b,bi)=>b.lines.forEach((l,li)=>{
-    if(!l.box)return;const[y0,x0,y1,x1]=l.box;
+    const bx=copy[bi][li].fit||l.box;if(!bx)return;const[y0,x0,y1,x1]=bx;
     const sp=document.createElement('span');sp.className='ocr';sp.textContent=l.text+' ';
     sp.dataset.b=bi;sp.dataset.l=li;sp.dataset.type=b.type;
     const boxH=Math.max(4,(y1-y0)/1000*H),boxW=(x1-x0)/1000*W,fontPx=Math.max(6,boxH*.85);
@@ -1660,7 +1729,7 @@ function createTxBox(pageEl,n,idx,a){
 
   grip.querySelector('.txdel').onclick=e=>{
     e.stopPropagation();
-    if(confirm(T('¿Eliminar esta caja de texto?'))){
+    { // sin ventana de confirmación: se recupera con Deshacer
       anns[n].splice(idx,1);
       box.remove();
       save(n);
@@ -2601,13 +2670,7 @@ $('#playR').onclick = () => {
   rstyle();
 
   const words = [...txt.matchAll(/\S+/g)].map(m => ({ s: m.index, e: m.index + m[0].length }));
-  let markup = '', last = 0;
-  words.forEach(w => {
-    markup += esc(txt.slice(last, w.s)) + `<span>${esc(txt.slice(w.s, w.e))}</span>`;
-    last = w.e;
-  });
-  hl.innerHTML = markup + esc(txt.slice(last));
-  const spans = [...hl.children];
+  const spans = formattedWords(hl, words);
   const lineEl = document.createElement('div'); lineEl.id = 'rline'; hl.append(lineEl);
   let curWord = -1;
 
@@ -2648,8 +2711,8 @@ $('#playR').onclick = () => {
   }
   // tocar una palabra mientras se lee: la lectura sigue desde ahí
   hl.onclick = (ev) => {
-    const sp = ev.target.closest && ev.target.closest('span');
-    const i = sp ? spans.indexOf(sp) : -1;
+    const sp = ev.target.closest && ev.target.closest('[data-w]');
+    const i = sp ? +sp.dataset.w : -1;
     if (i < 0 || String(getSelection()).length) return;
     rStart = { pos: words[i].s, len: txt.length };
     stopR(); $('#playR').click();
@@ -2813,7 +2876,7 @@ function makeDocx(text,o){
     {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
     {name:'word/_rels/document.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
     {name:'word/styles.xml',data:X+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${fam}" w:hAnsi="${fam}" w:cs="${fam}" w:eastAsia="${fam}"/><w:color w:val="000000"/><w:sz w:val="${o.pt*2}"/><w:szCs w:val="${o.pt*2}"/><w:lang w:val="es-ES"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="${Math.round(o.lh*240)}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`},
-    {name:'word/document.xml',data:X+`<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`}
+    {name:'word/document.xml',data:X+`<w:document ${W}><w:body>${docxBody()}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`}
   ]);
 }
 $('#saveW').onclick=()=>{
@@ -3501,7 +3564,7 @@ function wrProcess(t){
 function wrPut(raw){
   let text=wrProcess(raw).replace(/^[ \t]+|[ \t]+$/g,''); // sin trim(): "nueva línea" es solo un \n
   if(!text)return null;
-  const area=$('#rtext'),full=area.value,end=Math.min(wrPos,full.length);
+  const area=wrEl,full=area.value,end=Math.min(wrPos,full.length);
   const at=/^[.,;:!?…)]/.test(text)?full.slice(0,end).replace(/ +$/,'').length:end;
   const head=full.slice(0,at),tail=full.slice(end),prevChar=head.slice(-1);
   if(prevChar&&!/[\s(«"¿¡]/.test(prevChar)&&!/^[.,;:!?…)»\n]/.test(text))text=' '+text;
@@ -3518,7 +3581,7 @@ function wrInsert(raw){
   const done=wrPut(raw);
   if(!done)return;
   wrPos=done.at+done.text.length;
-  $('#rtext').dispatchEvent(new Event('input'));
+  wrEl.dispatchEvent(new Event('input',{bubbles:true}));
 }
 // Lo provisional se ve ya en el documento y se sustituye cuando llega la versión final
 function wrPreview(raw){
@@ -3528,7 +3591,7 @@ function wrPreview(raw){
 function wrTakeDraft(){
   const pending=wrDraft;wrDraft=null;
   if(!pending)return'';
-  const area=$('#rtext'),{at,text,replaced,raw}=pending;
+  const area=wrEl,{at,text,replaced,raw}=pending;
   if(area.value.substr(at,text.length)!==text)return'';
   area.value=area.value.slice(0,at)+replaced+area.value.slice(at+text.length);
   wrPos=at+replaced.length;
@@ -3560,7 +3623,7 @@ function wrStop(){
 function wrStart(){
   if(!WR_SR){toast(T('Tu navegador no admite el dictado por voz. Usa Chrome, Edge o Safari.'),6000);return}
   stopR();
-  const area=$('#rtext');wrPos=document.activeElement===area?area.selectionEnd:area.value.length;
+  const area=wrEl=wrTarget();if(!area)return toast(T('Toca primero el recuadro donde quieres escribir.'),4000);const _a=area;if(area===edAdapter&&document.activeElement===wed)wrPos=area.selectionEnd;else wrPos=document.activeElement===area?area.selectionEnd:area.value.length;
   wrOn=true;wrRetry=0;wrFails=0;
   $('#micR').classList.add('rec');$('#micR').textContent=T('⏹ Parar dictado');wrLive('');
   wrListen();toast(T('Dictado activado: habla con normalidad.'),2500);
@@ -3620,6 +3683,7 @@ $('#rtext').addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta'].
 
 // .odt (LibreOffice, OpenOffice; Google Docs y Word también lo abren)
 function makeOdt(text,o){
+  const rich=odtParts();
   const X='<?xml version="1.0" encoding="UTF-8"?>\n';
   const NSd='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
   const body=text.replace(/\r\n?/g,'\n').split('\n').map(l=>l.trim()).filter((l,i,a)=>l||(i>0&&a[i-1])).map(l=>l?`<text:p text:style-name="P1">${xesc(l)}</text:p>`:'<text:p text:style-name="P1"/>').join('');
@@ -3627,7 +3691,7 @@ function makeOdt(text,o){
     {name:'mimetype',data:'application/vnd.oasis.opendocument.text'},
     {name:'META-INF/manifest.xml',data:X+'<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>'},
     {name:'styles.xml',data:X+`<office:document-styles ${NSd} office:version="1.2"><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="2.5cm" fo:margin-bottom="2.5cm" fo:margin-left="2.5cm" fo:margin-right="2.5cm"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles></office:document-styles>`},
-    {name:'content.xml',data:X+`<office:document-content ${NSd} office:version="1.2"><office:automatic-styles><style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round(o.lh*100)}%" fo:margin-bottom="0.2cm"/><style:text-properties fo:font-family="${xesc(o.fam).replace(/"/g,'')}" fo:font-size="${o.pt}pt" fo:color="#000000"/></style:style></office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`}
+    {name:'content.xml',data:X+`<office:document-content ${NSd} office:version="1.2"><office:automatic-styles><style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round(o.lh*100)}%" fo:margin-bottom="0.2cm"/><style:text-properties fo:font-family="${xesc(o.fam).replace(/"/g,'')}" fo:font-size="${o.pt}pt" fo:color="#000000"/></style:style>${rich?rich.st:""}</office:automatic-styles><office:body><office:text>${rich?rich.body:body}</office:text></office:body></office:document-content>`}
   ]);
   return new Blob([blob],{type:'application/vnd.oasis.opendocument.text'});
 }
@@ -3800,6 +3864,232 @@ $('#abText').onclick=()=>{
   save(n);
 };
 $('#abDel').onclick=()=>delSel();
+</script>
+<script>
+const wed=$('#wed'),rt=$('#rtext'),HK='eki_newdoc_html';
+let wrEl=rt,lastField=null,syncing=false,memo={};
+/* texto plano del editor y posición DOM de cada carácter */
+function scan(root=wed){
+  let t='',brk=false;const p=[];
+  const walk=n=>n.childNodes.forEach((c,i)=>{
+    if(c.nodeType===3){if(brk&&c.length&&t&&!t.endsWith('\n')){p[t.length]??=[c,0];t+='\n'}if(c.length)brk=false;for(let k=0;k<c.length;k++){p[t.length]=[c,k];t+=c.data[k]}p[t.length]=[c,c.length]}
+    else if(c.nodeName==='BR'){if(c.nextSibling||n.childNodes.length===1){p[t.length]=[n,i];t+='\n'}}
+    else{if(/^(DIV|P|LI|UL|OL)$/.test(c.nodeName)&&t&&!t.endsWith('\n')){p[t.length]??=[n,i];t+='\n'}if(!c.childNodes.length)p[t.length]=[c,0];walk(c);if(/^(DIV|P|LI|UL|OL)$/.test(c.nodeName))brk=true}
+  });
+  walk(root);p[t.length]??=[root,root.childNodes.length];return{t,p};
+}
+function select(a,b){const{p}=scan(),r=document.createRange(),s=getSelection();r.setStart(...p[a]);r.setEnd(...p[b]);wed.focus();s.removeAllRanges();s.addRange(r)}
+function caret(end){
+  const s=getSelection(),{t,p}=scan();
+  if(!s.rangeCount||!wed.contains(s.anchorNode))return t.length;
+  const r=s.getRangeAt(0),n=end?r.endContainer:r.startContainer,o=end?r.endOffset:r.startOffset,q=document.createRange();q.setStart(n,o);
+  for(let i=0;i<=t.length;i++)if(p[i]&&q.comparePoint(...p[i])>=0)return i;
+  return t.length;
+}
+const edAdapter={
+  get value(){return scan().t},
+  set value(v){
+    const o=scan().t;let a=0,z=0;
+    while(a<o.length&&o[a]===v[a])a++;
+    while(z<o.length-a&&z<v.length-a&&o[o.length-1-z]===v[v.length-1-z])z++;
+    const add=v.slice(a,v.length-z);select(a,o.length-z);
+    if(add)document.execCommand('insertText',false,add);else if(o.length-z>a)document.execCommand('delete');
+  },
+  get selectionEnd(){return caret(true)},
+  setSelectionRange(a,b){const n=scan().t.length;select(Math.min(a,n),Math.min(b,n))},
+  set scrollTop(v){wed.scrollTop=v},get scrollHeight(){return wed.scrollHeight},
+  dispatchEvent(e){return wed.dispatchEvent(e)}
+};
+function wrTarget(){
+  if(writerMode)return edAdapter;
+  if(!$('#reader').hidden)return rt.readOnly?null:edAdapter;
+  $('#rlang').value=$('#dlang').value||docLang||$('#langSel').value;
+  return lastField&&lastField.isConnected?lastField:null;
+}
+document.addEventListener('focusin',e=>{
+  const el=e.target;
+  if(el.matches('.txbox textarea,.fm textarea,.fm input[type=text]')&&!el.readOnly){
+    if(wrOn&&wrEl!==el){wrStop();lastField=wrEl=el;wrStart()}else lastField=el;
+  }
+});
+/* en un campo del PDF: mantener el foco y respetar la longitud máxima */
+$('#micP').onpointerdown=e=>e.preventDefault();
+/* sin cuadro activo: crear uno en la parte visible de la página */
+function newDictBox(){
+  const top=Math.max(0,$('#micP').closest('#app').querySelector('#viewer').getBoundingClientRect().top,$('#micP').getBoundingClientRect().bottom+60);
+  const seen=el=>{const r=el.getBoundingClientRect();return Math.min(r.bottom,innerHeight)-Math.max(r.top,top)};
+  const pageEl=$$('.page').sort((a,b)=>seen(b)-seen(a))[0];
+  if(!pageEl||!pageEl.querySelector('svg'))return null;
+  const n=+pageEl.dataset.n,r=pageEl.getBoundingClientRect(),w=Math.min(260,r.width/scale-20),h=60;
+  const mid=(Math.max(r.top,top)+Math.min(r.bottom,innerHeight))/2-r.top;
+  const a={t:'tx',x:Math.max(0,(r.width/scale-w)/2),y:Math.max(35,mid/scale-h/2),w,h,s:'',fs:14,fc:'#111111',c:curColor(),bg:false};
+  const idx=(anns[n]??=[]).push(a)-1;
+  setTool('select');save(n);createTxBox(pageEl,n,idx,a);
+  return pageEl.querySelector(`.txbox[data-idx="${idx}"] textarea`);
+}
+/* idioma del dictado: automático (el del texto) o el elegido */
+let docLang=null;
+const dl=$('#dlang');
+dl.add(new Option('Auto',''));[...$('#rlang').options].forEach(o=>dl.add(new Option(o.text,o.value)));
+function autoLabel(){const o=[...$('#rlang').options].find(o=>o.value===(docLang||$('#langSel').value));dl.options[0].text='Auto'+(o?' ('+o.text+')':'')}
+async function findDocLang(n){
+  let d=null;
+  try{d=detectLang(await embeddedText(n))}catch(e){}
+  const o=d&&[...$('#rlang').options].find(o=>o.value.slice(0,2)===d.slice(0,2));
+  docLang=o?o.value:null;autoLabel();
+}
+{const old=updLangBadge;updLangBadge=()=>{old();docLang=null;autoLabel()}}
+$('#pn').addEventListener('change',()=>findDocLang(+$('#pn').value));
+dl.onchange=()=>{if(!wrOn)return;const el=wrEl;wrStop();if(el.isConnected){el.focus({preventScroll:true});lastField=el;wrStart()}};
+autoLabel();
+$('#micP').onclick=async()=>{
+  if(wrOn)return wrStop();
+  const el=lastField&&lastField.isConnected&&document.activeElement===lastField?lastField:newDictBox();
+  if(!el)return toast(T('Espera a que cargue la página.'),3000);
+  el.focus({preventScroll:true});lastField=el;
+  if(!dl.value)await findDocLang(+(el.closest('.page')?.dataset.n||cur));
+  if(el.isConnected&&!wrOn){el.focus({preventScroll:true});wrStart()}
+};
+document.addEventListener('input',e=>{const el=e.target;if(el.maxLength>0&&el.value.length>el.maxLength){el.value=el.value.slice(0,el.maxLength);el.dispatchEvent(new Event('input'))}},true);
+new MutationObserver(()=>{const on=$('#micR').classList.contains('rec');$('#micP').classList.toggle('rec',on);$('#micP').textContent=T(on?'⏹ Parar dictado':'🎙 Dictar')}).observe($('#micR'),{attributes:true});
+/* si se borra el cuadro (X, deshacer…), apagar el micrófono */
+new MutationObserver(()=>{if(wrOn&&wrEl instanceof Element&&!wrEl.isConnected)wrStop()}).observe($('#viewer'),{childList:true,subtree:true});
+['#rp','#rn','#rx','#closeB'].forEach(id=>$(id).addEventListener('click',()=>{if(wrOn)wrStop()},true));
+for(const t of['pointerdown','keydown'])wed.addEventListener(t,e=>{if(!['Shift','Control','Alt','Meta'].includes(e.key))wrHandOver()});
+for(const t of['pointerup','keyup'])wed.addEventListener(t,()=>{if(wrOn&&!wrDraft)wrPos=caret()});
+
+/* editor <-> #rtext (voz, traducción y guardado siguen usando el texto plano) */
+const nat=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
+const keep=()=>{if(writerMode)try{localStorage.setItem(HK,wed.innerHTML)}catch(e){}};
+Object.defineProperty(rt,'value',{get(){return nat.get.call(this)},set(v){
+  nat.set.call(this,v);
+  if(syncing)return;edStyle();
+  if(v===scan().t)return;
+  memo[scan().t]=wed.innerHTML;
+  if(v in memo)wed.innerHTML=memo[v];else wed.innerText=v;
+}});
+wed.addEventListener('input',()=>{
+  fixSize();if(!wed.textContent&&!wed.querySelector('li'))wed.innerHTML='';
+  syncing=true;rt.value=scan().t;rt.dispatchEvent(new Event('input'));syncing=false;keep();
+});
+wed.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+function openEd(){
+  let h='';try{h=localStorage.getItem(HK)||''}catch(e){}
+  const d=document.createElement('div');d.innerHTML=h;
+  wed.dataset.ph=rt.placeholder;
+  const plain=rt.value;wed.innerHTML=h;if(scan().t!==plain)wed.innerText=plain;
+  edStyle();wed.focus();
+}
+['#newDocBtn','#heroNew'].forEach(id=>$(id).addEventListener('click',openEd));
+function edStyle(){wed.style.cssText=rt.style.cssText;wed.style.display='';wed.className=$('#rc2').value}
+['#rs','#rl','#rh','#rf','#rc2'].forEach(id=>$(id).addEventListener('input',edStyle));
+
+/* modo lectura: mismo editor; "Leer" empieza donde está el cursor */
+for(const t of['pointerup','keyup'])wed.addEventListener(t,()=>{
+  if(writerMode)return;
+  const a=caret(),b=caret(true);rt.setSelectionRange(a,b);rStart={pos:a,len:rt.value.length};
+});
+new MutationObserver(()=>{wed.contentEditable=!rt.readOnly;wed.dataset.ph=rt.placeholder}).observe(rt,{attributes:true,attributeFilter:['readonly','placeholder']});
+$('#micR').addEventListener('pointerdown',e=>e.preventDefault());
+
+/* copia con formato para leer en voz alta: un span por palabra (o por trozo con distinto estilo) */
+function formattedWords(hl,words){
+  hl.innerHTML=wed.innerHTML;hl.style.top=wed.offsetTop+'px';
+  const{p}=scan(hl),first=[];
+  for(let i=words.length-1;i>=0;i--){
+    let k=words[i].e-1;
+    while(k>=words[i].s){
+      const node=p[k][0];let a=k;
+      while(a-1>=words[i].s&&p[a-1][0]===node)a--;
+      const r=document.createRange(),sp=document.createElement('span');
+      r.setStart(node,p[a][1]);r.setEnd(node,p[k][1]+1);sp.dataset.w=i;r.surroundContents(sp);
+      first[i]=sp;k=a-1;
+    }
+  }
+  return first;
+}
+
+/* barra de formato */
+let size=12;
+function fixSize(){wed.querySelectorAll('font[size="7"]').forEach(f=>{f.removeAttribute('size');f.style.fontSize=size+'pt'})}
+function cmd(c,v){wed.focus();document.execCommand(c,false,v);wed.dispatchEvent(new Event('input'))}
+function setSize(n){size=n;$('#fSize').value=n;wed.querySelectorAll('font[size="7"]').forEach(f=>f.removeAttribute('size'));cmd('fontSize',7)}
+$('#fmtBar').addEventListener('pointerdown',e=>{if(e.target.closest('button')){e.preventDefault();wrHandOver()}});
+$('#fmtBar').addEventListener('click',e=>{
+  const c=e.target.closest('button')?.dataset.c;if(!c)return;
+  if(c==='grow'||c==='shrink'){const o=[...$('#fSize').options].map(x=>+x.value),i=o.indexOf(size)+(c==='grow'?1:-1);if(o[i])setSize(o[i])}
+  else cmd(c);
+});
+$('#fFam').onchange=e=>cmd('fontName',e.target.value);
+$('#fSize').onchange=e=>setSize(+e.target.value);
+$('#fColor').oninput=e=>cmd('foreColor',e.target.value);
+$('#fHi').oninput=e=>cmd('hiliteColor',e.target.value);
+
+/* párrafos con formato para guardar */
+const hex=c=>{if(!c)return'';if(c[0]==='#')return c.slice(1);const m=c.match(/[\d.]+/g);return!m||m[3]==='0'?'':m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('')};
+function model(){
+  const o=readerOpts(),out=[];let par=null;
+  const open=al=>{par={al,runs:[]};out.push(par)};
+  const walk=(n,st,al)=>n.childNodes.forEach(c=>{
+    if(c.nodeType===3){if(!par)open(al);par.runs.push({...st,t:c.data});return}
+    const g=c.nodeName,s={...st},y=c.style||{};
+    if(g==='BR'){if(!par)open(al);if(c.nextSibling)open(al);else par=null;return}
+    if(g==='B'||g==='STRONG'||+y.fontWeight>=600||y.fontWeight==='bold')s.b=1;
+    if(g==='I'||g==='EM'||y.fontStyle==='italic')s.i=1;
+    if(g==='U'||/underline/.test(y.textDecoration))s.u=1;
+    if(/^(S|STRIKE)$/.test(g)||/through/.test(y.textDecoration))s.s=1;
+    if(g==='SUB'||g==='SUP')s.v=g;
+    const f=c.getAttribute('face')||y.fontFamily;if(f)s.f=f.replace(/["']/g,'').split(',')[0];
+    if(y.fontSize.endsWith('pt'))s.pt=parseFloat(y.fontSize);
+    const col=hex(c.getAttribute('color')||y.color);if(col)s.c=col;
+    const hi=hex(y.backgroundColor);if(hi)s.h=hi;
+    const a=y.textAlign||c.getAttribute('align')||al,block=/^(DIV|P|LI|UL|OL)$/.test(g);
+    if(block)par=null;
+    if(g==='LI'){open(a);const p=c.parentNode;par.runs.push({...s,t:p.nodeName==='OL'?[...p.children].indexOf(c)+1+'. ':'• '})}
+    walk(c,s,a);if(block)par=null;
+  });
+  walk(wed,{f:o.fam,pt:o.pt},'left');return out;
+}
+const att=t=>xesc(t).replace(/"/g,'&quot;');
+function docxBody(){return model().map(p=>`<w:p><w:pPr><w:jc w:val="${p.al==='justify'?'both':p.al}"/></w:pPr>`+p.runs.map(r=>`<w:r><w:rPr><w:rFonts w:ascii="${att(r.f)}" w:hAnsi="${att(r.f)}"/>${r.b?'<w:b/>':''}${r.i?'<w:i/>':''}${r.s?'<w:strike/>':''}${r.c?`<w:color w:val="${r.c}"/>`:''}<w:sz w:val="${Math.round(r.pt*2)}"/>${r.u?'<w:u w:val="single"/>':''}${r.h?`<w:shd w:val="clear" w:fill="${r.h}"/>`:''}${r.v?`<w:vertAlign w:val="${r.v==='SUB'?'sub':'super'}script"/>`:''}</w:rPr><w:t xml:space="preserve">${xesc(r.t)}</w:t></w:r>`).join('')+'</w:p>').join('')}
+function odtParts(){
+  let st='',n=0;
+  const body=model().map(p=>{const P='A'+ ++n;st+=`<style:style style:name="${P}" style:family="paragraph"><style:paragraph-properties fo:text-align="${p.al}"/></style:style>`;
+    return`<text:p text:style-name="${P}">`+p.runs.map(r=>{const R='R'+ ++n;st+=`<style:style style:name="${R}" style:family="text"><style:text-properties fo:font-family="${att(r.f)}" fo:font-size="${r.pt}pt"${r.b?' fo:font-weight="bold"':''}${r.i?' fo:font-style="italic"':''}${r.u?' style:text-underline-style="solid"':''}${r.s?' style:text-line-through-style="solid"':''}${r.c?` fo:color="#${r.c}"`:''}${r.h?` fo:background-color="#${r.h}"`:''}${r.v?` style:text-position="${r.v==='SUB'?'sub':'super'} 58%"`:''}/></style:style>`;
+      return`<text:span text:style-name="${R}">${xesc(r.t).replace(/ {2,}/g,m=>`<text:s text:c="${m.length}"/>`)}</text:span>`}).join('')+'</text:p>'}).join('');
+  return{st,body};
+}
+async function richPdf(){
+  const{PDFDocument,StandardFonts:F,rgb}=PDFLib,doc=await PDFDocument.create(),cache={},o=readerOpts();
+  const font=async r=>{const fam=/courier/i.test(r.f)?'Courier':/times|georgia/i.test(r.f)?'TimesRoman':'Helvetica',it=fam==='TimesRoman'?'Italic':'Oblique';
+    let k=fam+(r.b&&r.i?'Bold'+it:r.b?'Bold':r.i?it:'');return cache[k]||=await doc.embedFont(F[k])};
+  const W=595.28,M=56,max=W-2*M,col=h=>rgb(...[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255));
+  let page=doc.addPage(),y=page.getHeight()-M;
+  for(const p of model()){
+    let line=[],w=0;
+    const flush=last=>{
+      const pt=Math.max(o.pt*(line.length?0:1),...line.map(x=>x.r.pt)),h=pt*o.lh;
+      if(y-h<M){page=doc.addPage();y=page.getHeight()-M}y-=h;
+      const gaps=line.filter(x=>x.t===' ').length,extra=p.al==='justify'&&!last&&gaps?(max-w)/gaps:0;
+      let x=M+(p.al==='center'?(max-w)/2:p.al==='right'?max-w:0);
+      for(const{r,t,f,z,len}of line){const by=y+(r.v==='SUP'?r.pt*.35:r.v==='SUB'?-r.pt*.15:0),L=len+(t===' '?extra:0);
+        if(r.h)page.drawRectangle({x,y:by-z*.2,width:L,height:z*1.15,color:col(r.h)});
+        page.drawText(t,{x,y:by,size:z,font:f,color:col(r.c||'000000')});
+        for(const[on,d]of[[r.u,-.12],[r.s,.3]])if(on)page.drawLine({start:{x,y:by+z*d},end:{x:x+L,y:by+z*d},thickness:z/18,color:col(r.c||'000000')});
+        x+=L}
+      line=[];w=0;
+    };
+    for(const r of p.runs){const f=await font(r),z=r.v?r.pt*.65:r.pt;fontSet=new Set(f.getCharacterSet());
+      for(const part of r.t.replace(/\u00a0/g,' ').split(/( )/)){if(!part)continue;const t=safe(part),len=f.widthOfTextAtSize(t,z);
+        if(w+len>max&&line.length&&t!==' ')flush();line.push({r,t,f,z,len});w+=len}}
+    flush(true);
+  }
+  downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),docFile('pdf'));
+}
+const oldPdf=$('#saveR').onclick;
+$('#saveR').onclick=()=>rt.value.trim()?richPdf().catch(e=>alert(T('Error al guardar el PDF: ')+e.message)):oldPdf();
+Object.assign(I18N.eu||{},{'Tipo de letra':'Letra mota','Tamaño de letra':'Letra tamaina','Negrita':'Lodia','Cursiva':'Etzana','Subrayado':'Azpimarratua','Tachado':'Marratua','Centrar':'Zentratu','Alinear a la izquierda':'Lerrokatu ezkerrera','Alinear a la derecha':'Lerrokatu eskuinera','Justificar':'Justifikatu','Toca primero el recuadro donde quieres escribir.':'Sakatu lehenik idatzi nahi duzun laukia.'});
+applyI18n($('#fmtBar'));applyI18n($('#micP').parentNode);
 </script>
 </body>
 </html>
