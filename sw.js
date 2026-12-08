@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v11';
+const CACHE_NAME = 'eki-pdf-v12';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -6,6 +6,13 @@ const APP_SHELL = [
   '/icon.svg',
   '/icon-192.png',
   '/icon-512.png'
+];
+
+// librerías sin las que la app no arranca: se guardan al instalar para que funcione sin conexión
+const LIBS = [
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'
 ];
 
 // las llamadas a la IA y la voz en línea van siempre directas a la red
@@ -20,7 +27,12 @@ const saveCopy = (request, response) => {
 };
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(APP_SHELL);
+      await Promise.all(LIBS.map((url) => cache.add(new Request(url, { mode: 'cors' })).catch(() => {})));
+    })
+  );
   self.skipWaiting();
 });
 
@@ -45,7 +57,7 @@ self.addEventListener('activate', (event) => {
 function pageFromNetwork(request) {
   return fetch(request)
     .then((response) => {
-      saveCopy(request, response);
+      if (response.ok) saveCopy(request, response);
       return response;
     })
     .catch(() => caches.match('/index.html'));
@@ -59,7 +71,7 @@ function assetFromCache(request) {
         if (response && response.status === 200) saveCopy(request, response);
         return response;
       })
-      .catch(() => cached);
+      .catch(() => cached || Response.error());
     return cached || fresh;
   });
 }
