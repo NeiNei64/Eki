@@ -1,11 +1,14 @@
-const CACHE_NAME = 'eki-pdf-v26';
+const CACHE_NAME = 'eki-pdf-v27';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon.svg',
   '/icon-192.png',
-  '/icon-512.png'
+  '/icon-512.png',
+  '/icon-180.png',
+  '/icon-maskable-192.png',
+  '/icon-maskable-512.png'
 ];
 
 // librerías sin las que la app no arranca: se guardan al instalar para que funcione sin conexión
@@ -29,7 +32,7 @@ const saveCopy = (request, response) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_SHELL);
+      await cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' })));
       await Promise.all(LIBS.map((url) => cache.add(new Request(url, { mode: 'cors' })).catch(() => {})));
     })
   );
