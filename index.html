@@ -39,7 +39,7 @@ nav a{color:var(--text-muted);text-decoration:none;font-size:.875rem;font-weight
 .upload-zone:hover,.upload-zone:focus-visible{border-color:var(--primary);background:rgba(59,130,246,.05)}
 .upload-zone.dragover{border-color:var(--primary);background:rgba(59,130,246,.1);transform:scale(1.02)}
 .upload-zone svg{width:48px;height:48px;color:var(--primary);margin-bottom:.75rem}
-.upload-zone h3{margin-bottom:.25rem}.upload-zone p{font-size:.9rem;margin:0 0 1rem;animation:none}
+.upload-zone h2{margin-bottom:.25rem;font-size:1.17rem}.upload-zone p{font-size:.9rem;margin:0 0 1rem;animation:none}
 .features{padding:5rem 2rem;max-width:1100px;margin:0 auto}
 .features-header{text-align:center;margin-bottom:3rem}.features-header h2{font-size:2rem;font-weight:800;letter-spacing:-.02em}.features-header p{color:var(--text-muted)}
 .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
@@ -225,7 +225,7 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 #aiModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem}
 .modal-content{background:var(--surface);border:1px solid var(--border);border-radius:1rem;width:100%;max-width:560px;padding:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
 .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
-.modal-header h3{margin:0;font-size:1.2rem}
+.modal-header h2,.modal-header h3{margin:0;font-size:1.2rem}
 .modal-body{display:flex;flex-direction:column;gap:1rem;flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:.4rem}
 .modal-body label{font-size:0.9rem;color:var(--text-muted)}
 .modal-body input, .modal-body select{width:100%;padding:0.6rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.9rem}
@@ -384,6 +384,21 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 #wed:empty::before{content:attr(data-ph);opacity:.5}#wed ul,#wed ol{padding-left:2em}
 @media(max-width:700px){#wed{padding:1rem}}
 #rtext{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#status{z-index:600}
+.sidetabs{flex-wrap:nowrap;align-items:flex-start}.sidetabs .tablist{display:flex;gap:.25rem;flex-wrap:wrap;flex:1;min-width:0}
+/* contraste: bordes de controles (3:1), texto azul sobre fondo oscuro y foco visible en el editor */
+select,input[type=text],input[type=password],input[type=number],input[type=search],input[type=color],.tb,.btn-outline,.upload-zone,.modal-body input,.modal-body select,.uilang{border-color:#64748b}
+.logo span,.btn-outline:hover{color:#60a5fa}
+#wed:focus-visible,#viewer:focus-visible{outline:3px solid #0891b2;outline-offset:-3px}
+#fmtBar input[type=color]{width:24px;height:24px}
+/* Safari */
+header,.toolbar{-webkit-backdrop-filter:blur(12px)}
+body[data-tool=hand] .textLayer{-webkit-user-select:none}
+#viewer{align-items:center;align-items:safe center}
+@media (max-width:1400px) and (pointer:coarse),(max-width:760px){.modal-body select,.modal-body input{font-size:16px}.toolbar{-webkit-backdrop-filter:none}}
+/* pantallas bajas o zoom al 400 %: todo el modo lectura se desplaza y el texto conserva altura */
+@media (max-height:500px){.rbox{overflow-y:auto}.rbar,.rbar.open,.rfoot{max-height:none;overflow-y:visible}.rbox>.rmain{flex:0 0 auto!important;height:max(220px,70vh)}}
 #micP.rec{background:#b91c1c;color:#fff}
 </style>
 </head>
@@ -411,25 +426,25 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
     <button class="btn btn-primary" id="heroNew">Crear documento</button>
     <a href="#features" class="btn btn-outline">Ver funciones</a>
   </div>
-  <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Seleccionar o soltar un PDF o imagen">
+  <div class="upload-zone" id="uploadZone">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
-    <h3>Arrastra y suelta tu PDF aquí</h3>
+    <h2>Arrastra y suelta tu PDF aquí</h2>
     <p>También puedes soltar una imagen PNG/JPG: se convierte en PDF y se reconoce el texto (OCR) para poder leerlo en voz alta</p>
     <button class="btn btn-primary" id="selectFileBtn">Seleccionar archivo</button>
   </div>
   <input type="file" id="fileInput" accept=".pdf,application/pdf,image/png,image/jpeg" hidden>
 </main>
 
-<section class="features" id="features">
+<section class="features" id="features" aria-label="Funciones">
   <div class="features-header"><h2>¿Por qué EKI PDF?</h2><p>Pensado para el estudio y la lectura asistida.</p></div>
   <div class="features-grid">
-    <div class="feature-card reveal"><div class="icon">🔊</div><h3>Síntesis de voz</h3><p>Lectura en voz alta con la línea resaltada, velocidad y voz a elegir.</p></div>
-    <div class="feature-card reveal"><div class="icon">🖍️</div><h3>Anotación y estudio</h3><p>Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.</p></div>
-    <div class="feature-card reveal"><div class="icon">👁️</div><h3>Accesibilidad</h3><p>Útil para los distintos trastornos «dys» y para la baja visión: colores invertidos, alto contraste, tipografía y espaciado ajustables en el modo lectura, zoom y atajos de teclado.</p></div>
-    <div class="feature-card reveal"><div class="icon">🌐</div><h3>Traducción y lectura en otro idioma</h3><p>Traduce el texto de tus documentos con IA y escúchalo en el idioma al que lo has traducido, con la voz que prefieras.</p></div>
-    <div class="feature-card reveal"><div class="icon">💾</div><h3>Guarda en varios formatos</h3><p>Guarda el documento como PDF, como Word editable (.docx) o como OpenOffice (.odt), con tus anotaciones o con el texto traducido.</p></div>
-    <div class="feature-card reveal"><div class="icon">📤</div><h3>Conversión y uso compartido</h3><p>Convierte imágenes a PDF, guarda el PDF anotado y compártelo.</p></div>
-    <div class="feature-card reveal"><div class="icon">🎙️</div><h3>Crear documentos y dictado</h3><p>Escribe documentos nuevos o dicta con el micrófono del PC, la tableta o el móvil: la app escribe lo que dices. Guárdalos en PDF, Word u OpenOffice.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">🔊</div><h3>Síntesis de voz</h3><p>Lectura en voz alta con la línea resaltada, velocidad y voz a elegir.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">🖍️</div><h3>Anotación y estudio</h3><p>Resaltar, subrayar, notas, cajas de texto editables, dibujo a mano y formas.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">👁️</div><h3>Accesibilidad</h3><p>Útil para los distintos trastornos «dys» y para la baja visión: colores invertidos, alto contraste, tipografía y espaciado ajustables en el modo lectura, zoom y atajos de teclado.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">🌐</div><h3>Traducción y lectura en otro idioma</h3><p>Traduce el texto de tus documentos con IA y escúchalo en el idioma al que lo has traducido, con la voz que prefieras.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">💾</div><h3>Guarda en varios formatos</h3><p>Guarda el documento como PDF, como Word editable (.docx) o como OpenOffice (.odt), con tus anotaciones o con el texto traducido.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">📤</div><h3>Conversión y uso compartido</h3><p>Convierte imágenes a PDF, guarda el PDF anotado y compártelo.</p></div>
+    <div class="feature-card reveal"><div class="icon" aria-hidden="true">🎙️</div><h3>Crear documentos y dictado</h3><p>Escribe documentos nuevos o dicta con el micrófono del PC, la tableta o el móvil: la app escribe lo que dices. Guárdalos en PDF, Word u OpenOffice.</p></div>
   </div>
 
   <div id="apikeys" class="apihelp">
@@ -467,7 +482,8 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
   <p>© 2026 EKI PDF. Tus archivos nunca salen de tu dispositivo.</p>
 </footer>
 
-<div id="app" hidden>
+<div id="app" role="main" hidden>
+  <h1 class="sr" id="docH1">Eki PDF</h1>
   <div class="toolbar" role="toolbar" aria-label="Herramientas del lector">
     <div class="grp"><button class="tb readbig" id="readB" title="Abrir el Modo lectura">📖 MODO LECTURA</button></div>
     <div class="grp">
@@ -519,6 +535,7 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
     </select></label>
     <label class="prow">Idioma de la interfaz <select class="uilang" aria-label="Idioma de la interfaz"></select></label>
     <label class="prow chk"><input type="checkbox" id="twoPg"> Dos páginas a la vez</label>
+    <label class="prow chk"><input type="checkbox" id="charKeys" checked> Atajos de una sola letra</label>
     <button class="tb" id="fsB">⛶ Pantalla completa</button>
     <button class="tb" id="printB">🖨 Imprimir</button>
     <button class="tb" id="propB">ℹ Propiedades del documento</button>
@@ -529,10 +546,12 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
     <button class="tb" id="keyBtn2">🔑 API key</button>
   </div>
   <aside id="side" hidden aria-label="Panel lateral">
-    <div class="sidetabs" role="tablist" aria-label="Panel lateral">
+    <div class="sidetabs">
+      <div class="tablist" role="tablist" aria-label="Panel lateral">
       <button class="tb" role="tab" id="stT" aria-selected="true" aria-controls="spT" data-sp="spT">Miniaturas</button>
       <button class="tb" role="tab" id="stB" aria-selected="false" aria-controls="spB" data-sp="spB" tabindex="-1">Marcadores</button>
       <button class="tb" role="tab" id="stC" aria-selected="false" aria-controls="spC" data-sp="spC" tabindex="-1">Anotaciones</button>
+      </div>
       <button class="tb" id="sideX" aria-label="Cerrar el panel lateral">✕</button>
     </div>
     <div class="sidebody" id="spT" role="tabpanel" aria-labelledby="stT"></div>
@@ -554,14 +573,16 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
     <span id="fc" role="status" aria-live="polite"></span>
     <button class="tb" id="fx" aria-label="Cerrar la búsqueda">✕</button>
   </div>
-  <div id="viewer"></div>
-  <div id="status" role="status" aria-live="polite" hidden></div>
+  <div id="viewer" tabindex="0" role="region" aria-label="Visor del documento"></div>
 </div>
+
+<div id="status" aria-hidden="true" hidden></div>
+<div id="srLive" class="sr" role="status" aria-live="polite"></div>
 
 <!-- claves de IA -->
 <div id="sigDlg" hidden role="dialog" aria-modal="true" aria-labelledby="sigTitle">
   <div class="modal-content">
-    <div class="modal-header"><h3 id="sigTitle">Crear firma</h3><button class="btn btn-outline" id="sigX" style="padding:0.2rem 0.5rem;min-width:32px;min-height:32px" aria-label="Cerrar">✕</button></div>
+    <div class="modal-header"><h2 id="sigTitle">Crear firma</h2><button class="btn btn-outline" id="sigX" style="padding:0.2rem 0.5rem;min-width:32px;min-height:32px" aria-label="Cerrar">✕</button></div>
     <div class="modal-body">
       <div class="sigtabs" role="tablist" aria-label="Modo de firma">
         <button class="tb" role="tab" id="sgTabT" aria-selected="true" aria-controls="sgPT">Escribir</button>
@@ -588,14 +609,14 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 </div>
 <div id="infoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="modal-content">
-    <div class="modal-header"><h3 id="infoTitle"></h3><button class="btn btn-outline" id="infoX" style="padding:0.2rem 0.5rem;min-width:32px;min-height:32px" aria-label="Cerrar">✕</button></div>
-    <div class="modal-body" id="infoBody"></div>
+    <div class="modal-header"><h2 id="infoTitle"></h2><button class="btn btn-outline" id="infoX" style="padding:0.2rem 0.5rem;min-width:32px;min-height:32px" aria-label="Cerrar">✕</button></div>
+    <div class="modal-body" id="infoBody" tabindex="0"></div>
   </div>
 </div>
 <div id="aiModal" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle">
   <div class="modal-content">
     <div class="modal-header">
-      <h3 id="aiTitle">🔑 Configurar API key</h3>
+      <h2 id="aiTitle">🔑 Configurar API key</h2>
       <button class="btn btn-outline" style="padding:0.2rem 0.5rem;min-width:32px;min-height:32px" aria-label="Cerrar" onclick="closeAi()">✕</button>
     </div>
     <div class="modal-body">
@@ -612,8 +633,8 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 
       <div style="margin-top:1rem">
         <div>
-          <label>Proveedor</label>
-          <select id="aiProvider" aria-label="Proveedor" style="width:100%">
+          <label for="aiProvider">Proveedor</label>
+          <select id="aiProvider" style="width:100%">
             <option value="gemini">Gemini</option>
             <option value="agnes">Agnes</option>
             <option value="groq">Groq</option>
@@ -623,22 +644,22 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
           </select>
         </div>
         <div id="aiNameGroup" hidden style="margin-top:1rem">
-          <label>Nombre del proveedor</label>
+          <label for="aiName">Nombre del proveedor</label>
           <input type="text" id="aiName" placeholder="Ej.: Mistral">
         </div>
         <div style="margin-top:1rem">
-          <label class="lp">Modelo (Auto)</label><label class="lc" hidden>Modelo</label>
-          <input type="text" id="aiModel" aria-label="Modelo" readonly style="background:var(--surface-2);color:var(--text-muted)">
+          <label class="lp" for="aiModel">Modelo (Auto)</label><label class="lc" for="aiModel" hidden>Modelo</label>
+          <input type="text" id="aiModel" readonly style="background:var(--surface-2);color:#cbd5e1">
         </div>
       </div>
       
       <div id="aiUrlGroup" style="display:none">
-        <label class="lp">URL Base (Auto)</label><label class="lc" hidden>URL base</label>
-        <input type="text" id="aiUrl" readonly style="background:var(--surface-2);color:var(--text-muted)">
+        <label class="lp" for="aiUrl">URL Base (Auto)</label><label class="lc" for="aiUrl" hidden>URL base</label>
+        <input type="text" id="aiUrl" readonly style="background:var(--surface-2);color:#cbd5e1">
       </div>
 
       <div>
-        <label>Clave API</label>
+        <label for="aiKey">Clave API</label>
         <input type="password" id="aiKey" placeholder="Pega tu clave aquí (ej: AIzaSy... o AQ....)">
       </div>
     </div>
@@ -653,27 +674,27 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 <div id="reader" hidden role="dialog" aria-modal="true" aria-label="Modo lectura">
   <div class="rbox">
     <div class="rbar">
-      <div class="rnav"><div class="rnavrow"><button class="tb ronly" id="rp" title="Página anterior">←</button>
+      <div class="rnav"><div class="rnavrow"><button class="tb ronly" id="rp" aria-label="Página anterior" title="Página anterior">←</button>
       <strong id="rtitle" style="min-width:80px;text-align:center">Pág 1 / 1</strong>
-      <button class="tb ronly" id="rn" title="Página siguiente">→</button></div><button class="tb rclose" id="rx">Cerrar ✕</button></div>
+      <button class="tb ronly" id="rn" aria-label="Página siguiente" title="Página siguiente">→</button></div><button class="tb rclose" id="rx">Cerrar ✕</button></div>
       <input id="wTitle" class="wonly" type="text" maxlength="60" title="Nombre del documento" aria-label="Nombre del documento" style="width:150px">
       <button class="tb wonly" id="newDoc" title="Borrar y empezar un documento nuevo">🆕 Nuevo</button>
       <button class="tb" id="rcfg" aria-label="Ajustes de lectura" title="Ajustes de lectura" aria-expanded="false">⚙</button>
       
-      <label class="ropt" title="Tamaño de letra">A <input type="range" id="rs" min="14" max="48" value="22"></label>
-      <label class="ropt" title="Espaciado entre letras">Letras <input type="range" id="rl" min="0" max="8" value="1"></label>
-      <label class="ropt" title="Interlineado">Interlínea <input type="range" id="rh" min="1.2" max="3" step=".1" value="1.8"></label>
-      <select id="rf" class="ropt" title="Tipografía"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Comic Sans MS</option></select>
-      <select id="rc2" class="ropt" title="Color de fondo"><option value="rt-dark">Oscuro</option><option value="rt-cream">Crema</option><option value="rt-white">Blanco</option><option value="rt-yel">Amarillo/negro</option></select>
+      <label class="ropt" title="Tamaño de letra">A <input type="range" id="rs" aria-label="Tamaño de letra" min="14" max="48" value="22"></label>
+      <label class="ropt" title="Espaciado entre letras">Letras <input type="range" id="rl" aria-label="Espaciado entre letras" min="0" max="8" value="1"></label>
+      <label class="ropt" title="Interlineado">Interlínea <input type="range" id="rh" aria-label="Interlineado" min="1.2" max="3" step=".1" value="1.8"></label>
+      <select id="rf" aria-label="Tipografía" class="ropt" title="Tipografía"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Comic Sans MS</option></select>
+      <select id="rc2" aria-label="Color de fondo" class="ropt" title="Color de fondo"><option value="rt-dark">Oscuro</option><option value="rt-cream">Crema</option><option value="rt-white">Blanco</option><option value="rt-yel">Amarillo/negro</option></select>
       
       <!-- voz -->
       <div class="rvoicegrp" style="display:flex; gap:4px; align-items:center; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border); margin-left:10px">
         <select id="rlang" aria-label="Idioma" title="Idioma" style="width:110px; font-size:12px; padding:2px;" onchange="updateRVoices()"></select>
         <button class="tb" id="micR" title="Escribir con la voz (dictáfono)">🎙 Dictar</button>
         <select id="rvoice" aria-label="Voz de lectura" style="width:120px; font-size:12px; padding:2px;"></select>
-        <input type="range" id="rrate" min=".5" max="2" step=".1" value="1" style="width:60px; margin:0;" title="Velocidad">
+        <input type="range" id="rrate" aria-label="Velocidad de voz" min=".5" max="2" step=".1" value="1" style="width:60px; margin:0;" title="Velocidad">
         <button class="tb go" id="playR">▶ Leer</button>
-        <button class="tb" id="stopR">⏹</button>
+        <button class="tb" id="stopR" aria-label="Detener lectura">⏹</button>
       </div>
 
       <div class="ract" style="margin-left:auto; display:flex; gap:6px; align-items:center">
@@ -684,9 +705,9 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
         <label class="ropt" title="Di «coma», «punto», «nueva línea»…" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="dictCmd" checked> Puntuación por voz</label>
       </div>
     </div>
-    <div style="flex:1; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden;">
+    <div class="rmain" style="flex:1; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden;">
       <div id="dictLive" style="display:none" aria-live="polite"></div>
-      <div id="fmtBar" role="toolbar" aria-label="Formato"><select id="fFam" title="Tipo de letra"><option>Aptos</option><option>Arial</option><option>Calibri</option><option>Verdana</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Comic Sans MS</option></select><select id="fSize" title="Tamaño de letra"><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option></select><button class="tb" type="button" data-c="grow" title="Aumentar tamaño" aria-label="Aumentar tamaño">A▴</button><button class="tb" type="button" data-c="shrink" title="Reducir tamaño" aria-label="Reducir tamaño">A▾</button><i></i><button class="tb" type="button" data-c="bold" title="Negrita" aria-label="Negrita"><b>N</b></button><button class="tb" type="button" data-c="italic" title="Cursiva" aria-label="Cursiva"><em>K</em></button><button class="tb" type="button" data-c="underline" title="Subrayado" aria-label="Subrayado"><u>S</u></button><button class="tb" type="button" data-c="strikeThrough" title="Tachado" aria-label="Tachado"><s>ab</s></button><button class="tb" type="button" data-c="subscript" title="Subíndice" aria-label="Subíndice">x₂</button><button class="tb" type="button" data-c="superscript" title="Superíndice" aria-label="Superíndice">x²</button><label title="Color de letra">A<input type="color" id="fColor" value="#e11d48"></label><label title="Resaltado">🖍<input type="color" id="fHi" value="#fde047"></label><i></i><button class="tb" type="button" data-c="insertUnorderedList" title="Viñetas" aria-label="Viñetas">•≡</button><button class="tb" type="button" data-c="insertOrderedList" title="Numeración" aria-label="Numeración">1.≡</button><button class="tb" type="button" data-c="justifyLeft" title="Alinear a la izquierda" aria-label="Alinear a la izquierda"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M0 4.5H9"/><path d="M0 8H14"/><path d="M0 11H9"/></svg></button><button class="tb" type="button" data-c="justifyCenter" title="Centrar" aria-label="Centrar"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M3 4.5H11"/><path d="M0 8H14"/><path d="M3 11H11"/></svg></button><button class="tb" type="button" data-c="justifyRight" title="Alinear a la derecha" aria-label="Alinear a la derecha"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M5 4.5H14"/><path d="M0 8H14"/><path d="M5 11H14"/></svg></button><button class="tb" type="button" data-c="justifyFull" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M0 4.5H14"/><path d="M0 8H14"/><path d="M0 11H14"/></svg></button><button class="tb" type="button" data-c="removeFormat" title="Borrar formato" aria-label="Borrar formato">🧹</button></div>
+      <div id="fmtBar" role="toolbar" aria-label="Formato"><select id="fFam" aria-label="Tipo de letra" title="Tipo de letra"><option>Aptos</option><option>Arial</option><option>Calibri</option><option>Verdana</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Comic Sans MS</option></select><select id="fSize" aria-label="Tamaño de letra" title="Tamaño de letra"><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option></select><button class="tb" type="button" data-c="grow" title="Aumentar tamaño" aria-label="Aumentar tamaño">A▴</button><button class="tb" type="button" data-c="shrink" title="Reducir tamaño" aria-label="Reducir tamaño">A▾</button><i></i><button class="tb" type="button" data-c="bold" title="Negrita" aria-label="Negrita"><b>N</b></button><button class="tb" type="button" data-c="italic" title="Cursiva" aria-label="Cursiva"><em>K</em></button><button class="tb" type="button" data-c="underline" title="Subrayado" aria-label="Subrayado"><u>S</u></button><button class="tb" type="button" data-c="strikeThrough" title="Tachado" aria-label="Tachado"><s>ab</s></button><button class="tb" type="button" data-c="subscript" title="Subíndice" aria-label="Subíndice">x₂</button><button class="tb" type="button" data-c="superscript" title="Superíndice" aria-label="Superíndice">x²</button><label title="Color de letra">A<input type="color" id="fColor" value="#e11d48"></label><label title="Resaltado">🖍<input type="color" id="fHi" value="#fde047"></label><i></i><button class="tb" type="button" data-c="insertUnorderedList" title="Viñetas" aria-label="Viñetas">•≡</button><button class="tb" type="button" data-c="insertOrderedList" title="Numeración" aria-label="Numeración">1.≡</button><button class="tb" type="button" data-c="justifyLeft" title="Alinear a la izquierda" aria-label="Alinear a la izquierda"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M0 4.5H9"/><path d="M0 8H14"/><path d="M0 11H9"/></svg></button><button class="tb" type="button" data-c="justifyCenter" title="Centrar" aria-label="Centrar"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M3 4.5H11"/><path d="M0 8H14"/><path d="M3 11H11"/></svg></button><button class="tb" type="button" data-c="justifyRight" title="Alinear a la derecha" aria-label="Alinear a la derecha"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M5 4.5H14"/><path d="M0 8H14"/><path d="M5 11H14"/></svg></button><button class="tb" type="button" data-c="justifyFull" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 14 12" width="14" height="12" stroke="currentColor" stroke-width="1.5"><path d="M0 1H14"/><path d="M0 4.5H14"/><path d="M0 8H14"/><path d="M0 11H14"/></svg></button><button class="tb" type="button" data-c="removeFormat" title="Borrar formato" aria-label="Borrar formato">🧹</button></div>
       <div id="wed" class="rt-dark" tabindex="0" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Documento"></div>
       <textarea id="rtext" aria-label="Texto de la página" class="rt-dark" tabindex="0" spellcheck="false"></textarea>
       <div id="rhighlight" style="display:none; position:absolute; inset:0; padding:2rem 4rem; font-family:Verdana,Arial,sans-serif; white-space:pre-wrap; word-spacing:.15em; overflow-y:auto; font-size:22px; line-height:1.8;"></div>
@@ -694,7 +715,7 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
     <div class="rfoot" style="padding:.75rem 1.5rem;background:var(--surface-2);text-align:right;border-top:1px solid var(--border);flex-shrink:0; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <div class="tgrp" role="group" aria-label="Traducir el texto">
-        <select id="tlang" title="Idioma al que traducir">
+        <select id="tlang" aria-label="Idioma al que traducir" title="Idioma al que traducir">
           <option value="es-ES">Español</option>
           <option value="en-US">English</option>
           <option value="fr-FR">Français</option>
@@ -719,12 +740,11 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
       </div>
     </div>
   </div>
-</div>
-
 <div class="pop" id="saveMenu" hidden role="group" aria-label="Guardar el documento">
   <button class="tb" id="saveO" title="Documento editable en LibreOffice / OpenOffice (.odt)">📄 Guardar OpenOffice (.odt)</button>
   <button class="tb" id="saveW" title="Documento editable: Word, Google Docs, LibreOffice / OpenOffice">📝 Guardar Word editable (.docx)</button>
   <button class="tb" id="saveR" title="PDF blanco y negro para imprimir">💾 Guardar PDF (blanco y negro)</button>
+</div>
 </div>
 
 <div class="install-banner" id="installBanner">
@@ -733,8 +753,8 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
   <button class="btn" id="bannerCloseBtn" style="background:transparent;color:var(--text-muted);padding:.5rem" aria-label="Cerrar">✕</button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" crossorigin="anonymous"></script>
 <script>
 // idioma de la interfaz: el del dispositivo salvo que se elija otro en el selector
 const UI_LANGS={es:'Español',eu:'Euskara',fr:'Français',en:'English'};
@@ -927,6 +947,10 @@ I18N_ROWS.push(...[
 ["Guarda en varios formatos","Gorde hainbat formatutan","Enregistrez dans plusieurs formats","Save in several formats"],
 ["Guarda el documento como PDF, como Word editable (.docx) o como OpenOffice (.odt), con tus anotaciones o con el texto traducido.","Gorde dokumentua PDF gisa, Word editagarri (.docx) gisa edo OpenOffice (.odt) gisa, zure oharpenekin edo itzulitako testuarekin.","Enregistrez le document en PDF, en Word modifiable (.docx) ou en OpenOffice (.odt), avec vos annotations ou avec le texte traduit.","Save the document as a PDF, as editable Word (.docx) or as OpenOffice (.odt), with your annotations or with the translated text."]
 ]);
+I18N_ROWS.push(...[
+["Atajos de una sola letra","Letra bakarreko lasterbideak","Raccourcis à une seule lettre","Single-key shortcuts"],
+["Visor del documento","Dokumentu-ikustailea","Visionneuse du document","Document viewer"]
+]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(row=>{I18N.eu[row[0]]=row[1];I18N.fr[row[0]]=row[2];I18N.en[row[0]]=row[3]});
 let uiLang='es';
@@ -965,7 +989,6 @@ function applyI18n(root){
 function setUILang(l,save){
   if(!UI_LANGS[l])l=UI_FALLBACK;
   uiLang=l;document.documentElement.lang=l;
-  document.title='Eki PDF';
   document.querySelectorAll('select.uilang').forEach(picker=>{
     if(!picker.options.length)picker.innerHTML=Object.entries(UI_LANGS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
     picker.value=l;
@@ -978,11 +1001,18 @@ document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList
 setUILang(detectUILang(),false);
 </script>
 <script>
+// navegadores sin síntesis de voz (algunas vistas web): sin esto la app entera dejaba de arrancar
+const NO_SPEECH=!('speechSynthesis' in window);
+if(NO_SPEECH){
+  window.speechSynthesis={getVoices:()=>[],cancel(){},pause(){},resume(){},speak(u){setTimeout(()=>u.onerror&&u.onerror({}),0)},paused:false,speaking:false};
+  window.SpeechSynthesisUtterance=window.SpeechSynthesisUtterance||function(t){this.text=t};
+}
+const scrollMode=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 const MOBILE_MQ='(max-width:1400px) and (pointer:coarse), (max-width:760px)';
 function isMobileUI(){return matchMedia(MOBILE_MQ).matches}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], NS='http://www.w3.org/2000/svg';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';
 let pdf=null,bytes,fname,key,scale=1.3,cur=1,tool='select',anns={},rendered={},obs,voices=[],speaking=false,paused=false;
 let selectedTx=null;
 let readerTextCache={};
@@ -1099,7 +1129,7 @@ function updateProviderFields() {
   $('#aiUrlGroup').style.display = (provId === 'gemini') ? 'none' : 'block';
   // en Gemini no hay URL; modelo editable solo donde tiene sentido
   const modelEdit = ['openai', 'openrouter', 'custom'].includes(provId);
-  const setRO = (field, ro) => { field.readOnly = ro; field.style.background = ro ? 'var(--surface-2)' : 'var(--bg)'; field.style.color = ro ? 'var(--text-muted)' : 'var(--text)'; };
+  const setRO = (field, ro) => { field.readOnly = ro; field.style.background = ro ? 'var(--surface-2)' : 'var(--bg)'; field.style.color = ro ? '#cbd5e1' : 'var(--text)'; };
   setRO($('#aiModel'), !modelEdit);
   setRO($('#aiUrl'), !custom);
   $$('#aiModal .lp').forEach(l => l.hidden = custom);
@@ -1214,13 +1244,17 @@ async function install(){
 $('#installBtn').onclick=$('#bannerInstallBtn').onclick=install;
 $('#bannerCloseBtn').onclick=()=>$('#installBanner').classList.remove('visible');
 $$('.reveal').forEach(card=>new IntersectionObserver(([e],watcher)=>{if(e.isIntersecting){card.classList.add('visible');watcher.disconnect()}},{threshold:.1}).observe(card));
-$$('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const anchor=$(a.getAttribute('href'));anchor&&anchor.scrollIntoView({behavior:'smooth'})});
+$$('a[href^="#"]').forEach(a=>a.onclick=e=>{
+  e.preventDefault();
+  const inDoc=a.id==='skipLink'&&!$('#app').hidden,anchor=inDoc?$('#viewer'):$(a.getAttribute('href'));if(!anchor)return;
+  if(!anchor.hasAttribute('tabindex'))anchor.tabIndex=-1;
+  anchor.focus({preventScroll:true});if(!inDoc)anchor.scrollIntoView({behavior:scrollMode()});
+});
 
 // abrir archivos
 const fileInput=$('#fileInput'),pick=e=>{e&&e.stopPropagation();fileInput.click()};
 $('#openBtn').onclick=$('#heroOpen').onclick=$('#selectFileBtn').onclick=pick;
 $('#uploadZone').onclick=()=>fileInput.click();
-$('#uploadZone').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click()}};
 fileInput.onchange=()=>{if(fileInput.files[0])loadFile(fileInput.files[0]);fileInput.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('#uploadZone').classList.add('dragover')});
 addEventListener('dragleave',()=>$('#uploadZone').classList.remove('dragover'));
@@ -1251,33 +1285,56 @@ async function openBytes(u8,name){
   if(imp&&imp.count&&saved==null)setTimeout(()=>toast(Tf('Se han leído {0} anotaciones del PDF: ya puedes editarlas.',imp.count),5000),700);
   ['#home','#features','footer'].forEach(s=>$(s).hidden=true);$('#app').hidden=false;document.body.classList.add('inapp');
   $('#navF').hidden=true;cur=1;scrollTo(0,0);
+  $('#docH1').textContent=name;document.title=name+' · Eki PDF';
   if(isMobileUI()){try{const pageWidth=(await pdf.getPage(1)).getViewport({scale:1}).width;scale=Math.max(.3,Math.min(2.5,(document.documentElement.clientWidth-16)/pageWidth))}catch(e){}}
   await build();
   autoDetectDoc();
 }
-$('#closeB').onclick=()=>{closeSide();$('#findBar').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});stopTTS();stopR();pdf=null;$('#viewer').innerHTML='';$('#app').hidden=true;document.body.classList.remove('inapp');['#home','#features','footer'].forEach(s=>$(s).hidden=false);$('#navF').hidden=false};
+$('#closeB').onclick=()=>{document.title='Eki PDF';closeSide();$('#findBar').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});stopTTS();stopR();pdf=null;$('#viewer').innerHTML='';$('#app').hidden=true;document.body.classList.remove('inapp');['#home','#features','footer'].forEach(s=>$(s).hidden=false);$('#navF').hidden=false};
 
 // render de páginas
+let buildTok=0,memObs;
 async function build(){
-  const viewer=$('#viewer');viewer.innerHTML='';rendered={};obs&&obs.disconnect();
+  const token=++buildTok,doc=pdf;
+  const viewer=$('#viewer');viewer.innerHTML='';rendered={};obs&&obs.disconnect();memObs&&memObs.disconnect();
+  memObs=new IntersectionObserver(es=>es.forEach(e=>pageMemory(e.target,e.isIntersecting)),{rootMargin:'3000px'});
   selectedTx=null;
   obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&renderPage(+e.target.dataset.n)),{rootMargin:'500px'});
   for(let n=1;n<=pdf.numPages;n++){
-    const viewport=(await pdf.getPage(n)).getViewport({scale});
+    const viewport=(await doc.getPage(n)).getViewport({scale});
+    if(token!==buildTok||pdf!==doc)return;
     const holder=document.createElement('div');holder.className='page';holder.dataset.n=n;
     holder.style.width=viewport.width+'px';holder.style.height=viewport.height+'px';holder.setAttribute('aria-label',T('Página ')+n);holder.setAttribute('role','region');
-    viewer.append(holder);obs.observe(holder);
+    viewer.append(holder);obs.observe(holder);memObs.observe(holder);
   }
   $('#pn').max=pdf.numPages;$('#pt').textContent='/ '+pdf.numPages;$$('.thumb').forEach(t=>t.setAttribute('aria-current',+t.dataset.n===cur));$('#zl').textContent=Math.round(scale/1.3*130)+'%';
   goto(cur);
+}
+// iOS deja en blanco los lienzos de más de ~16,7 Mpx
+const pixelRatio=v=>Math.min(devicePixelRatio||1,Math.sqrt(16e6/(v.width*v.height)));
+async function paintCanvas(canvas,pdfPage,viewport){
+  const ratio=pixelRatio(viewport);canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
+  canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
+  await pdfPage.render({canvasContext:canvas.getContext('2d'),viewport,transform:ratio!==1?[ratio,0,0,ratio,0,0]:null}).promise;
+}
+// las páginas lejanas sueltan su imagen (el texto y las anotaciones se quedan) y se repintan al volver
+async function pageMemory(holder,near){
+  holder.dataset.near=near?1:'';
+  const canvas=holder.querySelector(':scope>canvas');if(!canvas||holder.dataset.painting)return;
+  if(!near){canvas.width=canvas.height=0;return}
+  if(canvas.width||!pdf)return;
+  holder.dataset.painting=1;
+  try{const pg=await pdf.getPage(+holder.dataset.n);await paintCanvas(canvas,pg,pg.getViewport({scale}))}catch(e){console.warn('Repintado:',e)}
+  delete holder.dataset.painting;
+  if(!holder.dataset.near)canvas.width=canvas.height=0;
 }
 function renderPage(n){
   if(rendered[n])return rendered[n];
   return rendered[n]=(async()=>{
     const holder=$(`.page[data-n="${n}"]`);if(!holder)return;
-    const pdfPage=await pdf.getPage(n),viewport=pdfPage.getViewport({scale}),ratio=devicePixelRatio||1;
-    const canvas=document.createElement('canvas');canvas.width=viewport.width*ratio;canvas.height=viewport.height*ratio;canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
-    await pdfPage.render({canvasContext:canvas.getContext('2d'),viewport:viewport,transform:ratio!==1?[ratio,0,0,ratio,0,0]:null}).promise;
+    const pdfPage=await pdf.getPage(n),viewport=pdfPage.getViewport({scale});
+    const canvas=document.createElement('canvas');
+    await paintCanvas(canvas,pdfPage,viewport);
     const textBox=document.createElement('div');textBox.className='textLayer';textBox.style.setProperty('--scale-factor',scale);
     const overlay=document.createElementNS(NS,'svg');overlay.setAttribute('viewBox',`0 0 ${viewport.width/scale} ${viewport.height/scale}`);overlay.classList.add('ov');overlay.dataset.n=n;
     holder.append(canvas,textBox,overlay);
@@ -1300,7 +1357,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--tbh',$('.to
 const curColor=()=>$('#color').value;
 const annSize=()=>14;
 let toastT=0;
-function toast(msg,ms=2500){const bubble=$('#status');bubble.textContent=msg;bubble.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{bubble.hidden=true},ms)}
+function toast(msg,ms=2500){const bubble=$('#status');bubble.textContent=msg;const live=$('#srLive');live.textContent='';setTimeout(()=>{live.textContent=msg},50);bubble.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{bubble.hidden=true},ms)}
 
 // lectura en voz alta sobre el PDF
 let ttsTok=0;
@@ -1522,7 +1579,7 @@ function drawWord(parts){
   mark.style.cssText=`left:${L-pb.left-4}px;top:${T-pb.top-2}px;width:${R-L+8}px;height:${B-T+4}px`;
   pg.append(mark);
   const tb=$('.toolbar').getBoundingClientRect().bottom;
-  if(T<tb+16||B>innerHeight-24)scrollBy({top:T-tb-innerHeight*.3,behavior:'smooth'});
+  if(T<tb+16||B>innerHeight-24)scrollBy({top:T-tb-innerHeight*.3,behavior:scrollMode()});
 }
 function makeChunks(units){
   const chunks=[];let pending=null;
@@ -1603,7 +1660,7 @@ async function getUnits(n,session){
 }
 async function startTTS(){
   if(!pdf)return;
-  if(!('speechSynthesis' in window))return toast(T('Tu navegador no admite síntesis de voz.'));
+  if(NO_SPEECH&&!onlineVoiceFor($('#langSel').value))return toast(T('Tu navegador no admite síntesis de voz.'));
   stopTTS();deadVoices.clear();const session=++ttsTok;speaking=true;paused=false;$('#play').textContent=T('⏸ Pausar');
   const rate=+$('#rate').value;
   for(let n=cur;n<=pdf.numPages&&ttsTok===session;n++){
@@ -1696,7 +1753,7 @@ function createTxBox(pageEl,n,idx,a){
   area.style.fontSize=(a.fs||14)*scale+'px';
   area.style.lineHeight='1.2';
   area.style.color=a.fc||'#111';
-  area.setAttribute('aria-label','Caja de texto');
+  area.setAttribute('aria-label',T('Cuadro de texto'));
   area.placeholder=T('Escribe aquí...');
 
   const handle=document.createElement('div');
@@ -2386,7 +2443,7 @@ function setReadLang(lang){
     const o=[...sel.options].find(o=>o.value.toLowerCase()===lang.toLowerCase())||[...sel.options].find(o=>o.value.toLowerCase().startsWith(pre));
     if(o){sel.value=o.value;changed=true}
   });
-  if(changed){loadVoices();updateRVoices()}
+  if(changed){loadVoices();updateRVoices();readingLang()}
 }
 function updLangBadge(){const b=document.getElementById('readCfg');if(b)b.textContent='🔊 '+(($('#langSel').value||'').slice(0,2).toUpperCase()||'?')+' ▾'}
 function setAuto(on,save){
@@ -2402,6 +2459,7 @@ async function autoDetectDoc(){
 speechSynthesis.onvoiceschanged=()=>{loadVoices();updateRVoices()};
 $('#langSel').onchange=loadVoices;
 $('#rlang').onchange=updateRVoices;
+$('#rlang').addEventListener('change',readingLang);
 loadVoices();updateRVoices();
 // Safari y Firefox no siempre disparan voiceschanged: se sondea unos segundos
 (function pollVoices(){let n0=speechSynthesis.getVoices().length,k=0;const t=setInterval(()=>{const n=speechSynthesis.getVoices().length;if(n!==n0){n0=n;loadVoices();updateRVoices()}if(++k>24)clearInterval(t)},500)})();
@@ -2524,7 +2582,7 @@ function splitForTranslation(txt,max=3500){
   for(const part of paras){
     if(buf.length+part.length>max&&buf)push();
     if(part.length>max){ // un párrafo más largo que el límite: por frases
-      for(const sen of part.split(/(?<=[.!?…。])\s+/)){
+      for(const sen of (part.match(/[\s\S]*?(?:[.!?…。](?=\s)|$)/g)||[]).map(x=>x.trim()).filter(Boolean)){
         if(buf.length+sen.length>max&&buf)push();
         buf+=(buf?' ':'')+sen;
       }
@@ -2585,10 +2643,11 @@ $('#readB').onclick=async()=>{
   stopR();
   const reader=$('#rtext');reader.readOnly=false;reader.disabled=false;
   $('#reader').hidden=false;
+  $('#rx').focus();
   await readerText();
   if(autoLang){const detected=detectLang($('#rtext').value);if(detected)setReadLang(detected)}
-  $('#rtext').lang=($('#rlang').value||'').slice(0,2);
-  $('#rtext').focus();
+  readingLang();
+  if(!$('#reader').hidden&&!topDlg().contains(document.activeElement)||document.activeElement===$('#rx'))$('#wed').focus();
 };
 
 $('#rx').onclick=()=>{
@@ -2596,14 +2655,24 @@ $('#rx').onclick=()=>{
   stopR();
   try{(_readerOpener&&document.contains(_readerOpener)?_readerOpener:$('#readB')).focus()}catch(e){}
 };
-$('#reader').addEventListener('keydown',e=>{
+// el foco no sale del diálogo que está encima
+function topDlg(){return ['#sigDlg','#infoDlg','#aiModal','#reader'].map(x=>$(x)).find(d=>d&&!d.hidden)}
+const focusables=root=>[...root.querySelectorAll('a[href],button,input,select,textarea,[tabindex],[contenteditable="true"]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden');
+document.addEventListener('keydown',e=>{
   if(e.key!=='Tab')return;
-  const f=[...$('#reader').querySelectorAll('button,select,input,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);
-  if(!f.length)return;
-  const a=f[0],z=f[f.length-1];
-  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
-  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
-});
+  const pop=$$('.pop').find(p=>!p.hidden&&p.contains(document.activeElement));
+  if(pop){ // al salir de un menú por cualquiera de sus extremos se cierra y se vuelve a su botón
+    const f=focusables(pop);
+    if(document.activeElement===(e.shiftKey?f[0]:f[f.length-1])){e.preventDefault();closePops()}
+    return;
+  }
+  const d=topDlg();if(!d)return;
+  const f=focusables(d).filter(x=>!x.closest('.pop'));if(!f.length)return;
+  const first=f[0],last=f[f.length-1],at=document.activeElement;
+  if(!d.contains(at)){e.preventDefault();(e.shiftKey?last:first).focus()}
+  else if(e.shiftKey&&at===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&at===last){e.preventDefault();first.focus()}
+},true);
 
 $('#rp').onclick=()=>{
   stopR(); goto(cur-1); readerText();
@@ -2614,6 +2683,7 @@ $('#rn').onclick=()=>{
 };
 
 // --- lectura en el modo lectura ---
+function readingLang(){const l=($('#rlang').value||'').slice(0,2);['#wed','#rhighlight','#rtext'].forEach(x=>$(x).lang=l)}
 function stopR(){
   rTok++;
   speechSynthesis.cancel();
@@ -2630,6 +2700,7 @@ $('#stopR').onclick = stopR;
 $('#playR').onclick = () => {
   const txt = $('#rtext').value;
   if(!txt.trim()) return toast(T('No hay texto para leer'));
+  if(NO_SPEECH&&!onlineVoiceFor($('#rlang').value)&&!$('#useAI').checked) return toast(T('Tu navegador no admite síntesis de voz.'));
   let startAt = (rStart && rStart.len === txt.length && rStart.pos > 0 && rStart.pos < txt.length) ? rStart.pos : 0;
 
   if (rSpeaking) {
@@ -3012,6 +3083,7 @@ addEventListener('keydown',e=>{
     else stopTTS();
     return;
   }
+  if(topDlg())return;
   if(pdf&&!$('#app').hidden&&$('#reader').hidden&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){
     const combo=e.key.toLowerCase();
     if((e.ctrlKey||e.metaKey)&&!e.altKey){
@@ -3021,6 +3093,8 @@ addEventListener('keydown',e=>{
     if((e.key==='Delete'||e.key==='Backspace')&&selAnn){delSel();e.preventDefault();return}
   }
   if(!pdf||$('#app').hidden||!$('#reader').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key.length===1&&!charKeys)return;
+  if(e.key.startsWith('Arrow')&&e.target.closest&&e.target.closest('#side,.pop,[role=tablist]'))return;
   const k=e.key,m={v:'select',e:'ed',h:'hl',u:'ul',x:'st',f:'sg',n:'nt',t:'tx',d:'pn',r:'rc'};
   if(k==='ArrowRight'||k==='PageDown')goto(cur+1);
   else if(k==='ArrowLeft'||k==='PageUp')goto(cur-1);
@@ -3033,6 +3107,10 @@ addEventListener('keydown',e=>{
 });
 
 
+
+let charKeys=true;try{charKeys=localStorage.getItem('eki_charkeys')!=='0'}catch(e){}
+$('#charKeys').checked=charKeys;
+$('#charKeys').onchange=e=>{charKeys=e.target.checked;try{localStorage.setItem('eki_charkeys',charKeys?'1':'0')}catch(x){}};
 
 // ================= firma =================
 function getSig(){try{const v=JSON.parse(localStorage.getItem('eki_sig')||'null');return v&&v.img?v:null}catch(e){return null}}
@@ -3172,7 +3250,7 @@ const normQ=t=>String(t).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 async function openDoc(b){
   let pw;
   for(;;){
-    try{return await pdfjsLib.getDocument({data:b.slice(),password:pw}).promise}
+    try{return await pdfjsLib.getDocument({data:b.slice(),password:pw,isEvalSupported:false}).promise}
     catch(e){
       if(e&&e.name==='PasswordException'){
         pw=prompt(T(e.code===2?'La contraseña no es correcta. Inténtalo de nuevo:':'Este PDF está protegido. Escribe la contraseña:'));
@@ -3475,9 +3553,10 @@ addEventListener('keydown',e=>{
     if(k==='2'){e.preventDefault();fitZoom('w');return}
     return;
   }
-  if(e.ctrlKey||e.metaKey||e.altKey||inField)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||inField||topDlg())return;
+  if(k.length===1&&!charKeys)return;
   if(k==='F3'){e.preventDefault();findGo(hi+(e.shiftKey?-1:1));return}
-  if(k==='Enter'&&document.activeElement===document.body){
+  if(k==='Enter'&&(document.activeElement===document.body||document.activeElement===$('#viewer'))){
     if(['hl','ul','st'].includes(tool)&&getSelection().rangeCount&&!getSelection().isCollapsed){applySelAnn();e.preventDefault();return}
     if(['nt','tx','rc','sg'].includes(tool)){e.preventDefault();kbPlace();return}
   }
@@ -3543,7 +3622,7 @@ $('#newDoc').onclick=()=>{
   const reader=$('#rtext');
   if(reader.value.trim()&&!confirm(T('¿Borrar el documento actual y empezar uno nuevo?')))return;
   wrStop();stopR();reader.value='';readerTextCache[0]='';delete readerOrig[0];updateTransUI();
-  $('#wTitle').value=T('Documento nuevo');wrSave();reader.focus();
+  $('#wTitle').value=T('Documento nuevo');wrSave();$('#wed').focus();
 };
 
 // órdenes de puntuación por idioma; las largas van antes que las cortas
@@ -3708,7 +3787,7 @@ $('#saveO').onclick=()=>{
 
 // botón de la sección de ayuda
 $('#openKeysHelp').onclick=()=>$('#keyBtn').click();
-$('#keyBtn2').onclick=()=>$('#keyBtn').click();
+$('#keyBtn2').onclick=()=>{closePops();$('#keyBtn').click()};
 
 // menús desplegables (voz, más opciones, guardar)
 const POPS=[['#readCfg','#readPanel'],['#moreBtn','#morePanel'],['#saveMenuBtn','#saveMenu']];
@@ -3716,24 +3795,26 @@ function closePops(except){
   POPS.forEach(([btn,pnl])=>{
     const panel=$(pnl);
     if(pnl===except||!panel||panel.hidden)return;
+    const had=panel.contains(document.activeElement);
     panel.hidden=true;$(btn).setAttribute('aria-expanded','false');
+    if(had)$(btn).focus();
   });
 }
 function placePop(btn,panel){
-  panel.style.visibility='hidden';panel.hidden=false;
+  panel.style.opacity='0';panel.hidden=false;
   const r=btn.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
   const left=Math.max(8,Math.min(innerWidth-w-8,r.right-w));
   let top=r.bottom+6;
   const hh=Math.min(h,innerHeight-16);
   if(top+hh>innerHeight-8&&r.top-6-hh>8)top=r.top-6-hh; // si no cabe debajo, se abre hacia arriba
   if(top+hh>innerHeight-8)top=innerHeight-8-hh;      // y si tampoco, se sube lo necesario (el menú se desplaza por dentro)
-  panel.style.left=left+'px';panel.style.top=Math.max(8,top)+'px';panel.style.visibility='';
+  panel.style.left=left+'px';panel.style.top=Math.max(8,top)+'px';panel.style.opacity='';
 }
 POPS.forEach(([btn,pnl])=>{
   $(btn).addEventListener('click',()=>{
     const panel=$(pnl),opening=panel.hidden;
     closePops(pnl);
-    if(opening){placePop($(btn),panel);$(btn).setAttribute('aria-expanded','true')}
+    if(opening){placePop($(btn),panel);$(btn).setAttribute('aria-expanded','true');const first=panel.querySelector('input,select,button');first&&first.focus({preventScroll:true})}
     else{panel.hidden=true;$(btn).setAttribute('aria-expanded','false')}
   });
 });
@@ -3746,7 +3827,7 @@ setAuto(autoLang,false);updLangBadge();
 ['#autoLang','#autoLangR'].forEach(id=>$(id).addEventListener('change',e=>{setAuto(e.target.checked,true);if(autoLang)autoDetectDoc()}));
 ['#langSel','#rlang'].forEach(id=>$(id).addEventListener('change',e=>{if(!window._uiSync&&autoLang)setAuto(false,true)}));
 // el logo vuelve arriba
-function goTop(){if(pdf&&!$('#app').hidden){cur=1;$('#pn').value=1}scrollTo({top:0,behavior:'smooth'})}
+function goTop(){if(pdf&&!$('#app').hidden){cur=1;$('#pn').value=1}scrollTo({top:0,behavior:scrollMode()})}
 $('#logoTop').onclick=goTop;
 $('#logoTop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTop()}};
 
