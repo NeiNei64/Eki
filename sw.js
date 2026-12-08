@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v23';
+const CACHE_NAME = 'eki-pdf-v26';
 const APP_SHELL = [
   '/',
   '/index.html',
