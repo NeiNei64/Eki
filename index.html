@@ -220,6 +220,12 @@ body[data-tool=er] .ov,body[data-tool=er] .ov *{pointer-events:auto;cursor:not-a
 .txbox textarea{flex:1;width:100%;height:100%;border:none;outline:none;resize:none;background:transparent;padding:6px;font-family:Helvetica,Arial,sans-serif;color:#111;overflow:hidden;box-sizing:border-box}
 .txbox .txres{position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;cursor:nwse-resize;background:var(--primary);border:2px solid #fff;border-radius:50%;display:none;z-index:20;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .txbox.selected .txres{display:block}
+.txbox .txgrip,.txbox .txres{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (pointer:coarse){
+  /* en táctil la barra se ensancha para que quepa todo, y la ✕ va primero para que siempre se vea y se alcance */
+  .txbox .txgrip{right:auto;width:max-content;min-width:calc(100% + 4px);flex-wrap:nowrap}
+  .txbox .txdel{order:-1;margin-left:0!important;margin-right:2px;min-width:42px;min-height:32px;font-size:20px;background:rgba(0,0,0,.28);border-radius:6px;touch-action:manipulation}
+}
 
 /* ventana de claves */
 #aiModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem}
@@ -1780,9 +1786,16 @@ function createTxBox(pageEl,n,idx,a){
   });
   area.addEventListener('blur',()=>{
     setTimeout(()=>{
-      if(!box.contains(document.activeElement))box.classList.remove('selected');
+      if(box._down||box.contains(document.activeElement))return; // tocando la barra o el tirador: que no desaparezcan
+      box.classList.remove('selected');
     },150);
   });
+  box.addEventListener('pointerdown',()=>{
+    box._down=true;
+    const end=()=>setTimeout(()=>{box._down=false},400);
+    window.addEventListener('pointerup',end,{once:true,capture:true});
+    window.addEventListener('pointercancel',end,{once:true,capture:true});
+  },true);
 
   grip.querySelector('.txdel').onclick=e=>{
     e.stopPropagation();
@@ -4047,7 +4060,8 @@ dl.onchange=()=>{if(!wrOn)return;const el=wrEl;wrStop();if(el.isConnected){el.fo
 autoLabel();
 $('#micP').onclick=async()=>{
   if(wrOn)return wrStop();
-  const el=lastField&&lastField.isConnected&&document.activeElement===lastField?lastField:newDictBox();
+  const selTa=typeof selectedTx!=='undefined'&&selectedTx&&selectedTx.isConnected?selectedTx.querySelector('textarea'):null;
+  const el=lastField&&lastField.isConnected&&document.activeElement===lastField?lastField:(selTa||newDictBox());
   if(!el)return toast(T('Espera a que cargue la página.'),3000);
   el.focus({preventScroll:true});lastField=el;
   if(!dl.value)await findDocLang(+(el.closest('.page')?.dataset.n||cur));
