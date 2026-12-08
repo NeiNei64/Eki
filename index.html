@@ -3622,6 +3622,7 @@ let writerMode=false,wrSavedCur=1,wrRec=null,wrOn=false,wrPos=0,wrRetry=0;
 let wrDraft=null,wrFails=0,wrTimer=0;
 let wrCap=null,wrForceLocal=false,wrWorker=null,wrJobSeq=0;
 const wrJobs=new Map();
+let wrFxRun=0,wrWatch=0,wrHeard=false;
 const WR_KEY='eki_newdoc',WR_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function docFile(ext){
   if(!writerMode)return fname.replace(/\.pdf$/i,'')+'-texto.'+ext;
@@ -3732,7 +3733,7 @@ function wrDropRec(){
 function wrStop(){
   wrKeepDraft(); // no perder las últimas palabras
   wrOn=false;wrRetry=0;
-  wrDropRec();wrLocalDrop();
+  wrDropRec();wrLocalDrop();wrFxRun++;clearTimeout(wrWatch);
   $('#micR').classList.remove('rec');$('#micR').textContent=T('🎙 Dictar');wrLive('');
 }
 function wrStart(){
@@ -3740,8 +3741,28 @@ function wrStart(){
   const area=wrEl=wrTarget();if(!area)return toast(T('Toca primero el recuadro donde quieres escribir.'),4000);const _a=area;if(area===edAdapter&&document.activeElement===wed)wrPos=area.selectionEnd;else wrPos=document.activeElement===area?area.selectionEnd:area.value.length;
   wrOn=true;wrRetry=0;wrFails=0;
   $('#micR').classList.add('rec');$('#micR').textContent=T('⏹ Parar dictado');wrLive('');
-  if(!WR_SR||wrForceLocal||/Firefox\//.test(navigator.userAgent))return wrLocalStart(); // Firefox siempre con Whisper, aunque tenga reconocimiento propio
+  if(!WR_SR||wrForceLocal)return wrLocalStart();
+  // Firefox: con clave, Groq; sin ella, su reconocimiento en el dispositivo (en tiempo real)
+  if(/Firefox\//.test(navigator.userAgent))return wrGroqKey()?wrLocalStart():wrFirefoxStart();
   wrListen();toast(T('Dictado activado: habla con normalidad.'),2500);
+}
+// Firefox no escribe nada hasta que la web pide instalar su modelo de voz
+async function wrFirefoxStart(){
+  const run=++wrFxRun,opts={langs:[$('#rlang').value],processLocally:true};
+  wrHeard=false;wrLive(T('Descargando el modelo de dictado…'));
+  toast(T('Si Firefox pide permiso para descargar el modelo de voz, acéptalo.'),6000);
+  try{
+    const state=await WR_SR.available(opts);
+    if(state==='unavailable'||(state!=='available'&&!await WR_SR.install(opts)))throw new Error(state);
+  }catch(e){
+    console.warn('reconocimiento de Firefox:',e);
+    if(run===wrFxRun&&wrOn)wrLocalStart();
+    return;
+  }
+  if(run!==wrFxRun||!wrOn)return;
+  wrLive('');wrListen();
+  // si en 20 s no devuelve nada, pasar a Whisper
+  wrWatch=setTimeout(()=>{if(run===wrFxRun&&wrOn&&!wrHeard){wrDropRec();wrLocalStart()}},20000);
 }
 // si el reconocimiento del navegador falla, se sigue con Whisper
 function wrGiveUp(){
@@ -3766,16 +3787,17 @@ function wrListen(){
   const rec=wrRec=new WR_SR(),born=Date.now();
   let nextFinal=0; // algunos móviles repiten resultados ya entregados
   rec.lang=$('#rlang').value;rec.continuous=!WR_MOBILE;rec.interimResults=true;rec.maxAlternatives=1;
+  if(/Firefox\//.test(navigator.userAgent))rec.processLocally=true;
   rec.onresult=WR_MOBILE?ev=>{
     // Móviles (Chrome Android, Safari iOS): cada resultado repite lo anterior y las palabras salían duplicadas.
     // Se reconstruye la frase entera de la sesión, se muestra como borrador y se confirma una sola vez al terminar.
-    wrRetry=0;wrFails=0;
+    wrRetry=0;wrFails=0;wrHeard=true;
     wrTakeDraft();
     const full=wrJoin(ev.results);
     if(full)wrPreview(full);
     wrLive(full);
   }:ev=>{
-    wrRetry=0;wrFails=0;
+    wrRetry=0;wrFails=0;wrHeard=true;
     wrTakeDraft();
     let interim='';
     for(let i=ev.resultIndex;i<ev.results.length;i++){
@@ -4394,6 +4416,7 @@ Object.assign(I18N.eu||{},{'Tipo de letra':'Letra mota','Tamaño de letra':'Letr
 for(const[es,eu,fr,en]of [["Idioma del dictado", "Diktaketaren hizkuntza", "Langue de la dictée", "Dictation language"], ["Voces de HiTZ/Aholab, CC BY 4.0", "HiTZ/Aholab ahotsak, CC BY 4.0", "Voix de HiTZ/Aholab, CC BY 4.0", "Voices by HiTZ/Aholab, CC BY 4.0"], ["Formato", "Formatua", "Mise en forme", "Formatting"], ["Aumentar tamaño", "Handitu letra", "Augmenter la taille", "Increase size"], ["Reducir tamaño", "Txikitu letra", "Réduire la taille", "Decrease size"], ["Subíndice", "Azpiindizea", "Indice", "Subscript"], ["Superíndice", "Goi-indizea", "Exposant", "Superscript"], ["Color de letra", "Letraren kolorea", "Couleur du texte", "Text color"], ["Resaltado", "Nabarmentzea", "Surlignage", "Highlight"], ["Viñetas", "Buletak", "Puces", "Bullets"], ["Numeración", "Zenbakitzea", "Numérotation", "Numbering"], ["Borrar formato", "Ezabatu formatua", "Effacer la mise en forme", "Clear formatting"], ["Documento", "Dokumentua", "Document", "Document"], ["Dictado detenido.", "Diktaketa geldituta.", "Dictée arrêtée.", "Dictation stopped."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
 for(const[es,eu,fr,en]of [["Descargando el modelo de dictado…", "Diktaketa-eredua deskargatzen…", "Téléchargement du modèle de dictée…", "Downloading the dictation model…"], ["Abriendo el micrófono…", "Mikrofonoa irekitzen…", "Ouverture du micro…", "Opening the microphone…"], ["Habla y haz una pausa para que aparezca el texto.", "Hitz egin eta egin etenaldi bat testua ager dadin.", "Parlez puis faites une pause pour afficher le texte.", "Speak, then pause so the text appears."], ["Dictado activado: el audio se envía a Groq para transcribirlo.", "Diktatua aktibatuta: audioa Groq-era bidaltzen da transkribatzeko.", "Dictée activée : l’audio est envoyé à Groq pour être transcrit.", "Dictation on: audio is sent to Groq for transcription."], ["Dictado activado en tu dispositivo. La primera vez se descarga el modelo y tarda más.", "Diktatua zure gailuan aktibatuta. Lehen aldian eredua deskargatzen da eta gehiago irauten du.", "Dictée activée sur votre appareil. La première fois, le modèle est téléchargé, c’est plus long.", "Dictation on, on your device. The first time, the model downloads and it takes longer."], ["Transcribiendo…", "Transkribatzen…", "Transcription…", "Transcribing…"], ["⏹ Transcribiendo…", "⏹ Transkribatzen…", "⏹ Transcription…", "⏹ Transcribing…"], ["No se pudo transcribir. La primera vez hace falta conexión para descargar el modelo.", "Ezin izan da transkribatu. Lehen aldian konexioa behar da eredua deskargatzeko.", "Transcription impossible. La première fois, une connexion est nécessaire pour télécharger le modèle.", "Could not transcribe. The first time, a connection is needed to download the model."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
 for(const[es,eu,fr,en]of [["En Firefox, para dictar con fluidez necesitas una clave API de Groq.", "Firefoxen, arin diktatzeko Groq-en API gako bat behar duzu.", "Sur Firefox, une clé API Groq est nécessaire pour une dictée fluide.", "In Firefox, you need a Groq API key for smooth dictation."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
+for(const[es,eu,fr,en]of [["Si Firefox pide permiso para descargar el modelo de voz, acéptalo.", "Firefoxek ahots-eredua deskargatzeko baimena eskatzen badu, onartu.", "Si Firefox demande l’autorisation de télécharger le modèle vocal, acceptez.", "If Firefox asks to download the speech model, allow it."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
 applyI18n();
 </script>
 </body>
