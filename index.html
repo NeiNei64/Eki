@@ -3619,6 +3619,8 @@ function refreshDynamicUI(){
 // --- documento nuevo y dictado ---
 let writerMode=false,wrSavedCur=1,wrRec=null,wrOn=false,wrPos=0,wrRetry=0;
 let wrDraft=null,wrFails=0,wrTimer=0;
+let wrCap=null,wrForceLocal=false,wrWorker=null,wrJobSeq=0;
+const wrJobs=new Map();
 const WR_KEY='eki_newdoc',WR_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function docFile(ext){
   if(!writerMode)return fname.replace(/\.pdf$/i,'')+'-texto.'+ext;
@@ -3729,20 +3731,21 @@ function wrDropRec(){
 function wrStop(){
   wrKeepDraft(); // no perder las últimas palabras
   wrOn=false;wrRetry=0;
-  wrDropRec();
+  wrDropRec();wrLocalDrop();
   $('#micR').classList.remove('rec');$('#micR').textContent=T('🎙 Dictar');wrLive('');
 }
 function wrStart(){
-  if(!WR_SR){toast(T('Tu navegador no admite el dictado por voz. Usa Chrome, Edge o Safari.'),6000);return}
   stopR();
   const area=wrEl=wrTarget();if(!area)return toast(T('Toca primero el recuadro donde quieres escribir.'),4000);const _a=area;if(area===edAdapter&&document.activeElement===wed)wrPos=area.selectionEnd;else wrPos=document.activeElement===area?area.selectionEnd:area.value.length;
   wrOn=true;wrRetry=0;wrFails=0;
   $('#micR').classList.add('rec');$('#micR').textContent=T('⏹ Parar dictado');wrLive('');
+  if(!WR_SR||wrForceLocal)return wrLocalStart();
   wrListen();toast(T('Dictado activado: habla con normalidad.'),2500);
 }
+// si el reconocimiento del navegador falla, se sigue con Whisper
 function wrGiveUp(){
-  wrStop();
-  toast(T('Dictado detenido: el reconocimiento de voz no responde.'),6000);
+  wrKeepDraft();wrDropRec();wrForceLocal=true;
+  wrLocalStart();
 }
 const WR_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // une los resultados de una sesión sin repetir lo que un resultado ya contiene del anterior
@@ -3783,7 +3786,8 @@ function wrListen(){
     wrLive(interim);
   };
   rec.onerror=ev=>{
-    if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){wrStop();toast(T('No se pudo acceder al micrófono. Permite el acceso en el navegador y comprueba que haya un micrófono conectado.'),7000)}
+    if(ev.error==='service-not-allowed')wrGiveUp();
+    else if(ev.error==='not-allowed'){wrStop();toast(T('No se pudo acceder al micrófono. Permite el acceso en el navegador y comprueba que haya un micrófono conectado.'),7000)}
     else if(ev.error==='audio-capture'){wrStop();toast(T('No se detecta ningún micrófono.'),5000)}
     else if(ev.error==='language-not-supported')wrGiveUp();
     else if(ev.error==='network'&&++wrFails>5)wrGiveUp();
@@ -3808,11 +3812,164 @@ function wrHandOver(){
   wrKeepDraft();wrDropRec();wrLive('');
   wrTimer=setTimeout(wrListen,80);
 }
-function wrUserStop(){wrStop();toast(T('Dictado detenido.'),1500)}
+function wrUserStop(){if(wrCap&&!wrCap.ending)return wrLocalFinish();wrStop();toast(T('Dictado detenido.'),1500)}
 $('#micR').onclick=()=>wrOn?wrUserStop():wrStart();
 $('#playR').addEventListener('click',()=>{if(wrOn)wrStop()});
 $('#rlang').addEventListener('change',()=>{if(wrOn){wrStop();wrStart()}});
 $('#rtext').addEventListener('pointerdown',wrHandOver);
+
+/* --- dictado con Whisper, para navegadores sin reconocimiento de voz (Firefox) ---
+   Se graba el micrófono, se corta en cada pausa y se transcribe:
+   con Groq si hay clave guardada; si no, o si falla, en el propio dispositivo. */
+const WR_WORKER=`
+let pipe=null,loaded='',chain=Promise.resolve();
+async function run({id,audio,lang,lib,model}){
+  try{
+    if(loaded!==model){
+      const m=await import(lib);
+      m.env.allowLocalModels=false;
+      if(pipe)await pipe.dispose();
+      pipe=null;loaded='';
+      pipe=await m.pipeline('automatic-speech-recognition',model,{dtype:'q8',progress_callback:p=>{
+        if(p.status==='progress'&&/onnx/.test(p.file))postMessage({progress:Math.round(p.progress)})}});
+      loaded=model;
+    }
+    const out=await pipe(audio,{language:lang,task:'transcribe'});
+    postMessage({id,text:out.text});
+  }catch(e){postMessage({id,error:String(e&&e.message||e)})}
+}
+onmessage=e=>{chain=chain.then(()=>run(e.data))};`;
+function wrWhisperLocal(audio,lang){
+  if(!wrWorker){
+    wrWorker=new Worker(URL.createObjectURL(new Blob([WR_WORKER],{type:'text/javascript'})),{type:'module'});
+    wrWorker.onmessage=({data})=>{
+      if('progress'in data){if(wrOn)wrLive(T('Descargando el modelo de dictado…')+' '+data.progress+' %');return}
+      const job=wrJobs.get(data.id);if(!job)return;
+      wrJobs.delete(data.id);
+      data.error?job.ko(new Error(data.error)):job.ok(data.text);
+    };
+    wrWorker.onerror=()=>{
+      wrJobs.forEach(j=>j.ko(new Error('worker')));wrJobs.clear();
+      wrWorker.terminate();wrWorker=null;
+    };
+  }
+  return new Promise((ok,ko)=>{
+    const id=++wrJobSeq;wrJobs.set(id,{ok,ko});
+    // el euskera necesita un modelo mayor para entenderse bien
+    wrWorker.postMessage({id,audio,lang,lib:LOCAL_LIB,model:lang==='eu'?'Xenova/whisper-small':'Xenova/whisper-base'});
+  });
+}
+const wrGroqKey=()=>K.find(k=>k.p==='groq'&&k.key);
+async function wrWhisperGroq(audio,lang,key){
+  const url=f32ToWavUrl(audio,16000),wav=await(await fetch(url)).blob();
+  URL.revokeObjectURL(url);
+  const form=new FormData();
+  form.append('file',wav,'dictado.wav');form.append('model','whisper-large-v3');form.append('language',lang);form.append('temperature','0');
+  const res=await fetch(PROVIDERS.groq.base+'/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:form,signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw new Error('Groq '+res.status);
+  return(await res.json()).text||'';
+}
+async function wrTranscribe(audio,lang){
+  const k=wrGroqKey();
+  if(k)try{return await wrWhisperGroq(audio,lang,k.key)}catch(e){console.warn('dictado con Groq:',e)}
+  return wrWhisperLocal(audio,lang);
+}
+// Whisper puntúa solo: si se ha dictado una orden ("coma", "punto"…), mandan las órdenes
+function wrClean(t){
+  t=(t||'').replace(/\[[^\]]*\]|\([^)]*\)|♪/g,'').trim();
+  if($('#dictCmd').checked&&(WR_CMDS[$('#rlang').value.split('-')[0]]||[]).some(([re])=>t.search(re)>=0))
+    t=t.replace(/[.,;:!?…¿¡]/g,'');
+  return t;
+}
+// a 16 kHz, que es lo que espera Whisper (promediando muestras)
+function wrResample(chunks,rate){
+  const all=new Float32Array(chunks.reduce((n,c)=>n+c.length,0));
+  let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+  const step=rate/16000,out=new Float32Array(Math.floor(all.length/step));
+  for(let i=0;i<out.length;i++){
+    const a=Math.floor(i*step),b=Math.max(a+1,Math.floor((i+1)*step));
+    let sum=0;for(let j=a;j<b;j++)sum+=all[j]||0;
+    out[i]=sum/(b-a);
+  }
+  return out;
+}
+async function wrLocalStart(){
+  wrLocalDrop();
+  const cap=wrCap={chunks:[],voiced:0,quiet:0,length:0,floor:.003,queue:Promise.resolve(),ending:false};
+  wrLive(T('Abriendo el micrófono…'));
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(wrCap!==cap){stream.getTracks().forEach(t=>t.stop());return}
+    cap.stream=stream;
+    // sin fijar sampleRate: Firefox no deja conectar el micro a un contexto con otra frecuencia
+    const ctx=cap.ctx=new AudioContext();
+    ctx.resume().catch(()=>{});
+    cap.source=ctx.createMediaStreamSource(stream);
+    cap.node=ctx.createScriptProcessor(4096,1,1);
+    cap.node.onaudioprocess=e=>wrHear(cap,e.inputBuffer.getChannelData(0));
+    cap.source.connect(cap.node);cap.node.connect(ctx.destination);
+  }catch(e){
+    if(wrCap!==cap)return;
+    wrStop();
+    toast(T(e.name==='NotFoundError'?'No se detecta ningún micrófono.':'No se pudo acceder al micrófono. Permite el acceso en el navegador y comprueba que haya un micrófono conectado.'),7000);
+    return;
+  }
+  wrLive(T('Habla y haz una pausa para que aparezca el texto.'));
+  toast(T(wrGroqKey()?'Dictado activado: el audio se envía a Groq para transcribirlo.':'Dictado activado en tu dispositivo. La primera vez se descarga el modelo y tarda más.'),6000);
+}
+// detecta voz y silencios para cortar por frases
+function wrHear(cap,data){
+  if(wrCap!==cap||cap.ending)return;
+  const secs=data.length/cap.ctx.sampleRate;
+  const rms=Math.sqrt(data.reduce((s,v)=>s+v*v,0)/data.length);
+  const loud=rms>Math.max(.008,cap.floor*3);
+  cap.floor=Math.min(.03,rms<cap.floor?rms:cap.floor*1.01);
+  cap.chunks.push(new Float32Array(data));cap.length+=secs;
+  if(loud){cap.voiced+=secs;cap.quiet=0}else cap.quiet+=secs;
+  if(!cap.voiced){ // aún no se habla: conservar solo un poco de margen
+    if(cap.chunks.length>4){cap.chunks.shift();cap.length-=secs}
+    return;
+  }
+  if(cap.quiet>.9||cap.length>25)wrCut(cap);
+}
+function wrCut(cap){
+  const{chunks,voiced}=cap;
+  cap.chunks=[];cap.voiced=cap.quiet=cap.length=0;
+  if(voiced<.25)return; // un golpe o un clic
+  const audio=wrResample(chunks,cap.ctx.sampleRate),lang=$('#rlang').value.split('-')[0];
+  wrLive(T('Transcribiendo…'));
+  cap.queue=cap.queue.then(async()=>{
+    if(wrCap!==cap)return;
+    try{
+      const text=wrClean(await wrTranscribe(audio,lang));
+      if(wrCap!==cap)return;
+      if(text)wrInsert(text);
+      wrLive(text);
+    }catch(e){
+      console.warn('dictado:',e);
+      if(wrCap!==cap)return;
+      wrStop();toast(T('No se pudo transcribir. La primera vez hace falta conexión para descargar el modelo.')+' ('+e.message+')',9000);
+    }
+  });
+}
+function wrCloseMic(cap){
+  if(cap.node){cap.node.onaudioprocess=null;cap.node.disconnect();cap.source.disconnect()}
+  if(cap.stream)cap.stream.getTracks().forEach(t=>t.stop());
+  if(cap.ctx&&cap.ctx.state!=='closed')cap.ctx.close().catch(()=>{});
+}
+// al parar: apagar el micro y escribir lo que falte (un segundo clic lo cancela)
+function wrLocalFinish(){
+  const cap=wrCap;cap.ending=true;
+  if(cap.ctx)wrCut(cap);
+  wrCloseMic(cap);
+  $('#micR').textContent=T('⏹ Transcribiendo…');$('#micP').textContent=T('⏹ Transcribiendo…');
+  toast(T('Transcribiendo…'),2500);
+  cap.queue.then(()=>{if(wrCap===cap){wrStop();toast(T('Dictado detenido.'),1500)}});
+}
+function wrLocalDrop(){
+  const cap=wrCap;wrCap=null;
+  if(cap)wrCloseMic(cap);
+}
 $('#rtext').addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta'].includes(e.key))wrHandOver()});
 ['click','keyup'].forEach(type=>$('#rtext').addEventListener(type,()=>{if(wrOn&&!wrDraft)wrPos=$('#rtext').selectionStart}));
 
@@ -4232,6 +4389,7 @@ const oldPdf=$('#saveR').onclick;
 $('#saveR').onclick=()=>rt.value.trim()?richPdf().catch(e=>alert(T('Error al guardar el PDF: ')+e.message)):oldPdf();
 Object.assign(I18N.eu||{},{'Tipo de letra':'Letra mota','Tamaño de letra':'Letra tamaina','Negrita':'Lodia','Cursiva':'Etzana','Subrayado':'Azpimarratua','Tachado':'Marratua','Centrar':'Zentratu','Alinear a la izquierda':'Lerrokatu ezkerrera','Alinear a la derecha':'Lerrokatu eskuinera','Justificar':'Justifikatu','Toca primero el recuadro donde quieres escribir.':'Sakatu lehenik idatzi nahi duzun laukia.'});
 for(const[es,eu,fr,en]of [["Idioma del dictado", "Diktaketaren hizkuntza", "Langue de la dictée", "Dictation language"], ["Voces de HiTZ/Aholab, CC BY 4.0", "HiTZ/Aholab ahotsak, CC BY 4.0", "Voix de HiTZ/Aholab, CC BY 4.0", "Voices by HiTZ/Aholab, CC BY 4.0"], ["Formato", "Formatua", "Mise en forme", "Formatting"], ["Aumentar tamaño", "Handitu letra", "Augmenter la taille", "Increase size"], ["Reducir tamaño", "Txikitu letra", "Réduire la taille", "Decrease size"], ["Subíndice", "Azpiindizea", "Indice", "Subscript"], ["Superíndice", "Goi-indizea", "Exposant", "Superscript"], ["Color de letra", "Letraren kolorea", "Couleur du texte", "Text color"], ["Resaltado", "Nabarmentzea", "Surlignage", "Highlight"], ["Viñetas", "Buletak", "Puces", "Bullets"], ["Numeración", "Zenbakitzea", "Numérotation", "Numbering"], ["Borrar formato", "Ezabatu formatua", "Effacer la mise en forme", "Clear formatting"], ["Documento", "Dokumentua", "Document", "Document"], ["Dictado detenido.", "Diktaketa geldituta.", "Dictée arrêtée.", "Dictation stopped."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
+for(const[es,eu,fr,en]of [["Descargando el modelo de dictado…", "Diktaketa-eredua deskargatzen…", "Téléchargement du modèle de dictée…", "Downloading the dictation model…"], ["Abriendo el micrófono…", "Mikrofonoa irekitzen…", "Ouverture du micro…", "Opening the microphone…"], ["Habla y haz una pausa para que aparezca el texto.", "Hitz egin eta egin etenaldi bat testua ager dadin.", "Parlez puis faites une pause pour afficher le texte.", "Speak, then pause so the text appears."], ["Dictado activado: el audio se envía a Groq para transcribirlo.", "Diktatua aktibatuta: audioa Groq-era bidaltzen da transkribatzeko.", "Dictée activée : l’audio est envoyé à Groq pour être transcrit.", "Dictation on: audio is sent to Groq for transcription."], ["Dictado activado en tu dispositivo. La primera vez se descarga el modelo y tarda más.", "Diktatua zure gailuan aktibatuta. Lehen aldian eredua deskargatzen da eta gehiago irauten du.", "Dictée activée sur votre appareil. La première fois, le modèle est téléchargé, c’est plus long.", "Dictation on, on your device. The first time, the model downloads and it takes longer."], ["Transcribiendo…", "Transkribatzen…", "Transcription…", "Transcribing…"], ["⏹ Transcribiendo…", "⏹ Transkribatzen…", "⏹ Transcription…", "⏹ Transcribing…"], ["No se pudo transcribir. La primera vez hace falta conexión para descargar el modelo.", "Ezin izan da transkribatu. Lehen aldian konexioa behar da eredua deskargatzeko.", "Transcription impossible. La première fois, une connexion est nécessaire pour télécharger le modèle.", "Could not transcribe. The first time, a connection is needed to download the model."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
 applyI18n();
 </script>
 </body>
