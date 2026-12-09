@@ -391,6 +391,19 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 #annBar{position:fixed;z-index:420;display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:5px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #annBar[hidden]{display:none}
 .txbox.nobd:not(.selected):not(:hover){border-color:transparent!important}
+
+.conn{width:100%;max-width:640px;margin:.9rem auto 0;text-align:left;font-size:.85rem}
+.conn summary{cursor:pointer;color:var(--text-muted);text-align:center;list-style:none;padding:.35rem .5rem;border-radius:.5rem}
+.conn summary::-webkit-details-marker{display:none}
+.conn summary:hover,.conn summary:focus-visible{color:var(--text)}
+.conn summary::after{content:" ▾"}.conn[open] summary::after{content:" ▴"}
+.conn-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-top:.6rem}
+.conn-col{background:var(--surface);border:1px solid var(--border);border-radius:.75rem;padding:.8rem 1rem}
+.conn-col h3{font-size:.9rem;margin-bottom:.4rem}
+.conn-col ul{margin:0 0 0 1.1rem;color:var(--text-muted)}
+.conn-col.ok h3{color:var(--success)}.conn-col.net h3{color:var(--accent)}
+.offline-note{display:none;max-width:640px;margin:.9rem auto 0;padding:.6rem .9rem;border:1px solid var(--accent);border-radius:.75rem;background:var(--surface);font-size:.88rem}
+.offline-note.visible{display:block}
 </style>
 <style>
 #fmtBar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:3px 8px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
@@ -450,6 +463,31 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
     <a href="#features" class="btn btn-outline">Ver funciones</a>
   </div>
   <p role="note" style="margin:.75rem auto 0;font-size:.85rem;opacity:.75;text-align:center">Si habitualmente utilizas el navegador Firefox, para dictar con fluidez necesitas una clave API de Groq.</p>
+  <p class="offline-note" id="offlineNote" role="status">Estás sin conexión: puedes abrir PDF con texto, anotar, usar la voz del sistema y guardar. Las funciones con IA y las voces en línea volverán al reconectar.</p>
+  <details class="conn" id="connInfo">
+    <summary>¿Qué funciona con y sin conexión?</summary>
+    <div class="conn-cols">
+      <div class="conn-col ok">
+        <h3>Sin conexión</h3>
+        <ul>
+          <li>Abrir y leer PDF con texto</li>
+          <li>Anotar y crear documentos</li>
+          <li>Voz del sistema</li>
+          <li>Guardar en PDF, Word u OpenOffice</li>
+        </ul>
+      </div>
+      <div class="conn-col net">
+        <h3>Necesita conexión</h3>
+        <ul>
+          <li>Traducir con IA</li>
+          <li>OCR con IA (imágenes y páginas escaneadas)</li>
+          <li>Voz IA</li>
+          <li>Voz en línea en euskera</li>
+          <li>Dictado con Groq</li>
+        </ul>
+      </div>
+    </div>
+  </details>
   <div class="upload-zone" id="uploadZone">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
     <h2>Arrastra y suelta tu PDF aquí</h2>
@@ -4418,6 +4456,41 @@ for(const[es,eu,fr,en]of [["Descargando el modelo de dictado…", "Diktaketa-ere
 for(const[es,eu,fr,en]of [["Si habitualmente utilizas el navegador Firefox, para dictar con fluidez necesitas una clave API de Groq.", "Firefox nabigatzailea ohiko moduan erabiltzen baduzu, arin diktatzeko Groq-en API gako bat behar duzu.", "Si vous utilisez habituellement le navigateur Firefox, une clé API Groq est nécessaire pour une dictée fluide.", "If you usually use the Firefox browser, you need a Groq API key for smooth dictation."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
 for(const[es,eu,fr,en]of [["Si Firefox pide permiso para descargar el modelo de voz, acéptalo.", "Firefoxek ahots-eredua deskargatzeko baimena eskatzen badu, onartu.", "Si Firefox demande l’autorisation de télécharger le modèle vocal, acceptez.", "If Firefox asks to download the speech model, allow it."]]){I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en}
 applyI18n();
+</script>
+<script>
+(function(){
+const rows=[
+["¿Qué funciona con y sin conexión?","Zer dabil konexioarekin eta konexiorik gabe?","Que fonctionne avec ou sans connexion ?","What works online and offline?"],
+["Sin conexión","Konexiorik gabe","Sans connexion","Offline"],
+["Necesita conexión","Konexioa behar du","Nécessite une connexion","Needs a connection"],
+["Abrir y leer PDF con texto","PDF testudunak ireki eta irakurri","Ouvrir et lire des PDF avec texte","Open and read PDFs with text"],
+["Anotar y crear documentos","Oharpendu eta dokumentuak sortu","Annoter et créer des documents","Annotate and create documents"],
+["Voz del sistema","Sistemako ahotsa","Voix du système","System voice"],
+["Guardar en PDF, Word u OpenOffice","Gorde PDF, Word edo OpenOffice formatuan","Enregistrer en PDF, Word ou OpenOffice","Save as PDF, Word or OpenOffice"],
+["Traducir con IA","Itzuli AArekin","Traduire avec l’IA","Translate with AI"],
+["OCR con IA (imágenes y páginas escaneadas)","AArekin OCR (irudiak eta eskaneatutako orrialdeak)","OCR avec l’IA (images et pages numérisées)","OCR with AI (images and scanned pages)"],
+["Voz IA","AA ahotsa","Voix IA","AI voice"],
+["Voz en línea en euskera","Euskarazko lineako ahotsa","Voix en ligne en basque","Online Basque voice"],
+["Dictado con Groq","Groq-ekin diktatzea","Dictée avec Groq","Dictation with Groq"],
+["Estás sin conexión: puedes abrir PDF con texto, anotar, usar la voz del sistema y guardar. Las funciones con IA y las voces en línea volverán al reconectar.","Konexiorik gabe zaude: PDF testudunak ireki, oharpendu, sistemako ahotsa erabili eta gorde dezakezu. AA funtzioak eta lineako ahotsak berriro konektatzean itzuliko dira.","Vous êtes hors connexion : vous pouvez ouvrir des PDF avec texte, annoter, utiliser la voix du système et enregistrer. Les fonctions IA et les voix en ligne reviendront à la reconnexion.","You are offline: you can open PDFs with text, annotate, use the system voice and save. AI features and online voices will work again when you reconnect."]
+];
+rows.forEach(([es,eu,fr,en])=>{I18N.eu[es]??=eu;I18N.fr[es]??=fr;I18N.en[es]??=en});
+const note=document.getElementById('offlineNote'),info=document.getElementById('connInfo');
+function sync(){
+  const off=!navigator.onLine;
+  note.classList.toggle('visible',off);
+  if(off)info.open=true;
+}
+// Red de seguridad: si el script principal se detiene antes (p. ej. no carga /libs/pdf.min.js),
+// las cajas seguirían en opacity:0. Este bloque es independiente y las muestra igualmente.
+try{document.querySelectorAll('.reveal:not(.visible)').forEach(card=>{
+  if(!('IntersectionObserver' in window)){card.classList.add('visible');return}
+  new IntersectionObserver(([e],w)=>{if(e.isIntersecting){card.classList.add('visible');w.disconnect()}},{threshold:.1}).observe(card)
+})}catch(e){document.querySelectorAll('.reveal').forEach(c=>c.classList.add('visible'))}
+addEventListener('online',sync);addEventListener('offline',sync);
+applyI18n(document.getElementById('home'));
+sync();
+})();
 </script>
 </body>
 </html>
