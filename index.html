@@ -777,8 +777,8 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
   <button class="btn" id="bannerCloseBtn" style="background:transparent;color:var(--text-muted);padding:.5rem" aria-label="Cerrar">✕</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" crossorigin="anonymous"></script>
+<script src="/libs/pdf.min.js"></script>
+<script src="/libs/pdf-lib.min.js"></script>
 <script>
 // idioma de la interfaz: el del dispositivo salvo que se elija otro en el selector
 const UI_LANGS={es:'Español',eu:'Euskara',fr:'Français',en:'English'};
@@ -1037,7 +1037,7 @@ const MOBILE_MQ='(max-width:1400px) and (pointer:coarse), (max-width:760px)';
 function isMobileUI(){return matchMedia(MOBILE_MQ).matches}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], NS='http://www.w3.org/2000/svg';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='/libs/pdf.worker.min.js';
 let pdf=null,bytes,fname,key,scale=1.3,cur=1,tool='select',anns={},rendered={},obs,voices=[],speaking=false,paused=false;
 let selectedTx=null;
 let readerTextCache={};

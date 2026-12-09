@@ -1,40 +1,57 @@
-const CACHE_NAME = 'eki-pdf-v27';
-const APP_SHELL = [
+const CACHE_NAME = 'eki-pdf-v28';
+
+// Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
+// y el service worker anterior sigue en marcha (así no se queda una versión a medias).
+const CORE = [
   '/',
-  '/index.html',
   '/manifest.json',
+  '/libs/pdf.min.js',
+  '/libs/pdf.worker.min.js',
+  '/libs/pdf-lib.min.js'
+];
+
+// Extras: si alguno falta en el servidor no debe impedir la instalación
+const EXTRAS = [
   '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
   '/icon-180.png',
+  '/icon-192.png',
+  '/icon-256.png',
+  '/icon-384.png',
+  '/icon-512.png',
   '/icon-maskable-192.png',
   '/icon-maskable-512.png'
 ];
 
-// librerías sin las que la app no arranca: se guardan al instalar para que funcione sin conexión
-const LIBS = [
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js',
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'
-];
-
 // las llamadas a la IA y la voz en línea van siempre directas a la red
-const NO_CACHE_HOSTS = ['googleapis.com', 'agnes-ai.com', 'groq.com', 'freellmapi.com', 'translate.google.com'];
+const NO_CACHE_HOSTS = ['googleapis.com', 'agnes-ai.com', 'groq.com', 'freellmapi.com', 'translate.google.com', 'openai.com', 'openrouter.ai'];
 
 // transformers.js ya guarda el modelo de voz en su propia caché: no duplicarlo
 const isModel = (url) => /(^|\.)(huggingface\.co|hf\.co)$/.test(new URL(url).hostname);
 
-const saveCopy = (request, response) => {
-  const copy = response.clone();
-  caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-};
+// Cloudflare Pages redirige /index.html a /. Un navegador no acepta una respuesta
+// "redirigida" para una navegación, así que se guarda una copia limpia.
+async function clean(response) {
+  if (!response.redirected) return response;
+  return new Response(await response.blob(), {
+    status: 200,
+    statusText: 'OK',
+    headers: response.headers
+  });
+}
+
+async function put(cache, url) {
+  const response = await fetch(new Request(url, { cache: 'reload', redirect: 'follow' }));
+  if (!response.ok) throw new Error(url + ' ' + response.status);
+  await cache.put(url, await clean(response));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' })));
-      await Promise.all(LIBS.map((url) => cache.add(new Request(url, { mode: 'cors' })).catch(() => {})));
-    })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(CORE.map((u) => put(cache, u)));
+      await Promise.all(EXTRAS.map((u) => put(cache, u).catch(() => {})));
+    })()
   );
   self.skipWaiting();
 });
@@ -47,7 +64,6 @@ self.addEventListener('activate', (event) => {
       await Promise.all(
         names.filter((n) => n.startsWith('eki-pdf-') && n !== CACHE_NAME).map((n) => caches.delete(n))
       );
-      // limpiar copias duplicadas del modelo guardadas por la versión anterior
       const cache = await caches.open(CACHE_NAME);
       const keys = await cache.keys();
       await Promise.all(keys.filter((r) => isModel(r.url)).map((r) => cache.delete(r)));
@@ -56,37 +72,50 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// la página: primero red, y si no hay, la copia guardada
-function pageFromNetwork(request) {
-  return fetch(request)
-    .then((response) => {
-      if (response.ok) saveCopy(request, response);
-      return response;
-    })
-    .catch(() => caches.match('/index.html'));
+// La página: red primero, pero con tiempo máximo. Sin conexión o con conexión muy mala
+// se abre al instante la copia guardada.
+async function page(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const fallback = async () =>
+    (await cache.match('/')) || (await cache.match(request, { ignoreSearch: true })) || Response.error();
+  try {
+    const response = await Promise.race([
+      fetch(request),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+    ]);
+    if (response && response.ok) cache.put('/', (await clean(response.clone())));
+    return response.ok ? response : await fallback();
+  } catch (e) {
+    return fallback();
+  }
 }
 
-// estáticos y CDN: se sirve la caché al momento y se refresca por detrás
-function assetFromCache(request) {
-  return caches.match(request).then((cached) => {
-    const fresh = fetch(request)
-      .then((response) => {
-        if (response && response.status === 200) saveCopy(request, response);
-        return response;
-      })
-      .catch(() => cached || Response.error());
-    return cached || fresh;
-  });
+// estáticos: se sirve la caché al momento y se refresca por detrás
+async function asset(event) {
+  const { request } = event;
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  const fresh = fetch(request)
+    .then((response) => {
+      if (response && response.status === 200) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => cached || Response.error());
+  if (cached) {
+    event.waitUntil(fresh.catch(() => {}));
+    return cached;
+  }
+  return fresh;
 }
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  const { hostname } = new URL(request.url);
-  if (NO_CACHE_HOSTS.some((host) => hostname.includes(host))) return;
-
+  const url = new URL(request.url);
+  if (NO_CACHE_HOSTS.some((host) => url.hostname.includes(host))) return;
   if (isModel(request.url)) return;
 
-  event.respondWith(request.mode === 'navigate' ? pageFromNetwork(request) : assetFromCache(request));
+  if (request.mode === 'navigate') event.respondWith(page(request));
+  else if (url.origin === location.origin || /(^|\.)(jsdelivr\.net|gstatic\.com)$/.test(url.hostname)) event.respondWith(asset(event));
 });
