@@ -402,6 +402,11 @@ body[data-tool=ed] .ov [data-i]{pointer-events:auto;cursor:pointer}
 .conn-col h3{font-size:.9rem;margin-bottom:.4rem}
 .conn-col ul{margin:0 0 0 1.1rem;color:var(--text-muted)}
 .conn-col.ok h3{color:var(--success)}.conn-col.net h3{color:var(--accent)}
+#apikeys .features-header{margin-bottom:1.5rem}
+.keysd>summary{cursor:pointer;list-style:none;width:fit-content;margin:0 auto 1.5rem;padding:.6rem 1.2rem;border:1px solid var(--border);border-radius:.75rem;background:var(--surface);font-weight:600;text-align:center}
+.keysd>summary::-webkit-details-marker{display:none}
+.keysd>summary::after{content:" ▾"}.keysd[open]>summary::after{content:" ▴"}
+.keysd>summary:hover,.keysd>summary:focus-visible{border-color:var(--primary)}
 .offline-note{display:none;max-width:640px;margin:.9rem auto 0;padding:.6rem .9rem;border:1px solid var(--accent);border-radius:.75rem;background:var(--surface);font-size:.88rem}
 .offline-note.visible{display:block}
 </style>
@@ -513,6 +518,8 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
     <div class="features-header"><h2>Claves API de IA: dónde conseguirlas</h2>
       <p>EKI PDF utiliza IA para los textos: extraer texto de imágenes y páginas escaneadas, traducir y la voz IA. Las claves API son necesarias para que estas funciones funcionen.</p>
       <p>Hay planes gratuitos y de pago: elige el que mejor te encaje.</p></div>
+    <details class="keysd" id="keysDetails">
+    <summary>Ver dónde conseguir las claves y cómo añadirlas</summary>
     <div class="features-grid">
       <div class="feature-card reveal"><h3>Gemini (Google)</h3><p>Plan gratuito con límites de uso. Si necesitas más, hay un plan de pago por consumo.</p><p class="kmini">En EKI PDF elige el proveedor: Gemini.</p><p class="kmini">Sirven las claves que empiezan por AIza… y también las nuevas que empiezan por AQ.</p><a class="btn btn-primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Conseguir clave de Gemini</a></div>
       <div class="feature-card reveal"><h3>Agnes</h3><p>Ofrece modelos gratuitos y planes de pago. Consulta su página para ver las condiciones actuales.</p><p class="kmini">En EKI PDF elige el proveedor: Agnes.</p><a class="btn btn-primary" href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener noreferrer">Conseguir clave de Agnes</a></div>
@@ -537,6 +544,7 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
         <li>Sin clave siguen funcionando los PDF con texto, las anotaciones, la voz del sistema, el dictado (muy lento en Firefox) y el guardado.</li>
       </ul>
     </div>
+    </details>
   </div>
 </section>
 
@@ -4470,6 +4478,7 @@ const rows=[
 ["Traducir con IA","Itzuli AArekin","Traduire avec l’IA","Translate with AI"],
 ["OCR con IA (imágenes y páginas escaneadas)","AArekin OCR (irudiak eta eskaneatutako orrialdeak)","OCR avec l’IA (images et pages numérisées)","OCR with AI (images and scanned pages)"],
 ["Voz IA","AA ahotsa","Voix IA","AI voice"],
+["Ver dónde conseguir las claves y cómo añadirlas","Ikusi non lortu gakoak eta nola gehitu","Voir où obtenir les clés et comment les ajouter","See where to get the keys and how to add them"],
 ["Voz en línea en euskera","Euskarazko lineako ahotsa","Voix en ligne en basque","Online Basque voice"],
 ["Dictado con Groq","Groq-ekin diktatzea","Dictée avec Groq","Dictation with Groq"],
 ["Estás sin conexión: puedes abrir PDF con texto, anotar, usar la voz del sistema y guardar. Las funciones con IA y las voces en línea volverán al reconectar.","Konexiorik gabe zaude: PDF testudunak ireki, oharpendu, sistemako ahotsa erabili eta gorde dezakezu. AA funtzioak eta lineako ahotsak berriro konektatzean itzuliko dira.","Vous êtes hors connexion : vous pouvez ouvrir des PDF avec texte, annoter, utiliser la voix du système et enregistrer. Les fonctions IA et les voix en ligne reviendront à la reconnexion.","You are offline: you can open PDFs with text, annotate, use the system voice and save. AI features and online voices will work again when you reconnect."]
@@ -4487,8 +4496,22 @@ try{document.querySelectorAll('.reveal:not(.visible)').forEach(card=>{
   if(!('IntersectionObserver' in window)){card.classList.add('visible');return}
   new IntersectionObserver(([e],w)=>{if(e.isIntersecting){card.classList.add('visible');w.disconnect()}},{threshold:.1}).observe(card)
 })}catch(e){document.querySelectorAll('.reveal').forEach(c=>c.classList.add('visible'))}
+// Aviso solo para desarrollo: abierto con doble clic (file://) la app no puede cargar /libs y los botones no funcionan
+if(location.protocol==='file:'){
+  const w=document.createElement('div');
+  w.setAttribute('role','alert');
+  w.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:.8rem 1rem;background:#b91c1c;color:#fff;font:600 .95rem system-ui,sans-serif;text-align:center';
+  w.textContent='Estás abriendo el archivo directamente (file://): los botones no funcionarán. Ejecuta Iniciar-servidor.bat y abre http://localhost:8000';
+  document.body.appendChild(w);
+}
+const kd=document.getElementById('keysDetails');
+if(kd){
+  const openKeys=()=>{if(location.hash==='#apikeys')kd.open=true};
+  addEventListener('hashchange',openKeys);openKeys();
+  const nk=document.getElementById('navK');if(nk)nk.addEventListener('click',()=>{kd.open=true});
+}
 addEventListener('online',sync);addEventListener('offline',sync);
-applyI18n(document.getElementById('home'));
+applyI18n(document.body);
 sync();
 })();
 </script>
