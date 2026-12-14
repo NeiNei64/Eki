@@ -1,0 +1,3 @@
+Voces Maider y Antton: HiTZ / Aholab (UPV/EHU), CC BY 4.0. Modelos Piper.
+Fonemizador piper_phonemize (incluye eSpeak NG, GPL v3).
+ONNX Runtime Web: MIT.

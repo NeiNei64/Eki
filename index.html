@@ -2329,7 +2329,7 @@ function otherVoices(){ // para euskera: primero las castellanas (la pronunciaci
   return speechSynthesis.getVoices().filter(v=>!isEuVoice(v)).sort((x,y)=>rank(y)-rank(x)||_vnorm(x).localeCompare(_vnorm(y)));
 }
 // voces Piper en euskera (HiTZ/Aholab, CC BY 4.0): se guardan en el dispositivo
-const PIPER_LIB='https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';
+const PIPER_LIB=new URL('/voces/piper-local.js',location.href).href;
 let piperMod=null,piperVoice='',piperQueue=Promise.resolve();
 function piperLoad(){
   if(!piperMod)piperMod=import(PIPER_LIB).then(m=>{

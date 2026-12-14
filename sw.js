@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v30';
+const CACHE_NAME = 'eki-pdf-v31';
 
 // Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
 // y el service worker anterior sigue en marcha (así no se queda una versión a medias).
@@ -12,6 +12,7 @@ const CORE = [
 
 // Extras: si alguno falta en el servidor no debe impedir la instalación
 const EXTRAS = [
+  '/voces/piper-local.js',
   '/icon.svg',
   '/icon-180.png',
   '/icon-192.png',
@@ -115,6 +116,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (NO_CACHE_HOSTS.some((host) => url.hostname.includes(host))) return;
   if (isModel(request.url)) return;
+  // las voces propias las guarda piper-local.js en su caché
+  if (url.pathname.startsWith('/voces/') && !url.pathname.endsWith('/piper-local.js')) return;
 
   if (request.mode === 'navigate') event.respondWith(page(request));
   else if (url.origin === location.origin || /(^|\.)(jsdelivr\.net|gstatic\.com)$/.test(url.hostname)) event.respondWith(asset(event));
