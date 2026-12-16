@@ -125,6 +125,9 @@ body:not([data-tool=select]) .fm *{pointer-events:none}
 .grp{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}
 .grp+.grp{padding-left:.6rem;border-left:1px solid var(--border)}
 .tb{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.3rem .55rem;font:600 .78rem Inter,sans-serif;cursor:pointer;transition:all .15s}
+.tb-mic{display:inline-flex;align-items:center;gap:.4rem;background:var(--accent);border-color:var(--accent);color:#0f172a;font-weight:800;padding:.4rem .95rem;box-shadow:0 1px 6px rgba(34,211,238,.35)}
+.tb-mic:hover{filter:brightness(1.1)}
+.tb-mic svg{flex:none}
 .tb:hover{border-color:var(--primary)}.tb[aria-pressed=true],.tb[aria-expanded=true]{background:var(--primary);border-color:var(--primary)}
 #tools .tb[data-tool],#undoB,#redoB{min-width:34px;font-size:.95rem;padding:.25rem .4rem}
 .tbend{margin-left:auto}
@@ -373,7 +376,7 @@ body.inapp .page{scroll-margin-top:calc(var(--tbh) + 8px)!important}
 }
 body:not(.wmode) .wonly{display:none!important}
 body.wmode .ronly{display:none!important}
-#micR.rec{background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important;animation:pulse 1.2s infinite}
+#micR.rec{background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important;box-shadow:none;animation:pulse 1.2s infinite}
 #dictLive{padding:.4rem 1.5rem;background:var(--surface-2);color:#cbd5e1;font-style:italic;font-size:.9rem;border-bottom:1px solid var(--border);min-height:2em}
 @media (max-width:1400px) and (pointer:coarse), (max-width:760px){.rbar #micR{flex:1;min-height:54px;font-size:1.1rem}.rbar #wTitle{flex:1 1 100%;width:100%!important;order:3}}
 .apihelp{margin-top:4.5rem;scroll-margin-top:90px}
@@ -435,7 +438,7 @@ body[data-tool=hand] .textLayer{-webkit-user-select:none}
 @media (max-width:1400px) and (pointer:coarse),(max-width:760px){.modal-body select,.modal-body input{font-size:16px}.toolbar{-webkit-backdrop-filter:none}}
 /* pantallas bajas o zoom al 400 %: todo el modo lectura se desplaza y el texto conserva altura */
 @media (max-height:500px){.rbox{overflow-y:auto}.rbar,.rbar.open,.rfoot{max-height:none;overflow-y:visible}.rbox>.rmain{flex:0 0 auto!important;height:max(220px,70vh)}}
-#micP.rec{background:#b91c1c;color:#fff}
+#micP.rec{background:#b91c1c;border-color:#b91c1c;color:#fff;box-shadow:none}
 
 /* Safari/WebKit ignora el fondo oscuro en los desplegables nativos y dejaba texto blanco sobre blanco */
 select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 6px center!important;background-size:10px 6px!important;padding-right:20px!important}
@@ -564,7 +567,7 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
       <button class="tb" id="findB" title="Buscar en el documento (Ctrl+F)" aria-label="Buscar en el documento (Ctrl+F)" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
       <button class="tb" id="sideB" title="Panel lateral: miniaturas, marcadores y comentarios" aria-label="Panel lateral: miniaturas, marcadores y comentarios" aria-expanded="false" aria-controls="side">☰</button>
     </div>
-    <div class="grp"><button class="tb" id="micP" title="Escribir con la voz (dictáfono)">Dictar</button><select id="dlang" title="Idioma del dictado" aria-label="Idioma del dictado" style="max-width:150px"></select></div>
+    <div class="grp"><button class="tb tb-mic" id="micP" title="Escribir con la voz (dictáfono)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/></svg><span>Dictar</span></button><select id="dlang" title="Idioma del dictado" aria-label="Idioma del dictado" style="max-width:150px"></select></div>
     <div class="grp" id="tools">
       <button class="tb" data-tool="select" title="Seleccionar (V)" aria-label="Seleccionar (V)">↖</button>
       <button class="tb" data-tool="hand" title="Mano: arrastrar para desplazarse (G)" aria-label="Mano: arrastrar para desplazarse (G)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
@@ -759,7 +762,7 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
       <!-- voz -->
       <div class="rvoicegrp" style="display:flex; gap:4px; align-items:center; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border); margin-left:10px">
         <select id="rlang" aria-label="Idioma" title="Idioma" style="width:110px; font-size:12px; padding:2px;" onchange="updateRVoices()"></select>
-        <button class="tb" id="micR" title="Escribir con la voz (dictáfono)">Dictar</button>
+        <button class="tb tb-mic" id="micR" title="Escribir con la voz (dictáfono)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/></svg><span>Dictar</span></button>
         <select id="rvoice" aria-label="Voz de lectura" style="width:120px; font-size:12px; padding:2px;"></select>
         <input type="range" id="rrate" aria-label="Velocidad de voz" min=".5" max="2" step=".1" value="1" style="width:60px; margin:0;" title="Velocidad">
         <button class="tb go" id="playR">▶ Leer</button>
@@ -3694,7 +3697,7 @@ function refreshWriterUI(){
   if(!writerMode)return;
   $('#rtitle').textContent=T('Documento nuevo');
   $('#rtext').placeholder=T('Escribe aquí o pulsa "Dictar" y habla…');
-  $('#micR').textContent=wrOn?T('⏹ Parar dictado'):T('Dictar');
+  $('#micR span').textContent=wrOn?T('⏹ Parar dictado'):T('Dictar');
 }
 $('#newDocBtn').onclick=$('#heroNew').onclick=openWriter;
 $('#rx').addEventListener('click',leaveWriter);
@@ -3779,13 +3782,13 @@ function wrStop(){
   wrKeepDraft(); // no perder las últimas palabras
   wrOn=false;wrRetry=0;
   wrDropRec();wrLocalDrop();wrFxRun++;clearTimeout(wrWatch);
-  $('#micR').classList.remove('rec');$('#micR').textContent=T('Dictar');wrLive('');
+  $('#micR').classList.remove('rec');$('#micR span').textContent=T('Dictar');wrLive('');
 }
 function wrStart(){
   stopR();
   const area=wrEl=wrTarget();if(!area)return toast(T('Toca primero el recuadro donde quieres escribir.'),4000);const _a=area;if(area===edAdapter&&document.activeElement===wed)wrPos=area.selectionEnd;else wrPos=document.activeElement===area?area.selectionEnd:area.value.length;
   wrOn=true;wrRetry=0;wrFails=0;
-  $('#micR').classList.add('rec');$('#micR').textContent=T('⏹ Parar dictado');wrLive('');
+  $('#micR').classList.add('rec');$('#micR span').textContent=T('⏹ Parar dictado');wrLive('');
   if(!WR_SR||wrForceLocal)return wrLocalStart();
   // Firefox: con clave, Groq; sin ella, su reconocimiento en el dispositivo (en tiempo real)
   if(/Firefox\//.test(navigator.userAgent))return wrGroqKey()?wrLocalStart():wrFirefoxStart();
@@ -4032,7 +4035,7 @@ function wrLocalFinish(){
   const cap=wrCap;cap.ending=true;
   if(cap.ctx)wrCut(cap);
   wrCloseMic(cap);
-  $('#micR').textContent=T('⏹ Transcribiendo…');$('#micP').textContent=T('⏹ Transcribiendo…');
+  $('#micR span').textContent=T('⏹ Transcribiendo…');$('#micP span').textContent=T('⏹ Transcribiendo…');
   toast(T('Transcribiendo…'),2500);
   cap.queue.then(()=>{if(wrCap===cap){wrStop();toast(T('Dictado detenido.'),1500)}});
 }
@@ -4316,7 +4319,7 @@ $('#micP').onclick=async()=>{
   if(el.isConnected&&!wrOn){el.focus({preventScroll:true});wrStart()}
 };
 document.addEventListener('input',e=>{const el=e.target;if(el.maxLength>0&&el.value.length>el.maxLength){el.value=el.value.slice(0,el.maxLength);el.dispatchEvent(new Event('input'))}},true);
-new MutationObserver(()=>{const on=$('#micR').classList.contains('rec');$('#micP').classList.toggle('rec',on);$('#micP').textContent=T(on?'⏹ Parar dictado':'Dictar')}).observe($('#micR'),{attributes:true});
+new MutationObserver(()=>{const on=$('#micR').classList.contains('rec');$('#micP').classList.toggle('rec',on);$('#micP span').textContent=T(on?'⏹ Parar dictado':'Dictar')}).observe($('#micR'),{attributes:true});
 /* si se borra el cuadro (X, deshacer…), apagar el micrófono */
 new MutationObserver(()=>{if(wrOn&&wrEl instanceof Element&&!wrEl.isConnected)wrStop()}).observe($('#viewer'),{childList:true,subtree:true});
 ['#rp','#rn','#rx','#closeB'].forEach(id=>$(id).addEventListener('click',()=>{if(wrOn)wrStop()},true));
