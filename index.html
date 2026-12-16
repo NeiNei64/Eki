@@ -825,8 +825,10 @@ select:not([multiple]){-webkit-appearance:none;-moz-appearance:none;appearance:n
   <button class="btn" id="bannerCloseBtn" style="background:transparent;color:var(--text-muted);padding:.5rem" aria-label="Cerrar">✕</button>
 </div>
 
-<script src="/libs/pdf.min.js"></script>
 <script src="/libs/pdf-lib.min.js"></script>
+<script type="module">
+try{const pdfjsLib=await import('/libs/pdf.min.mjs');pdfjsLib.GlobalWorkerOptions.workerSrc='/libs/pdf.worker.min.mjs';window.pdfjsLib=pdfjsLib}catch(e){console.error('No se pudo cargar pdf.js:',e)}
+</script>
 <script>
 // idioma de la interfaz: el del dispositivo salvo que se elija otro en el selector
 const UI_LANGS={es:'Español',eu:'Euskara',fr:'Français',en:'English'};
@@ -1085,7 +1087,6 @@ const MOBILE_MQ='(max-width:1400px) and (pointer:coarse), (max-width:760px)';
 function isMobileUI(){return matchMedia(MOBILE_MQ).matches}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], NS='http://www.w3.org/2000/svg';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-pdfjsLib.GlobalWorkerOptions.workerSrc='/libs/pdf.worker.min.js';
 let pdf=null,bytes,fname,key,scale=1.3,cur=1,tool='select',anns={},rendered={},obs,voices=[],speaking=false,paused=false;
 let selectedTx=null;
 let readerTextCache={};
@@ -1411,7 +1412,7 @@ function renderPage(n){
     const textBox=document.createElement('div');textBox.className='textLayer';textBox.style.setProperty('--scale-factor',scale);
     const overlay=document.createElementNS(NS,'svg');overlay.setAttribute('viewBox',`0 0 ${viewport.width/scale} ${viewport.height/scale}`);overlay.classList.add('ov');overlay.dataset.n=n;
     holder.append(canvas,textBox,overlay);
-    await pdfjsLib.renderTextLayer({textContentSource:await pdfPage.getTextContent(),container:textBox,viewport:viewport,textDivs:[]}).promise;
+    await new pdfjsLib.TextLayer({textContentSource:await pdfPage.getTextContent(),container:textBox,viewport:viewport}).render();
     if(!textBox.querySelector('span')){holder.classList.add('notext');ocrLoad();if(ocrCache[n])buildOcrLayer(n)}
     drawAnns(n);bindOv(overlay);markFind(n);addLinks(n,pdfPage,viewport,holder);addForms(n,pdfPage,viewport,holder);
     (anns[n]||[]).forEach((a,i)=>{if(a.t==='tx')createTxBox(holder,n,i,a)});
@@ -2126,7 +2127,7 @@ function ttsWorkerMain(){
     async put(k,res){try{const b=await res.blob();await store('readwrite',st=>st.put(b,String(k)))}catch(e){}}
   };
   const getLocal=cfg=>synth||(synth=import(cfg.lib).then(m=>{
-    m.env.allowLocalModels=false;m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=cache;
+    m.env.allowLocalModels=false;m.env.backends.onnx.wasm.wasmPaths=self.location.origin+'/libs/ort/';m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=cache;
     m.env.remotePathTemplate='{model}/resolve/{revision}/eus/';
     return m.pipeline('text-to-speech',cfg.model,{dtype:'fp32'});
   }).catch(e=>{synth=null;throw e}));
@@ -2176,7 +2177,8 @@ function ttsCancel(){
 const isCancel=e=>!!(e&&/cancelado/.test(e.message));
 // voz local en euskera: Meta MMS-TTS (VITS) con transformers.js. ~114 MB la primera vez, luego caché. CC-BY-NC 4.0
 const LOCAL_MODEL='Brainmom/teclado-fonologico-voces';
-const LOCAL_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+const LOCAL_LIB=new URL('/libs/transformers.min.js',location.href).href;
+const ORT_WASM=new URL('/libs/ort/',location.href).href;
 let localTTS=null,olEngine='google';
 function f32ToWavUrl(samples,sr){
   const n=samples.length,b=new ArrayBuffer(44+n*2),view=new DataView(b),writeTag=(o,t)=>{for(let i=0;i<t.length;i++)view.setUint8(o+i,t.charCodeAt(i))};
@@ -2223,7 +2225,7 @@ async function localTTSUrlMain(text){
     toast(T('Preparando la voz local en euskera…'),60000);
     try{navigator.storage.persist().catch(()=>{})}catch(e){}
     localTTS=import(LOCAL_LIB).then(m=>{
-      m.env.allowLocalModels=false;
+      m.env.allowLocalModels=false;m.env.backends.onnx.wasm.wasmPaths=ORT_WASM;
       m.env.useBrowserCache=false;m.env.useCustomCache=true;m.env.customCache=voiceCache;
       m.env.remotePathTemplate='{model}/resolve/{revision}/eus/';
       return m.pipeline('text-to-speech',LOCAL_MODEL,{dtype:'fp32'});
@@ -3898,7 +3900,7 @@ async function run({id,audio,lang,lib,model}){
   try{
     if(loaded!==model){
       const m=await import(lib);
-      m.env.allowLocalModels=false;
+      m.env.allowLocalModels=false;m.env.backends.onnx.wasm.wasmPaths=self.location.origin+'/libs/ort/';
       if(pipe)await pipe.dispose();
       pipe=null;loaded='';
       pipe=await m.pipeline('automatic-speech-recognition',model,{dtype:'q8',progress_callback:p=>{
@@ -4492,7 +4494,7 @@ function sync(){
   note.classList.toggle('visible',off);
   if(off)info.open=true;
 }
-// Red de seguridad: si el script principal se detiene antes (p. ej. no carga /libs/pdf.min.js),
+// Red de seguridad: si el script principal se detiene antes (p. ej. no carga /libs/pdf.min.mjs),
 // las cajas seguirían en opacity:0. Este bloque es independiente y las muestra igualmente.
 try{document.querySelectorAll('.reveal:not(.visible)').forEach(card=>{
   if(!('IntersectionObserver' in window)){card.classList.add('visible');return}

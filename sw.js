@@ -1,18 +1,20 @@
-const CACHE_NAME = 'eki-pdf-v31';
+const CACHE_NAME = 'eki-pdf-v32';
 
 // Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
 // y el service worker anterior sigue en marcha (así no se queda una versión a medias).
 const CORE = [
   '/',
   '/manifest.json',
-  '/libs/pdf.min.js',
-  '/libs/pdf.worker.min.js',
+  '/libs/pdf.min.mjs',
+  '/libs/pdf.worker.min.mjs',
   '/libs/pdf-lib.min.js'
 ];
 
 // Extras: si alguno falta en el servidor no debe impedir la instalación
 const EXTRAS = [
   '/voces/piper-local.js',
+  '/libs/transformers.min.js',
+  '/libs/ort/ort-wasm-simd-threaded.jsep.wasm',
   '/icon.svg',
   '/icon-180.png',
   '/icon-192.png',
