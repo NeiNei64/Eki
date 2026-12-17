@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v33';
+const CACHE_NAME = 'eki-pdf-v34';
 
 // Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
 // y el service worker anterior sigue en marcha (así no se queda una versión a medias).
@@ -12,6 +12,11 @@ const CORE = [
 
 // Extras: si alguno falta en el servidor no debe impedir la instalación
 const EXTRAS = [
+  '/privacidad.html',
+  '/terminos.html',
+  '/cookies.html',
+  '/transparencia.html',
+  '/licencias.html',
   '/voces/piper-local.js',
   '/libs/transformers.min.js',
   '/libs/ort/ort-wasm-simd-threaded.jsep.wasm',
