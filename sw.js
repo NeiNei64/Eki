@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v32';
+const CACHE_NAME = 'eki-pdf-v33';
 
 // Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
 // y el service worker anterior sigue en marcha (así no se queda una versión a medias).
