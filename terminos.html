@@ -12,9 +12,14 @@
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.head-r{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
 .back{font-size:.875rem;color:var(--muted)}
+.langbar{display:flex;gap:.35rem;flex-wrap:wrap}
+.langbar button{font:inherit;font-size:.78rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.langbar button:hover{color:var(--text);border-color:var(--accent)}
+.langbar button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
 h1{font-size:1.9rem;margin-bottom:1.25rem}
 h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
@@ -30,9 +35,18 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <body>
 <header>
   <a class="logo" href="/">EKI <span>PDF</span></a>
-  <a class="back" href="/">Abrir la app</a>
+  <div class="head-r">
+    <a class="back" href="/">Abrir la app</a>
+    <div class="langbar" role="group" aria-label="Idioma">
+      <button type="button" data-setl="es">Español</button>
+      <button type="button" data-setl="eu">Euskara</button>
+      <button type="button" data-setl="fr">Français</button>
+      <button type="button" data-setl="en">English</button>
+    </div>
+  </div>
 </header>
 <main>
+<section data-l="es" data-title="Términos de uso — EKI PDF">
 <h1>Términos de uso</h1>
 <p>Estas condiciones rigen el uso de la aplicación EKI PDF. Al usarla, las aceptas.</p>
 
@@ -52,7 +66,7 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 </ul>
 
 <h2>Tus contenidos</h2>
-<p>Los documentos que abres, las anotaciones que creas y las claves que configuras son tuyos y permanecen en tu dispositivo. La app no los copia, no los almacena en ningún servidor y no los comparte, salvo lo que tú actives expresamente (véase la página de privacidad). Eres el responsable de contar con los derechos necesarios sobre los documentos que tratas y de cumplir la normativa aplicable cuando trates datos personales de terceros contenidos en ellos.</p>
+<p>Los documentos que abres, las anotaciones que creas y las claves que configures son tuyos y permanecen en tu dispositivo. La app no los copia, no los almacena en ningún servidor y no los comparte, salvo lo que tú actives expresamente (véase la página de privacidad). Eres el responsable de contar con los derechos necesarios sobre los documentos que tratas y de cumplir la normativa aplicable cuando trates datos personales de terceros contenidos en ellos.</p>
 
 <h2>Claves de terceros</h2>
 <p>Las claves de IA que introduces pertenecen a tus cuentas con los proveedores. Eres responsable de su custodia, de su uso y de cumplir las condiciones de cada proveedor. No las compartas ni publiques el archivo de copia de seguridad que la app puede exportar.</p>
@@ -61,10 +75,116 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <p>La app se ofrece «tal cual» y «según disponibilidad», sin garantías de ningún tipo, expresas o implícitas, incluidas la idoneidad para un fin concreto, la ausencia de errores o la disponibilidad ininterrumpida. En la máxima medida permitida por la ley, quien publica la app no responde por daños directos o indirectos, pérdida de datos, pérdida de oportunidades, errores de transcripción, traducción o lectura, ni por la indisponibilidad de servicios de terceros. Nada en estas condiciones limita las responsabilidades que la ley no permita excluir, en particular frente a consumidores.</p>
 
 <h2>Ley aplicable y jurisdicción</h2>
-<p>Estas condiciones se rigen por la legislación española, sin perjuicio de la normativa de la Unión Europea que resulte de aplicación y de los derechos que correspondan a los consumidores conforme a su legislación de residencia. Cualquier controversia se someterá a los tribunales que resulten competentes según las normas de la legislación procesal aplicable.</p>
+<p>Estas condiciones se rigen por la normativa de la Unión Europea que resulta de aplicación —en particular, la de protección de datos, la de comercio electrónico y la de protección de los consumidores— y, en lo que no esté armonizado, por la del lugar de residencia del usuario. Cualquier controversia se someterá a los tribunales competentes conforme a la normativa europea en materia de competencia judicial, que en todo caso garantiza al consumidor poder acudir a los de su lugar de residencia.</p>
 
 <h2>Modificaciones</h2>
-<p>Estas condiciones pueden actualizarse junto con la propia app. La versión publicada en esta página es la vigente, y la fecha de la app en la que figuran indica desde cuándo.</p>
+<p>Estas condiciones pueden actualizarse junto con la propia app. La versión publicada en esta página es la vigente.</p>
+</section>
+
+<section data-l="eu" data-title="Erabilera-baldintzak — EKI PDF" hidden>
+<h1>Erabilera-baldintzak</h1>
+<p>Baldintza hauek EKI PDF aplikazioaren erabilera arautzen dute. Erabiltzean, onartu egiten dituzu.</p>
+
+<h2>Uso zenbakitua</h2>
+<p>EKI PDF dokumentu PDFak irakurri, entzun, oharpendu eta ikasteko tresna da, dislexia, ikusmen murriztua edo beste irakurketa-behar batzuk dituzten pertsonentzako irisgarritasun-funtzioekin. Nabigatzailean erabil daiteke edo aplikazio gisa instalatu gailuan.</p>
+
+<h2>Ez da gailu medikoa</h2>
+<div class="note">
+<p>EKI PDF <strong>ez da gailu medikoa</strong> eta ez dago horrelakorik izateko ziurtatuta 2017/745 (UE) Erregelamenduaren arabera (produktu sanitarioak). Bere irakurketa lagunduko, ahots-sintesiko, OCRko eta itzulpeneko funtzioak hezkuntza- eta irisgarritasun-laguntza dira, eta ez dute inola ere ordezkatzen osasun-, hezkuntza- edo terapiako profesionalen ebaluazio, diagnostiko, tratamendu edo jarraipena. Laguntza kliniko edo pedagogiko espezializatua behar baduzu, jo dagokion profesionalengana.</p>
+</div>
+
+<h2>Adimen artifizialaren funtzioak</h2>
+<ul>
+  <li>AA funtzioak hautazkoak dira eta kanpoko hornitzaile baten zure gako propioa konfiguratzea eskatzen dute. Hornitzaile horren erabilera bere baldintzek ere arautzen dute, eta haren kostua eta kuota zure kontura dira.</li>
+  <li>AAren emaitzek (eskaneatutako orrialdeetako testua, itzulpenak, diktatuaren transkripzioak) akatsak izan ditzakete. Eduki garrantzitsua beti egiaztatu konfiantza egin aurretik, batez ere akademiko, profesional edo juridiko testuinguruetan.</li>
+  <li>Euskarazko lineako ahotsaren kalitatea kanpoko hirugarren baten zerbitzuaren mende dago, alda daitekeena edo erabilgarri egoteari utz diezaiokeena.</li>
+</ul>
+
+<h2>Zure edukiak</h2>
+<p>Irekitzen dituzun dokumentuak, sortzen dituzun oharpenak eta konfiguratzen dituzun gakoak zureak dira eta zure gailuan geratzen dira. App-ak ez ditu kopiatzen, ez zerbitzari batean gordetzen eta ez partekatzen, zuk berariaz aktibatzen duzua izan ezik (ikus pribatutasun-orria). Zure esku dago tratatzen dituzun dokumentuen gaineko eskubideak izatea eta horietan hirugarrenen datu pertsonalak daudenean aplikagarri den araudia betetzea.</p>
+
+<h2>Hirugarrenen gakoak</h2>
+<p>Sartzen dituzun AA gakoak hornitzaileekin dituzun kontuena dira. Zure erantzukizuna da haien zaintza, erabilera eta hornitzaile bakoitzaren baldintzak betetzea. Ez partekatu eta ez argitaratu app-ak esportatzen duen babeskopia-fitxategia.</p>
+
+<h2>Erantzukizun-muga</h2>
+<p>App-a «dagoen bezala» eta «eskuragarri dagoen bezala» eskaintzen da, inolako bermerik gabe, adierazirik edo inplizitua, xede jakin baterako egokitasuna, akatsik eza edo etenik gabeko eskuragarritasuna barne. Legeak baimentzen duen neurri handienean, app-a argitaratzen duenak ez du erantzuten zuzeneko edo zeharkako kalteengatik, datuen galduengatik, aukeren galduengatik, transkripzio, itzulpen edo irakurketa akatsengatik, ez eta hirugarrenen zerbitzuak eskura ez egoteagatik. Baldintza hauetako ezerk ez ditu legeak baztertzea ezinezkoa zaizkion erantzukizunak mugatzen, batez ere kontsumitzaileen aurrean.</p>
+
+<h2>Aplikagarri den legea eta jurisdikzioa</h2>
+<p>Baldintza hauek aplikagarri den Europar Batasuneko araudiak arautzen dituzte —bereziki, datu-babesei, merkataritza elektronikoari eta kontsumitzaileen babesei buruzkoak— eta, bateratuta ez dagoen neurrian, erabiltzailearen bizilekuko araudiak. Sinismenak epaiketa-eskumenari buruzko EBko araudiaren arabera eskudun diren epaitegiei aurkeztuko zaizkie; araudi horrek, edonola ere, kontsumitzaileak bere bizilekuko epaitegietara jo ahal izatea bermatzen du.</p>
+
+<h2>Aldaketak</h2>
+<p>Baldintza hauek app-arekin batera egunera daitezke. Orri honetan argitaratutako bertsioa da indarrean dagoena.</p>
+</section>
+
+<section data-l="fr" data-title="Conditions d'utilisation — EKI PDF" hidden>
+<h1>Conditions d'utilisation</h1>
+<p>Les présentes conditions régissent l'utilisation de l'application EKI PDF. En l'utilisant, vous les acceptez.</p>
+
+<h2>Usage prévu</h2>
+<p>EKI PDF est un outil de lecture, d'écoute, d'annotation et d'étude de documents PDF, avec des fonctions d'accessibilité pensées pour les personnes dyslexiques, malvoyantes ou ayant d'autres besoins de lecture. Elle s'utilise dans le navigateur ou s'installe comme application sur l'appareil.</p>
+
+<h2>Ceci n'est pas un dispositif médical</h2>
+<div class="note">
+<p>EKI PDF <strong>n'est pas un dispositif médical</strong> et n'est pas certifiée comme tel au sens du règlement (UE) 2017/745 relatif aux dispositifs médicaux. Ses fonctions de lecture assistée, de synthèse vocale, d'OCR et de traduction sont des aides éducatives et d'accessibilité ; elles ne remplacent en aucun cas l'évaluation, le diagnostic, le traitement ou le suivi par des professionnels de santé, de l'éducation ou de la thérapie. Si vous avez besoin d'un accompagnement clinique ou pédagogique spécialisé, adressez-vous aux professionnels compétents.</p>
+</div>
+
+<h2>Fonctions d'intelligence artificielle</h2>
+<ul>
+  <li>Les fonctions d'IA sont facultatives et exigent que vous configuriez votre propre clé d'un fournisseur externe. L'usage de ce fournisseur est en outre régi par ses propres conditions, et son coût et son quota sont à votre charge.</li>
+  <li>Les résultats de l'IA (texte des pages scannées, traductions, transcriptions de la dictée) peuvent comporter des erreurs. Vérifiez toujours le contenu important avant de vous y fier, notamment en contexte académique, professionnel ou juridique.</li>
+  <li>La qualité de la voix en ligne en basque dépend d'un service tiers externe qui peut varier ou cesser d'être disponible.</li>
+</ul>
+
+<h2>Vos contenus</h2>
+<p>Les documents que vous ouvrez, les annotations que vous créez et les clés que vous configurez sont les vôtres et restent sur votre appareil. L'app ne les copie pas, ne les stocke sur aucun serveur et ne les partage pas, sauf ce que vous activez expressément (voir la page Confidentialité). Vous êtes responsable de détenir les droits nécessaires sur les documents que vous traitez et de respecter la réglementation applicable lorsque vous traitez des données personnelles de tiers qu'ils contiennent.</p>
+
+<h2>Clés de tiers</h2>
+<p>Les clés d'IA que vous saisissez appartiennent à vos comptes auprès des fournisseurs. Vous êtes responsable de leur conservation, de leur usage et du respect des conditions de chaque fournisseur. Ne partagez ni ne publiez le fichier de sauvegarde que l'app peut exporter.</p>
+
+<h2>Limitation de responsabilité</h2>
+<p>L'app est fournie « en l'état » et « selon la disponibilité », sans aucune garantie, expresse ou implicite, y compris l'adéquation à un usage particulier, l'absence d'erreurs ou la disponibilité continue. Dans la mesure maximale permise par la loi, l'éditeur de l'app ne répond ni des dommages directs ou indirects, ni des pertes de données ou d'opportunités, ni des erreurs de transcription, de traduction ou de lecture, ni de l'indisponibilité des services tiers. Rien dans ces conditions ne limite les responsabilités que la loi ne permet pas d'exclure, en particulier vis-à-vis des consommateurs.</p>
+
+<h2>Droit applicable et juridiction</h2>
+<p>Les présentes conditions sont régies par la réglementation de l'Union européenne applicable — en particulier celle sur la protection des données, le commerce électronique et la protection des consommateurs — et, pour ce qui n'est pas harmonisé, par celle du lieu de résidence de l'utilisateur. Tout litige sera soumis aux tribunaux compétents conformément à la réglementation européenne en matière de compétence judiciaire, qui garantit en tout état de cause au consommateur de pouvoir saisir ceux de son lieu de résidence.</p>
+
+<h2>Modifications</h2>
+<p>Ces conditions peuvent être mises à jour en même temps que l'app. La version publiée sur cette page est celle en vigueur.</p>
+</section>
+
+<section data-l="en" data-title="Terms of use — EKI PDF" hidden>
+<h1>Terms of use</h1>
+<p>These terms govern the use of the EKI PDF application. By using it, you accept them.</p>
+
+<h2>Intended use</h2>
+<p>EKI PDF is a tool for reading, listening to, annotating and studying PDF documents, with accessibility features designed for people with dyslexia, low vision or other reading needs. It can be used in the browser or installed as an app on the device.</p>
+
+<h2>Not a medical device</h2>
+<div class="note">
+<p>EKI PDF <strong>is not a medical device</strong> and is not certified as such under Regulation (EU) 2017/745 on medical devices. Its assisted-reading, speech-synthesis, OCR and translation features are educational and accessibility aids; they do not in any case replace assessment, diagnosis, treatment or follow-up by healthcare, educational or therapeutic professionals. If you need specialised clinical or educational support, please consult the relevant professionals.</p>
+</div>
+
+<h2>Artificial intelligence functions</h2>
+<ul>
+  <li>AI functions are optional and require you to configure your own key from an external provider. Use of that provider is also governed by its own terms, and its cost and quota are at your expense.</li>
+  <li>AI results (text of scanned pages, translations, dictation transcripts) may contain errors. Always verify important content before relying on it, especially in academic, professional or legal contexts.</li>
+  <li>The quality of the online Basque voice depends on an external third-party service that may change or cease to be available.</li>
+</ul>
+
+<h2>Your content</h2>
+<p>The documents you open, the annotations you create and the keys you configure are yours and remain on your device. The app does not copy them, does not store them on any server and does not share them, except what you expressly activate (see the Privacy page). You are responsible for holding the necessary rights over the documents you process and for complying with applicable law when processing third parties' personal data contained in them.</p>
+
+<h2>Third-party keys</h2>
+<p>The AI keys you enter belong to your accounts with the providers. You are responsible for their safekeeping, their use and compliance with each provider's terms. Do not share or publish the backup file the app can export.</p>
+
+<h2>Limitation of liability</h2>
+<p>The app is provided "as is" and "as available", without warranties of any kind, express or implied, including fitness for a particular purpose, freedom from errors or uninterrupted availability. To the maximum extent permitted by law, the publisher of the app is not liable for direct or indirect damages, loss of data or opportunities, transcription, translation or reading errors, or unavailability of third-party services. Nothing in these terms limits liabilities that cannot be excluded by law, in particular towards consumers.</p>
+
+<h2>Applicable law and jurisdiction</h2>
+<p>These terms are governed by the applicable law of the European Union — in particular on data protection, electronic commerce and consumer protection — and, where not harmonised, by that of the user's place of residence. Any dispute shall be submitted to the courts having jurisdiction under European Union rules on jurisdiction, which in any case guarantee consumers access to the courts of their place of residence.</p>
+
+<h2>Changes</h2>
+<p>These terms may be updated together with the app itself. The version published on this page is the one in force.</p>
+</section>
 </main>
 <footer>
   <nav class="footer-links" aria-label="Información legal">
@@ -76,5 +196,37 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   </nav>
   <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
 </footer>
+<script>
+(function(){
+  var LANGS={es:1,eu:1,fr:1,en:1},l='es';
+  try{
+    var p=new URLSearchParams(location.search).get('l');
+    if(p&&LANGS[p])l=p;
+    else{
+      var s=null;try{s=localStorage.getItem('eki_ui')}catch(e){}
+      if(s&&LANGS[s])l=s;
+      else{var n=((navigator.languages&&navigator.languages[0])||navigator.language||'es').toLowerCase().split('-')[0];if(LANGS[n])l=n}
+    }
+  }catch(e){}
+  var FOOT={es:['Privacidad','Términos de uso','Cookies y almacenamiento','Transparencia','Licencias'],eu:['Pribatutasuna','Erabilera-baldintzak','Cookieak eta biltegiratzea','Gardentasuna','Lizentziak'],fr:['Confidentialité',"Conditions d'utilisation",'Cookies et stockage','Transparence','Licences'],en:['Privacy','Terms of use','Cookies and storage','Transparency','Licenses']};
+  var NAV={es:'Información legal',eu:'Lege-informazioa',fr:'Informations légales',en:'Legal information'};
+  var BACK={es:'Abrir la app',eu:'Ireki app-a',fr:"Ouvrir l'app",en:'Open the app'};
+  function show(x){
+    document.documentElement.lang=x;
+    var secs=document.querySelectorAll('main section[data-l]');
+    for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-l')===x;secs[i].hidden=!on;if(on&&secs[i].getAttribute('data-title'))document.title=secs[i].getAttribute('data-title')}
+    var bs=document.querySelectorAll('.langbar [data-setl]');
+    for(var j=0;j<bs.length;j++){var on2=bs[j].getAttribute('data-setl')===x;bs[j].classList.toggle('on',on2);bs[j].setAttribute('aria-pressed',on2?'true':'false')}
+    var nav=document.querySelector('footer nav.footer-links');
+    if(nav){nav.setAttribute('aria-label',NAV[x]);var ls=nav.querySelectorAll('a'),fl=FOOT[x];
+      for(var k=0;k<ls.length&&k<fl.length;k++){ls[k].textContent=fl[k];ls[k].setAttribute('href',ls[k].getAttribute('href').split('?')[0]+'?l='+x)}}
+    var back=document.querySelector('header a.back');
+    if(back)back.textContent=BACK[x];
+  }
+  var bar=document.querySelectorAll('.langbar [data-setl]');
+  for(var m=0;m<bar.length;m++)bar[m].addEventListener('click',function(){show(this.getAttribute('data-setl'))});
+  show(l);
+})();
+</script>
 </body>
 </html>

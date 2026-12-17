@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v34';
+const CACHE_NAME = 'eki-pdf-v35';
 
 // Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
 // y el service worker anterior sigue en marcha (así no se queda una versión a medias).
@@ -81,11 +81,12 @@ self.addEventListener('activate', (event) => {
 });
 
 // La página: red primero, pero con tiempo máximo. Sin conexión o con conexión muy mala
-// se abre al instante la copia guardada.
+// se abre al instante la copia guardada. Primero la página pedida (p. ej. una página
+// legal con ?l=xx) y solo si no está, la portada.
 async function page(request) {
   const cache = await caches.open(CACHE_NAME);
   const fallback = async () =>
-    (await cache.match('/')) || (await cache.match(request, { ignoreSearch: true })) || Response.error();
+    (await cache.match(request, { ignoreSearch: true })) || (await cache.match('/')) || Response.error();
   try {
     const response = await Promise.race([
       fetch(request),

@@ -1031,6 +1031,13 @@ I18N_ROWS.push(...[
 ["Atajos de una sola letra","Letra bakarreko lasterbideak","Raccourcis à une seule lettre","Single-key shortcuts"],
 ["Visor del documento","Dokumentu-ikustailea","Visionneuse du document","Document viewer"]
 ]);
+I18N_ROWS.push(...[
+["Información legal","Lege-informazioa","Informations légales","Legal information"],
+["Términos de uso","Erabilera-baldintzak","Conditions d'utilisation","Terms of use"],
+["Cookies y almacenamiento","Cookieak eta biltegiratzea","Cookies et stockage","Cookies and storage"],
+["Transparencia","Gardentasuna","Transparence","Transparency"],
+["Licencias","Lizentziak","Licences","Licenses"]
+]);
 const I18N={eu:{},fr:{},en:{}};
 I18N_ROWS.forEach(row=>{I18N.eu[row[0]]=row[1];I18N.fr[row[0]]=row[2];I18N.en[row[0]]=row[3]});
 let uiLang='es';
@@ -1067,6 +1074,11 @@ function applyI18n(root){
     _i18nAttrs.set(node,rec);
   });
 }
+function updateLegalLinks(l){
+  document.querySelectorAll('.footer-links a').forEach(a=>{
+    try{const u=new URL(a.getAttribute('href'),location.origin);u.searchParams.set('l',l);a.setAttribute('href',u.pathname+u.search)}catch(e){}
+  });
+}
 function setUILang(l,save){
   if(!UI_LANGS[l])l=UI_FALLBACK;
   uiLang=l;document.documentElement.lang=l;
@@ -1075,6 +1087,7 @@ function setUILang(l,save){
     picker.value=l;
   });
   applyI18n(document.body);
+  updateLegalLinks(l);
   if(save){try{localStorage.setItem('eki_ui',l)}catch(e){}}
   if(typeof refreshDynamicUI==='function')refreshDynamicUI();
 }
