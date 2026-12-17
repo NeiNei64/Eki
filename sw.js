@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eki-pdf-v35';
+const CACHE_NAME = 'eki-pdf-v36';
 
 // Lo imprescindible para arrancar sin conexión. Si algo de esto falla, la instalación falla
 // y el service worker anterior sigue en marcha (así no se queda una versión a medias).
@@ -31,7 +31,7 @@ const EXTRAS = [
 ];
 
 // las llamadas a la IA y la voz en línea van siempre directas a la red
-const NO_CACHE_HOSTS = ['googleapis.com', 'agnes-ai.com', 'groq.com', 'freellmapi.com', 'translate.google.com', 'openai.com', 'openrouter.ai'];
+const NO_CACHE_HOSTS = ['googleapis.com', 'agnes-ai.com', 'groq.com', 'freellmapi.com', 'translate.google.com', 'openai.com', 'openrouter.ai', 'cloudflareinsights.com'];
 
 // transformers.js ya guarda el modelo de voz en su propia caché: no duplicarlo
 const isModel = (url) => /(^|\.)(huggingface\.co|hf\.co)$/.test(new URL(url).hostname);

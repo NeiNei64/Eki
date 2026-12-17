@@ -75,12 +75,13 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <p>Ninguno de estos datos se envía a ningún servidor de la app: no existe ningún servidor de la app que reciba datos.</p>
 
 <h2>Datos que salen del dispositivo y cuándo</h2>
-<p>Solo cuando tú activas una función concreta que lo requiere. Si no usas estas funciones, no sale nada de tu dispositivo:</p>
+<p>En los siguientes casos salen datos de tu dispositivo. La medición de tráfico es la única que ocurre por sí sola al cargar las páginas; todas las demás requieren que tú actives la función:</p>
 <ul>
   <li><strong>Funciones de IA</strong> (texto de páginas escaneadas, selección de texto en imágenes, traducción, voz de IA): la imagen de la página o el texto seleccionado se envían al proveedor de IA <em>que tú elijas y configures con tu propia clave</em> (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI u otro compatible). El proveedor recibe el contenido y lo trata según sus propias condiciones.</li>
   <li><strong>Dictado por voz</strong>: si has configurado una clave de Groq, el audio se envía a Groq para transcribirlo. Si no, se usa el reconocimiento de voz del navegador (en algunos navegadores el audio se procesa en sus servidores; en otros, en el propio dispositivo) o un modelo local descargado que transcribe íntegramente en tu dispositivo.</li>
   <li><strong>Voz en línea en euskera</strong>: el texto a leer se envía a Google para generar el audio.</li>
   <li><strong>Descarga de modelos</strong>: el modelo de dictado local y los modelos de análisis se descargan una vez desde su fuente original (Hugging Face). Es una descarga: no se envían tus datos.</li>
+  <li><strong>Medición de tráfico</strong>: al cargar las páginas web de la app, se envía a Cloudflare (Web Analytics) un registro agregado de la visita (página vista, página de origen, país aproximado, tipo de dispositivo), sin cookies y sin identificar a nadie. No incluye nada de tus documentos.</li>
 </ul>
 <p>Los archivos PDF nunca se envían completos a ningún servicio: solo el texto o la imagen de las páginas cuyas funciones de IA o voz en línea actives.</p>
 
@@ -95,7 +96,7 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   <li>No crea cuentas de usuario ni pide datos de registro.</li>
   <li>No tiene servidores donde se guarden tus documentos, anotaciones o claves.</li>
   <li>No instala cookies.</li>
-  <li>No hace analítica ni telemetría: no mide, no registra y no transmite estadísticas de uso.</li>
+  <li>No crea perfiles ni sigue a nadie: la única medición es un recuento agregado del tráfico web (páginas vistas, países, tipo de dispositivo, sin cookies ni identificación de personas). No registra qué documentos abres ni qué haces con ellos.</li>
   <li>No muestra publicidad ni hace seguimiento publicitario.</li>
   <li>No vende, alquila ni cede tus datos. No los conoce: no llegan a ninguna parte controlada por la app.</li>
 </ul>
@@ -135,12 +136,13 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <p>Datu hauetako bat ere ez da aplikazioaren ezein zerbitzarira bidaltzen: ez dago daturik jasotzen duen aplikazio-zerbitzaririk.</p>
 
 <h2>Zer datu ateratzen diren gailutik eta noiz</h2>
-<p>Soilik zuk horretarako funtzio jakin bat aktibatzen duzunean. Funtzio hauek erabiltzen ez badituzu, ezer ez da zure gailutik ateratzen:</p>
+<p>Kasu hauetan datu batzuk gailutik ateratzen dira. Trafiko-neurketa da orrialdeak kargatzean berez gertatzen den bakarra; gainerako guztiek zuk funtzioa aktibatzea eskatzen dute:</p>
 <ul>
   <li><strong>AA funtzioak</strong> (eskaneatutako orrialdeetako testua, irudietako testuaren hautapena, itzulpena, AA ahotsa): prozesatzen duzun orrialdearen irudia edo hautatutako testua <em>zuk aukeratu eta zure gakoarekin konfiguratutako</em> AA hornitzaileari bidaltzen zaizkio (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI edo beste bateragarri bat). Hornitzaileak edukia jasotzen du eta bere baldintzen arabera tratatzen du.</li>
   <li><strong>Ahots bidezko diktatua</strong>: Groq-ren gakoa konfiguratuta baduzu, audioa Groq-era bidaltzen da transkribatzeko. Bestela, nabigatzailearen ahots-ezagutza erabiltzen da (nabigatzaile batzuetan audioa haien zerbitzarietan prozesatzen da; beste batzuetan, gailuan bertan) edo deskargatutako modelo lokal bat, erabat zure gailuan transkribatzen duena.</li>
   <li><strong>Lineako euskarazko ahotsa</strong>: irakurri behar den testua Googlera bidaltzen da audioa sortzeko.</li>
   <li><strong>Modeloen deskarga</strong>: diktatu lokalaren modeloa eta analisi-modeloak behin deskargatzen dira haien jatorrizko iturritik (Hugging Face). Deskerra bat da: zure daturik ez da bidaltzen.</li>
+  <li><strong>Trafiko-neurketa</strong>: app-aren web-orrialdeak kargatzean, Cloudflarrera (Web Analytics) bisitaren erregistro agregatu bat bidaltzen da (ikustaldi orrialdea, jatorrizko orrialdea, herrialde gutxi gorabehera, gailu mota), cookierik gabe eta inor identifikatu gabe. Zure dokumentuetako ezer ez du barne hartzen.</li>
 </ul>
 <p>PDF fitxategiak ez dira inoiz osorik bidaltzen inolako zerbitzura: AAren edo lineako ahotsaren funtzioak aktibatzen dituzun orrialdeetako testua edo irudia besterik ez.</p>
 
@@ -155,7 +157,7 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   <li>Ez du erabiltzaile-konturik sortzen eta ez du erregistratzeko daturik eskatzen.</li>
   <li>Ez du zure dokumentuak, oharpenak edo gakoak gordetzen dituen zerbitzaririk.</li>
   <li>Ez ditu cookieak instalatzen.</li>
-  <li>Ez du analitikarik eta telemetriarik: ez neurtzen, ez erregistratzen eta ez erabilera-estatistikarik bidaltzen.</li>
+  <li>Ez du profilik sortzen eta ez du inor jarraitzen: neurketa bakarra web-trafikoaren zenbaketa agregatu bat da (ikustaldiak, herrialdeak, gailu mota; cookierik gabe eta inor identifikatu gabe). Ez du erregistratzen zein dokumentu irekitzen dituzun eta horiekin zer egiten duzun.</li>
   <li>Ez du iragarkirik erakusten eta ez du publizitate-jarraipenik egiten.</li>
   <li>Ez ditu zure datuak saltzen, alokatzen eta lagatzen. Ez ditu ezagutzen: aplikazioak kontrolatutako leku batera ez dira iristen.</li>
 </ul>
@@ -195,12 +197,13 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <p>Aucune de ces données n'est envoyée à un serveur de l'app : il n'existe aucun serveur de l'app qui reçoive des données.</p>
 
 <h2>Données qui quittent l'appareil et quand</h2>
-<p>Uniquement lorsque vous activez une fonction qui l'exige. Sans ces fonctions, rien ne quitte votre appareil :</p>
+<p>Dans les cas suivants, des données quittent votre appareil. La mesure de trafic est la seule qui se produise d'elle-même au chargement des pages ; toutes les autres exigent que vous activiez la fonction :</p>
 <ul>
   <li><strong>Fonctions d'IA</strong> (texte des pages scannées, sélection de texte dans les images, traduction, voix IA) : l'image de la page ou le texte sélectionné est envoyé au fournisseur d'IA <em>que vous choisissez et configurez avec votre propre clé</em> (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI ou autre compatible). Le fournisseur reçoit le contenu et le traite selon ses propres conditions.</li>
   <li><strong>Dictée vocale</strong> : si vous avez configuré une clé Groq, l'audio est envoyé à Groq pour transcription. Sinon, c'est la reconnaissance vocale du navigateur (certains navigateurs traitent l'audio sur leurs serveurs ; d'autres, sur l'appareil) ou un modèle local téléchargé qui transcrit entièrement sur votre appareil.</li>
   <li><strong>Voix en ligne en basque</strong> : le texte à lire est envoyé à Google pour générer l'audio.</li>
   <li><strong>Téléchargement de modèles</strong> : le modèle de dictée locale et les modèles d'analyse sont téléchargés une fois depuis leur source d'origine (Hugging Face). C'est un téléchargement : vos données ne sont pas envoyées.</li>
+  <li><strong>Mesure de trafic</strong> : au chargement des pages web de l'app, un enregistrement agrégé de la visite est envoyé à Cloudflare (Web Analytics) (page vue, page d'origine, pays approximatif, type d'appareil), sans cookies ni identification de quiconque. Il n'inclut rien de vos documents.</li>
 </ul>
 <p>Les PDF ne sont jamais envoyés en entier à un service : seulement le texte ou l'image des pages dont vous activez les fonctions d'IA ou de voix en ligne.</p>
 
@@ -215,7 +218,7 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   <li>Elle ne crée aucun compte utilisateur et ne demande aucune donnée d'inscription.</li>
   <li>Elle n'a aucun serveur où seraient enregistrés vos documents, annotations ou clés.</li>
   <li>Elle n'installe aucun cookie.</li>
-  <li>Pas d'analytique ni de télémétrie : rien n'est mesuré, enregistré ni transmis comme statistiques d'usage.</li>
+  <li>Aucun profil ni pistage individuel : la seule mesure est un décompte agrégé du trafic web (pages vues, pays, type d'appareil, sans cookies ni identification des personnes). Elle n'enregistre ni les documents que vous ouvrez ni ce que vous en faites.</li>
   <li>Aucune publicité ni pistage publicitaire.</li>
   <li>Elle ne vend, ne loue et ne cède aucune donnée. Elle ne les connaît pas : elles n'arrivent nulle part contrôlé par l'app.</li>
 </ul>
@@ -255,12 +258,13 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <p>None of this data is sent to any server of the app: no such server exists.</p>
 
 <h2>Data that leaves the device, and when</h2>
-<p>Only when you activate a specific function that requires it. If you do not use these functions, nothing leaves your device:</p>
+<p>In the following cases, data leaves your device. Traffic measurement is the only one that happens by itself when pages load; all the others require you to activate the function:</p>
 <ul>
   <li><strong>AI functions</strong> (text of scanned pages, text selection in images, translation, AI voice): the image of the page or the selected text is sent to the AI provider <em>that you choose and configure with your own key</em> (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI or another compatible one). The provider receives the content and processes it under its own terms.</li>
   <li><strong>Voice dictation</strong>: if you have configured a Groq key, the audio is sent to Groq for transcription. Otherwise, the browser's speech recognition is used (some browsers process the audio on their servers; others, on the device itself) or a downloaded local model that transcribes entirely on your device.</li>
   <li><strong>Online Basque voice</strong>: the text to be read is sent to Google to generate the audio.</li>
   <li><strong>Model downloads</strong>: the local dictation model and the analysis models are downloaded once from their original source (Hugging Face). It is a download: your data is not sent.</li>
+  <li><strong>Traffic measurement</strong>: when the app's web pages load, an aggregated record of the visit is sent to Cloudflare (Web Analytics) (page viewed, referring page, approximate country, device type), cookieless and identifying no one. It includes nothing from your documents.</li>
 </ul>
 <p>PDF files are never sent in full to any service: only the text or image of the pages whose AI or online-voice functions you activate.</p>
 
@@ -275,7 +279,7 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   <li>It does not create user accounts or ask for registration data.</li>
   <li>It has no servers where your documents, annotations or keys are stored.</li>
   <li>It does not install cookies.</li>
-  <li>No analytics and no telemetry: nothing is measured, recorded or transmitted as usage statistics.</li>
+  <li>No profiles and no individual tracking: the only measurement is an aggregate count of web traffic (page views, countries, device type, cookieless and identifying no one). It records neither which documents you open nor what you do with them.</li>
   <li>No advertising and no advertising tracking.</li>
   <li>It does not sell, rent or hand over your data. It does not know them: they never reach anywhere controlled by the app.</li>
 </ul>
