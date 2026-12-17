@@ -12,9 +12,14 @@
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.head-r{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
 .back{font-size:.875rem;color:var(--muted)}
+.langbar{display:flex;gap:.35rem;flex-wrap:wrap}
+.langbar button{font:inherit;font-size:.78rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.langbar button:hover{color:var(--text);border-color:var(--accent)}
+.langbar button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
 h1{font-size:1.9rem;margin-bottom:1.25rem}
 h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
@@ -35,14 +40,23 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <body>
 <header>
   <a class="logo" href="/">EKI <span>PDF</span></a>
-  <a class="back" href="/">Abrir la app</a>
+  <div class="head-r">
+    <a class="back" href="/">Abrir la app</a>
+    <div class="langbar" role="group" aria-label="Idioma">
+      <button type="button" data-setl="es">Español</button>
+      <button type="button" data-setl="eu">Euskara</button>
+      <button type="button" data-setl="fr">Français</button>
+      <button type="button" data-setl="en">English</button>
+    </div>
+  </div>
 </header>
 <main>
+<section data-l="es" data-title="Cookies y almacenamiento — EKI PDF">
 <h1>Cookies y almacenamiento</h1>
 
 <h2>¿Necesita esta app un aviso o consentimiento de cookies?</h2>
 <div class="note">
-<p><strong>No.</strong> EKI PDF no utiliza ninguna cookie, ni propia ni de terceros, no incorpora analítica, no hace seguimiento publicitario y no comunicar datos personales a terceros por iniciativa propia. Por eso no se muestra ningún banner de cookies y no se pide consentimiento para ello.</p>
+<p><strong>No.</strong> EKI PDF no utiliza ninguna cookie, ni propia ni de terceros, no incorpora analítica, no hace seguimiento publicitario y no comunica datos personales a terceros por iniciativa propia. Por eso no se muestra ningún banner de cookies y no se pide consentimiento para ello.</p>
 <p>Razonamiento jurídico: el artículo 5.3 de la directiva 2002/58/CE (directiva ePrivacy), incorporado al ordenamiento español por el artículo 22.2 de la LSSI, solo exige consentimiento informado para el almacenamiento o el acceso de información en el equipo del usuario cuando no esté exento. La excepción alcanza al almacenamiento «estrictamente necesario para prestar un servicio de la sociedad de la información solicitado expresamente por el destinatario». Todo el almacenamiento de EKI PDF entra en esa excepción: preferencias de la interfaz, anotaciones del documento que el usuario abre, claves que el propio usuario configura para usar funciones que él mismo activa, y archivos de la app necesarios para que funcione sin conexión. No existe ningún almacenamiento con fines de analítica, publicidad o seguimiento, que es precisamente lo que el consentimiento trata de controlar. Además, el RGPD no queda afectado porque los datos nunca llegan a responsable alguno distinto del propio usuario en su dispositivo.</p>
 </div>
 
@@ -72,6 +86,118 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   <li><strong>Firma</strong>: botón de eliminar firma en su panel.</li>
   <li><strong>Todo lo demás</strong> (anotaciones, preferencias, cachés, modelos): borra los datos y las cookies del sitio desde la configuración de tu navegador, o desinstala la app si la instalaste, lo que elimina también su almacenamiento local.</li>
 </ul>
+</section>
+
+<section data-l="eu" data-title="Cookieak eta biltegiratzea — EKI PDF" hidden>
+<h1>Cookieak eta biltegiratzea</h1>
+
+<h2>Aplikazioak cookie-ohar edo baimenik behar du?</h2>
+<div class="note">
+<p><strong>Ez.</strong> EKI PDF-ek ez du cookierik erabiltzen, ez berea ez hirugarrenena, ez du analitikarik, ez du publizitate-jarraipenik egiten eta ez die datu pertsonalik komunikatzen hirugarrenei bere ekimenez. Horregatik ez da cookie-oharrerik erakusten eta ez da baimenik eskatzen horretarako.</p>
+<p>Arrazoi juridikoa: 2002/58/CE zuzentarauaren 5.3 artikuluak (LSSIren 22.2 artikuluaren bidez espainiar zuzenbidean sartua) bakarrik eskatzen du baimen informatua erabiltzailearen gailuan informazioa gordetzeko edo atzitzeko, salbuespenik ez dagoenean. Salbuespenak hartzen du «estriktuki beharrezkoa den» gordetzea, hots, hartzaileak berariaz eskatutako informazio-gizarte-zerbitzua emateko. EKI PDFen gordetze guztia salbuespen horretan sartzen da: interfazearen hobespenak, erabiltzaileak irekitzen duen dokumentuaren oharpenak, berak konfiguratutako gakoak berak aktibatutako funtzioetarako, eta app-ak konexiorik gabe funtziona dezan behar diren fitxategiak. Ez dago analitika-, publizitate- edo jarraipen-helburuetarako gordetzerik, eta hori da, hain zuzen, baimenak kontrolatu nahi duena. Gainera, DBE (RGPD) ez dago kaltetuta, datuak inoiz ez direlako iristen erabiltzailearen gailuko arduradun desberdin batekera.</p>
+</div>
+
+<h2>Zer gordetzen du aplikazioak eta non</h2>
+<p>Aplikazioak nabigatzailearen hiru mekanismo erabiltzen ditu, denak zure gailuan:</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Mekanismoa</th><th>Gakoak edo sarrerak</th><th>Edukia</th></tr>
+  <tr><td rowspan="3"><code>localStorage</code></td><td><code>eki_ai_keys</code>, <code>eki_sig</code>, <code>eki_ui</code>, <code>eki_tlang</code>, <code>eki_vlang</code>, <code>eki_euvoice</code>, <code>eki_autolang</code>, <code>eki_charkeys</code></td><td>AA gakoak, gordetako sinadura, hizkuntzak eta irakurketa- eta interfaze-hobespenak.</td></tr>
+  <tr><td>Dokumentuko sarrerak eta <code>eki_newdoc</code></td><td>Oharpenak, orrialdeen OCR cachea, inprimakien balioak eta idazketa moduaren zirriborroa.</td></tr>
+  <tr><td>—</td><td>Cookierik ez: aplikazioak ez du inoiz <code>document.cookie</code> idazten eta ez du cookierik irakurtzen.</td></tr>
+  <tr><td>IndexedDB</td><td><code>eki_store</code>, <code>eki-voz</code></td><td>Gakoen babeskopia eta ahotsen eta diktatu-modeloen fitxategiak.</td></tr>
+  <tr><td>Cache API (service worker)</td><td><code>eki-pdf-v33</code> edo berriagoa, <code>eki-voces-v1</code></td><td>Apparen fitxategiak konexiorik gabe erabiltzeko eta euskarazko motorra eta ahotsak.</td></tr>
+</table>
+</div>
+
+<h2>Zer ez den gordetzen</h2>
+<ul>
+  <li>Zure PDF dokumentuak ez dira gordetzen: memorian irekitzen dira eta ixtean desagertzen dira, oharpenak izan ezik, horiek bai gordetzen dira berreskuratzeko.</li>
+  <li>Ez da ezer gordetzen zerbitzari batean: ez dago biltegi hori.</li>
+  <li>Kanpoko zerbitzu hautazkoak (AA, Groq-rekin diktatua, lineako ahotsa) sarez deitzen dira, aplikazioaren cookierik gabe.</li>
+</ul>
+
+<h2>Nola ezabatu dena</h2>
+<ul>
+  <li><strong>AA gakoak</strong>: app-aren «API gakoa» paneleko gako bakoitzaren ✕ botoia.</li>
+  <li><strong>Sinadura</strong>: bere paneleko sinadura ezabatzeko botoia.</li>
+  <li><strong>Gainerako dena</strong> (oharpenak, hobespenak, cacheak, modeloak): ezabatu gunearen datuak eta cookieak nabigatzailearen ezarpenetatik, edo desinstalatu app-a instalatu baduzu; horrek bere biltegira lokala ere ezabatzen du.</li>
+</ul>
+</section>
+
+<section data-l="fr" data-title="Cookies et stockage — EKI PDF" hidden>
+<h1>Cookies et stockage</h1>
+
+<h2>Cette app a-t-elle besoin d'un avis ou d'un consentement pour les cookies ?</h2>
+<div class="note">
+<p><strong>Non.</strong> EKI PDF n'utilise aucun cookie, ni sien ni de tiers, n'intègre pas d'analytique, ne fait pas de pistage publicitaire et ne communique pas de données personnelles à des tiers de sa propre initiative. C'est pourquoi aucun bandeau de cookies n'est affiché et qu'aucun consentement n'est demandé à ce sujet.</p>
+<p>Raisonnement juridique : l'article 5.3 de la directive 2002/58/CE (directive ePrivacy), transposé en droit espagnol par l'article 22.2 de la LSSI, n'exige un consentement éclairé pour le stockage ou l'accès à des informations sur l'équipement de l'utilisateur que s'il n'est pas exempté. L'exception couvre le stockage « strictement nécessaire pour fournir un service de la société de l'information expressément demandé par le destinataire ». Tout le stockage d'EKI PDF entre dans cette exception : préférences de l'interface, annotations du document ouvert par l'utilisateur, clés que l'utilisateur configure lui-même pour les fonctions qu'il active, et fichiers de l'app nécessaires au fonctionnement hors ligne. Il n'existe aucun stockage à des fins d'analytique, de publicité ou de pistage, précisément ce que le consentement vise à encadrer. De plus, le RGPD n'est pas concerné, car les données ne parviennent jamais à un responsable du traitement autre que l'utilisateur lui-même, sur son appareil.</p>
+</div>
+
+<h2>Ce que l'app enregistre, et où</h2>
+<p>L'app utilise trois mécanismes du navigateur, tous sur votre appareil :</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Mécanisme</th><th>Clés ou entrées</th><th>Contenu</th></tr>
+  <tr><td rowspan="3"><code>localStorage</code></td><td><code>eki_ai_keys</code>, <code>eki_sig</code>, <code>eki_ui</code>, <code>eki_tlang</code>, <code>eki_vlang</code>, <code>eki_euvoice</code>, <code>eki_autolang</code>, <code>eki_charkeys</code></td><td>Clés d'IA, signature enregistrée, langues et préférences de lecture et d'interface.</td></tr>
+  <tr><td>Entrées par document et <code>eki_newdoc</code></td><td>Annotations, cache d'OCR des pages, valeurs de formulaires et brouillon du mode écriture.</td></tr>
+  <tr><td>—</td><td>Aucun cookie : l'app n'écrit jamais dans <code>document.cookie</code> et ne lit pas de cookies.</td></tr>
+  <tr><td>IndexedDB</td><td><code>eki_store</code>, <code>eki-voz</code></td><td>Sauvegarde des clés et fichiers des voix et des modèles de dictée.</td></tr>
+  <tr><td>Cache API (service worker)</td><td><code>eki-pdf-v33</code> ou ultérieur, <code>eki-voces-v1</code></td><td>Fichiers de l'app pour l'usage hors ligne, et moteur et voix basques.</td></tr>
+</table>
+</div>
+
+<h2>Ce qui n'est pas enregistré</h2>
+<ul>
+  <li>Vos documents PDF ne sont pas enregistrés : ils s'ouvrent en mémoire et disparaissent à la fermeture, sauf les annotations, qui sont conservées pour être retrouvées.</li>
+  <li>Aucune donnée n'est enregistrée sur un serveur : ce magasin n'existe pas.</li>
+  <li>Les services externes facultatifs (IA, dictée avec Groq, voix en ligne) sont appelés par le réseau sans cookies de l'app.</li>
+</ul>
+
+<h2>Comment tout effacer</h2>
+<ul>
+  <li><strong>Clés d'IA</strong> : bouton ✕ de chaque clé dans le panneau « Clé API » de l'app.</li>
+  <li><strong>Signature</strong> : bouton de suppression de signature dans son panneau.</li>
+  <li><strong>Tout le reste</strong> (annotations, préférences, caches, modèles) : effacez les données et cookies du site depuis les réglages de votre navigateur, ou désinstallez l'app si vous l'avez installée, ce qui supprime aussi son stockage local.</li>
+</ul>
+</section>
+
+<section data-l="en" data-title="Cookies and storage — EKI PDF" hidden>
+<h1>Cookies and storage</h1>
+
+<h2>Does this app need a cookie notice or consent?</h2>
+<div class="note">
+<p><strong>No.</strong> EKI PDF uses no cookies, neither its own nor third parties', includes no analytics, does no advertising tracking and does not communicate personal data to third parties on its own initiative. That is why no cookie banner is shown and no consent is requested for this.</p>
+<p>Legal reasoning: Article 5.3 of Directive 2002/58/EC (the ePrivacy Directive), transposed into Spanish law by Article 22.2 of the LSSI, only requires informed consent for storing or accessing information on the user's equipment where no exemption applies. The exemption covers storage "strictly necessary to provide an information society service expressly requested by the recipient". All of EKI PDF's storage falls within this exemption: interface preferences, annotations of the document the user opens, keys the user configures themselves for functions they activate, and app files needed for offline use. There is no storage for analytics, advertising or tracking purposes, which is precisely what consent is meant to govern. Moreover, the GDPR is not engaged, because the data never reaches any controller other than the users themselves, on their own devices.</p>
+</div>
+
+<h2>What the app stores, and where</h2>
+<p>The app uses three browser mechanisms, all on your device:</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Mechanism</th><th>Keys or entries</th><th>Content</th></tr>
+  <tr><td rowspan="3"><code>localStorage</code></td><td><code>eki_ai_keys</code>, <code>eki_sig</code>, <code>eki_ui</code>, <code>eki_tlang</code>, <code>eki_vlang</code>, <code>eki_euvoice</code>, <code>eki_autolang</code>, <code>eki_charkeys</code></td><td>AI keys, saved signature, languages and reading/interface preferences.</td></tr>
+  <tr><td>Per-document entries and <code>eki_newdoc</code></td><td>Annotations, page OCR cache, form values and the writing-mode draft.</td></tr>
+  <tr><td>—</td><td>No cookies: the app never writes <code>document.cookie</code> and never reads cookies.</td></tr>
+  <tr><td>IndexedDB</td><td><code>eki_store</code>, <code>eki-voz</code></td><td>Backup of the keys and files for voices and dictation models.</td></tr>
+  <tr><td>Cache API (service worker)</td><td><code>eki-pdf-v33</code> or later, <code>eki-voces-v1</code></td><td>App files for offline use, and the Basque engine and voices.</td></tr>
+</table>
+</div>
+
+<h2>What is not stored</h2>
+<ul>
+  <li>Your PDF documents are not stored: they are opened in memory and disappear when closed, except the annotations, which are kept so they can be restored.</li>
+  <li>No data is stored on any server: that store does not exist.</li>
+  <li>The optional external services (AI, dictation with Groq, online voice) are called over the network without any cookies from the app.</li>
+</ul>
+
+<h2>How to delete everything</h2>
+<ul>
+  <li><strong>AI keys</strong>: the ✕ button for each key in the app's «API key» panel.</li>
+  <li><strong>Signature</strong>: the delete-signature button in its panel.</li>
+  <li><strong>Everything else</strong> (annotations, preferences, caches, models): clear the site data and cookies from your browser settings, or uninstall the app if you installed it, which also removes its local storage.</li>
+</ul>
+</section>
 </main>
 <footer>
   <nav class="footer-links" aria-label="Información legal">
@@ -83,5 +209,37 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   </nav>
   <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
 </footer>
+<script>
+(function(){
+  var LANGS={es:1,eu:1,fr:1,en:1},l='es';
+  try{
+    var p=new URLSearchParams(location.search).get('l');
+    if(p&&LANGS[p])l=p;
+    else{
+      var s=null;try{s=localStorage.getItem('eki_ui')}catch(e){}
+      if(s&&LANGS[s])l=s;
+      else{var n=((navigator.languages&&navigator.languages[0])||navigator.language||'es').toLowerCase().split('-')[0];if(LANGS[n])l=n}
+    }
+  }catch(e){}
+  var FOOT={es:['Privacidad','Términos de uso','Cookies y almacenamiento','Transparencia','Licencias'],eu:['Pribatutasuna','Erabilera-baldintzak','Cookieak eta biltegiratzea','Gardentasuna','Lizentziak'],fr:['Confidentialité',"Conditions d'utilisation",'Cookies et stockage','Transparence','Licences'],en:['Privacy','Terms of use','Cookies and storage','Transparency','Licenses']};
+  var NAV={es:'Información legal',eu:'Lege-informazioa',fr:'Informations légales',en:'Legal information'};
+  var BACK={es:'Abrir la app',eu:'Ireki app-a',fr:"Ouvrir l'app",en:'Open the app'};
+  function show(x){
+    document.documentElement.lang=x;
+    var secs=document.querySelectorAll('main section[data-l]');
+    for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-l')===x;secs[i].hidden=!on;if(on&&secs[i].getAttribute('data-title'))document.title=secs[i].getAttribute('data-title')}
+    var bs=document.querySelectorAll('.langbar [data-setl]');
+    for(var j=0;j<bs.length;j++){var on2=bs[j].getAttribute('data-setl')===x;bs[j].classList.toggle('on',on2);bs[j].setAttribute('aria-pressed',on2?'true':'false')}
+    var nav=document.querySelector('footer nav.footer-links');
+    if(nav){nav.setAttribute('aria-label',NAV[x]);var ls=nav.querySelectorAll('a'),fl=FOOT[x];
+      for(var k=0;k<ls.length&&k<fl.length;k++){ls[k].textContent=fl[k];ls[k].setAttribute('href',ls[k].getAttribute('href').split('?')[0]+'?l='+x)}}
+    var back=document.querySelector('header a.back');
+    if(back)back.textContent=BACK[x];
+  }
+  var bar=document.querySelectorAll('.langbar [data-setl]');
+  for(var m=0;m<bar.length;m++)bar[m].addEventListener('click',function(){show(this.getAttribute('data-setl'))});
+  show(l);
+})();
+</script>
 </body>
 </html>

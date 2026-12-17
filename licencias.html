@@ -12,9 +12,14 @@
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.head-r{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
 .back{font-size:.875rem;color:var(--muted)}
+.langbar{display:flex;gap:.35rem;flex-wrap:wrap}
+.langbar button{font:inherit;font-size:.78rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.langbar button:hover{color:var(--text);border-color:var(--accent)}
+.langbar button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
 h1{font-size:1.9rem;margin-bottom:1.25rem}
 h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
@@ -33,9 +38,18 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <body>
 <header>
   <a class="logo" href="/">EKI <span>PDF</span></a>
-  <a class="back" href="/">Abrir la app</a>
+  <div class="head-r">
+    <a class="back" href="/">Abrir la app</a>
+    <div class="langbar" role="group" aria-label="Idioma">
+      <button type="button" data-setl="es">Español</button>
+      <button type="button" data-setl="eu">Euskara</button>
+      <button type="button" data-setl="fr">Français</button>
+      <button type="button" data-setl="en">English</button>
+    </div>
+  </div>
 </header>
 <main>
+<section data-l="es" data-title="Licencias — EKI PDF">
 <h1>Licencias</h1>
 <p>EKI PDF incorpora componentes de terceros. Esta tabla indica el titular, el origen y la licencia de cada uno. Los textos completos de las licencias están disponibles en sus fuentes oficiales.</p>
 
@@ -62,6 +76,94 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 </ul>
 
 <p>Los servicios externos opcionales (proveedores de IA, dictado con Groq, voz en línea en euskera) no se distribuyen con la app: se invocan en línea bajo las condiciones de cada proveedor.</p>
+</section>
+
+<section data-l="eu" data-title="Lizentziak — EKI PDF" hidden>
+<h1>Lizentziak</h1>
+<p>EKI PDF-ek hirugarrenen osagaiak biltzen ditu. Taula honek bakoitzaren jabea, jatorria eta lizentzia adierazten ditu. Lizentzien testu osoak eskura daude haien iturri ofizialetan.</p>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Osagaia</th><th>Funtzioa app-ean</th><th>Jabea</th><th>Jatorria</th><th>Lizentzia</th></tr>
+  <tr><td>pdf.js 4.10.38</td><td>PDF ikustailea eta testuaren ateratzailea</td><td>Mozilla proiektua</td><td>Mozillaren pdf.js proiektua</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache-2.0</a></td></tr>
+  <tr><td>pdf-lib</td><td>PDFak gorde eta aldatzea</td><td>pdf-lib proiektua eta laguntzaileak</td><td>pdf-lib proiektua</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>transformers.js</td><td>Diktatua eta analisi lokala gailuan</td><td>Hugging Face</td><td>Hugging Face-ren Transformers JS proiektua</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache-2.0</a></td></tr>
+  <tr><td>Whisper (whisper-tiny eta whisper-small modeloak)</td><td>Diktatua gailuan transkribatzea</td><td>OpenAI</td><td>OpenAI-ren Whisper proiektua (komunitatearen bihurketak)</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>ONNX Runtime Web</td><td>Ahots-modeloak exekutatzea</td><td>Microsoft</td><td>ONNX Runtime proiektua</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>piper_phonemize (eSpeak NGrekin)</td><td>Ahots-motorraren fonematzailea</td><td>Piper proiektua; eSpeak NG eta laguntzaileak</td><td>Piper TTS proiektua</td><td><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a></td></tr>
+  <tr><td>Maider eta Antton ahotsak</td><td>Euskarazko ahotsa</td><td>HiTZ / Aholab (UPV/EHU)</td><td>HiTZ / Aholab-ek argitaratutako Piper modeloak</td><td><a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></td></tr>
+</table>
+</div>
+
+<h2>Onarpenak</h2>
+<ul>
+  <li><strong>HiTZ</strong> eta <strong>Aholab-i</strong> (UPV/EHU), Maider eta Antton ahotsak modu librean sortu eta argitaratzeagatik, euskaraz ozen irakurtzea ahalbidetzen dutenak.</li>
+  <li><strong>Piper</strong> eta <strong>eSpeak NG</strong> proiekteei, haien fonematze-motorrak euskarazko ahots-sintesia sostengatzen duelako.</li>
+  <li><strong>Mozilla-ri</strong>, pdf.jsengatik, dokumentu-ikustailearen oinarria.</li>
+  <li><strong>pdf-lib</strong>, <strong>Hugging Face</strong>, <strong>ONNX Runtime</strong> eta <strong>Whisper</strong> komunitateei, haien tresnek diktatua eta analisia erabiltzailearen gailuan bertan funtziona dezaten.</li>
+  <li>Euskara zabaltzeko komunitateari, hizkuntza-baliabide irekiekin egiten duen lanak honelako proiektuei ere onura dakarrelako.</li>
+</ul>
+
+<p>Kanpoko zerbitzu hautazkoak (AA hornitzaileak, Groq-rekin diktatua, euskarazko lineako ahotsa) ez dira app-arekin banatzen: online deitzen dira, hornitzaile bakoitzaren baldintzen arabera.</p>
+</section>
+
+<section data-l="fr" data-title="Licences — EKI PDF" hidden>
+<h1>Licences</h1>
+<p>EKI PDF intègre des composants tiers. Ce tableau indique le titulaire, l'origine et la licence de chacun. Les textes complets des licences sont disponibles sur leurs sources officielles.</p>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Composant</th><th>Rôle dans l'app</th><th>Titulaire</th><th>Origine</th><th>Licence</th></tr>
+  <tr><td>pdf.js 4.10.38</td><td>Visionneuse et extraction de texte des PDF</td><td>Projet Mozilla</td><td>Projet pdf.js de Mozilla</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache-2.0</a></td></tr>
+  <tr><td>pdf-lib</td><td>Enregistrer et modifier les PDF</td><td>Projet pdf-lib et contributeurs</td><td>Projet pdf-lib</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>transformers.js</td><td>Dictée et analyse locale sur l'appareil</td><td>Hugging Face</td><td>Projet Transformers JS de Hugging Face</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache-2.0</a></td></tr>
+  <tr><td>Whisper (modèles whisper-tiny et whisper-small)</td><td>Transcription de la dictée sur l'appareil</td><td>OpenAI</td><td>Projet Whisper d'OpenAI (conversions communautaires)</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>ONNX Runtime Web</td><td>Exécution des modèles de voix</td><td>Microsoft</td><td>Projet ONNX Runtime</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>piper_phonemize (avec eSpeak NG)</td><td>Phonémiseur du moteur de voix</td><td>Projet Piper ; eSpeak NG et contributeurs</td><td>Projet Piper TTS</td><td><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a></td></tr>
+  <tr><td>Voix Maider et Antton</td><td>Voix en basque</td><td>HiTZ / Aholab (UPV/EHU)</td><td>Modèles Piper publiés par HiTZ / Aholab</td><td><a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></td></tr>
+</table>
+</div>
+
+<h2>Remerciements</h2>
+<ul>
+  <li>À <strong>HiTZ</strong> et <strong>Aholab</strong> (UPV/EHU), pour avoir créé et publié librement les voix Maider et Antton, qui rendent possible la lecture à voix haute en basque.</li>
+  <li>Aux projets <strong>Piper</strong> et <strong>eSpeak NG</strong>, dont le moteur de phonémisation soutient la synthèse vocale en basque.</li>
+  <li>À <strong>Mozilla</strong>, pour pdf.js, la base de la visionneuse de documents.</li>
+  <li>Aux communautés de <strong>pdf-lib</strong>, <strong>Hugging Face</strong>, <strong>ONNX Runtime</strong> et <strong>Whisper</strong>, dont les outils permettent à la dictée et à l'analyse de fonctionner sur l'appareil même de l'utilisateur.</li>
+  <li>À la communauté de diffusion du basque, dont le travail avec des ressources linguistiques ouvertes bénéficie aussi à des projets comme celui-ci.</li>
+</ul>
+
+<p>Les services externes facultatifs (fournisseurs d'IA, dictée avec Groq, voix en ligne en basque) ne sont pas distribués avec l'app : ils sont appelés en ligne selon les conditions de chaque fournisseur.</p>
+</section>
+
+<section data-l="en" data-title="Licenses — EKI PDF" hidden>
+<h1>Licenses</h1>
+<p>EKI PDF includes third-party components. This table lists the holder, origin and licence of each one. The full licence texts are available from their official sources.</p>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Component</th><th>Role in the app</th><th>Holder</th><th>Origin</th><th>Licence</th></tr>
+  <tr><td>pdf.js 4.10.38</td><td>PDF viewer and text extraction</td><td>Mozilla Project</td><td>Mozilla's pdf.js project</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache-2.0</a></td></tr>
+  <tr><td>pdf-lib</td><td>Saving and modifying PDFs</td><td>pdf-lib project and contributors</td><td>pdf-lib project</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>transformers.js</td><td>On-device dictation and analysis</td><td>Hugging Face</td><td>Hugging Face's Transformers JS project</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache-2.0</a></td></tr>
+  <tr><td>Whisper (whisper-tiny and whisper-small models)</td><td>On-device dictation transcription</td><td>OpenAI</td><td>OpenAI's Whisper project (community conversions)</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>ONNX Runtime Web</td><td>Running the voice models</td><td>Microsoft</td><td>ONNX Runtime project</td><td><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT</a></td></tr>
+  <tr><td>piper_phonemize (with eSpeak NG)</td><td>Phonemiser of the voice engine</td><td>Piper project; eSpeak NG and contributors</td><td>Piper TTS project</td><td><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a></td></tr>
+  <tr><td>Maider and Antton voices</td><td>Basque voice</td><td>HiTZ / Aholab (UPV/EHU)</td><td>Piper models published by HiTZ / Aholab</td><td><a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></td></tr>
+</table>
+</div>
+
+<h2>Acknowledgements</h2>
+<ul>
+  <li>To <strong>HiTZ</strong> and <strong>Aholab</strong> (UPV/EHU), for creating and freely publishing the Maider and Antton voices, which make reading aloud in Basque possible.</li>
+  <li>To the <strong>Piper</strong> and <strong>eSpeak NG</strong> projects, whose phonemisation engine underpins Basque speech synthesis.</li>
+  <li>To <strong>Mozilla</strong>, for pdf.js, the foundation of the document viewer.</li>
+  <li>To the <strong>pdf-lib</strong>, <strong>Hugging Face</strong>, <strong>ONNX Runtime</strong> and <strong>Whisper</strong> communities, whose tools make dictation and analysis run on the user's own device.</li>
+  <li>To the Basque language community, whose work with open linguistic resources also benefits projects like this one.</li>
+</ul>
+
+<p>The optional external services (AI providers, dictation with Groq, online Basque voice) are not distributed with the app: they are called online under each provider's terms.</p>
+</section>
 </main>
 <footer>
   <nav class="footer-links" aria-label="Información legal">
@@ -73,5 +175,37 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   </nav>
   <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
 </footer>
+<script>
+(function(){
+  var LANGS={es:1,eu:1,fr:1,en:1},l='es';
+  try{
+    var p=new URLSearchParams(location.search).get('l');
+    if(p&&LANGS[p])l=p;
+    else{
+      var s=null;try{s=localStorage.getItem('eki_ui')}catch(e){}
+      if(s&&LANGS[s])l=s;
+      else{var n=((navigator.languages&&navigator.languages[0])||navigator.language||'es').toLowerCase().split('-')[0];if(LANGS[n])l=n}
+    }
+  }catch(e){}
+  var FOOT={es:['Privacidad','Términos de uso','Cookies y almacenamiento','Transparencia','Licencias'],eu:['Pribatutasuna','Erabilera-baldintzak','Cookieak eta biltegiratzea','Gardentasuna','Lizentziak'],fr:['Confidentialité',"Conditions d'utilisation",'Cookies et stockage','Transparence','Licences'],en:['Privacy','Terms of use','Cookies and storage','Transparency','Licenses']};
+  var NAV={es:'Información legal',eu:'Lege-informazioa',fr:'Informations légales',en:'Legal information'};
+  var BACK={es:'Abrir la app',eu:'Ireki app-a',fr:"Ouvrir l'app",en:'Open the app'};
+  function show(x){
+    document.documentElement.lang=x;
+    var secs=document.querySelectorAll('main section[data-l]');
+    for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-l')===x;secs[i].hidden=!on;if(on&&secs[i].getAttribute('data-title'))document.title=secs[i].getAttribute('data-title')}
+    var bs=document.querySelectorAll('.langbar [data-setl]');
+    for(var j=0;j<bs.length;j++){var on2=bs[j].getAttribute('data-setl')===x;bs[j].classList.toggle('on',on2);bs[j].setAttribute('aria-pressed',on2?'true':'false')}
+    var nav=document.querySelector('footer nav.footer-links');
+    if(nav){nav.setAttribute('aria-label',NAV[x]);var ls=nav.querySelectorAll('a'),fl=FOOT[x];
+      for(var k=0;k<ls.length&&k<fl.length;k++){ls[k].textContent=fl[k];ls[k].setAttribute('href',ls[k].getAttribute('href').split('?')[0]+'?l='+x)}}
+    var back=document.querySelector('header a.back');
+    if(back)back.textContent=BACK[x];
+  }
+  var bar=document.querySelectorAll('.langbar [data-setl]');
+  for(var m=0;m<bar.length;m++)bar[m].addEventListener('click',function(){show(this.getAttribute('data-setl'))});
+  show(l);
+})();
+</script>
 </body>
 </html>

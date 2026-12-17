@@ -12,9 +12,14 @@
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.head-r{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
 .back{font-size:.875rem;color:var(--muted)}
+.langbar{display:flex;gap:.35rem;flex-wrap:wrap}
+.langbar button{font:inherit;font-size:.78rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.langbar button:hover{color:var(--text);border-color:var(--accent)}
+.langbar button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
 h1{font-size:1.9rem;margin-bottom:1.25rem}
 h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
@@ -35,9 +40,18 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <body>
 <header>
   <a class="logo" href="/">EKI <span>PDF</span></a>
-  <a class="back" href="/">Abrir la app</a>
+  <div class="head-r">
+    <a class="back" href="/">Abrir la app</a>
+    <div class="langbar" role="group" aria-label="Idioma">
+      <button type="button" data-setl="es">Español</button>
+      <button type="button" data-setl="eu">Euskara</button>
+      <button type="button" data-setl="fr">Français</button>
+      <button type="button" data-setl="en">English</button>
+    </div>
+  </div>
 </header>
 <main>
+<section data-l="es" data-title="Privacidad — EKI PDF">
 <h1>Privacidad</h1>
 <p>EKI PDF es una aplicación que funciona íntegramente en tu navegador. Tus documentos no se suben a ningún servidor de la app: se abren, se leen, se anotan y se guardan en tu propio dispositivo.</p>
 
@@ -95,6 +109,187 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   <li><strong>Portabilidad</strong>: las claves pueden exportarse a un archivo JSON desde el panel de claves. Ese archivo contiene las claves completas en texto claro: guárdalo en un lugar privado y bórralo cuando no lo necesites.</li>
 </ul>
 <p>Cuando usas funciones de IA, de dictado con Groq o de voz en línea, quien trata esos datos es el proveedor externo correspondiente, según sus propias condiciones y política de privacidad, con tu clave y bajo tu control. La app no añade ningún dato tuyo a esas comunicaciones.</p>
+</section>
+
+<section data-l="eu" data-title="Pribatutasuna — EKI PDF" hidden>
+<h1>Pribatutasuna</h1>
+<p>EKI PDF nabigatzailean erabat funtzionatzen duen aplikazioa da. Zure dokumentuak ez dira aplikazioaren zerbitzari batera igotzen: zure gailuan bertan irekitzen, irakurtzen, oharpendu eta gordetzen dira.</p>
+
+<h2>Zer datu gordetzen diren eta non</h2>
+<p>Gordetze guztia lokala da, zure nabigatzailean. Aplikazioak nabigatzaileari eskatzen dio gordetzea mantentzea, saioen artean husteko ez dezan.</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Datua</th><th>Non</th><th>Zertarako</th></tr>
+  <tr><td>Konfiguratzen dituzun AA gakoak</td><td><code>localStorage</code> (<code>eki_ai_keys</code>) eta kopia bat IndexedDBn (<code>eki_store</code>)</td><td>Zuk aktibatzen dituzun AA funtzioak erabiltzeko. Ezkutatan erakusten dira (azken 4 karaktereak soilik) eta gakoen paneleko ✕ botoiarekin ezabatzen dira.</td></tr>
+  <tr><td>Oharpenak (nabarmendutakoak, oharrak, testu-koadroak, marrazkiak, jarritako sinadura)</td><td><code>localStorage</code> eta IndexedDB, dokumentu bakoitzeko</td><td>Dokumentu bera berriro irekitzean zure oharpenak berreskuratzeko, nabigatzaile berdinean.</td></tr>
+  <tr><td>Gordetako sinaduraren irudia</td><td><code>localStorage</code> (<code>eki_sig</code>)</td><td>Beste dokumentu batzuetan berrerabiltzeko. Sinadura ezabatzeko botoiarekin kentzen da.</td></tr>
+  <tr><td>Idazketa moduaren testua eta diktatuaren zirriborroa</td><td><code>localStorage</code></td><td>App-a ixten baduzu, idatzitakoa ez galtzeko.</td></tr>
+  <tr><td>Hobespenak (interfazearen hizkuntza, irakurketaren hizkuntza eta ahotsa, abiadura, koloreak, itzulpena, lasterbideak)</td><td><code>localStorage</code></td><td>Zure ezarpenak gogoratzeko.</td></tr>
+  <tr><td>Orrialdeen karaktere-ezagutzearen cachea</td><td><code>localStorage</code></td><td>Analizatutako orrialde bat berriro ez analizatzeko.</td></tr>
+  <tr><td>Ikustailean betetako inprimakien balioak</td><td><code>localStorage</code></td><td>Dokumentua berriro irekitzean eremuak berreskuratzeko.</td></tr>
+  <tr><td>Apparen fitxategiak (interfazea, ikustailea, liburutegiak, ikonoak)</td><td>Service worker-aren cachea (<code>eki-pdf-v33</code> edo berriagoa)</td><td>App-ak konexiorik gabe funtziona dezan eta azkar hasi dezan.</td></tr>
+  <tr><td>Ahots-motorra eta euskarazko ahotsak (Maider eta Antton)</td><td>Bere cachea (<code>eki-voces-v1</code>) eta IndexedDB (<code>eki-voz</code>)</td><td>Behin deskargatu ondoren, konexiorik gabe euskaraz ozen irakurtzeko.</td></tr>
+  <tr><td>Diktatu lokalaren modeloa (erabiltzen bada)</td><td>IndexedDB eta nabigatzailearen cachea</td><td>Zure ahotsa gailuaren bertan transkribatzeko.</td></tr>
+</table>
+</div>
+<p>Datu hauetako bat ere ez da aplikazioaren ezein zerbitzarira bidaltzen: ez dago daturik jasotzen duen aplikazio-zerbitzaririk.</p>
+
+<h2>Zer datu ateratzen diren gailutik eta noiz</h2>
+<p>Soilik zuk horretarako funtzio jakin bat aktibatzen duzunean. Funtzio hauek erabiltzen ez badituzu, ezer ez da zure gailutik ateratzen:</p>
+<ul>
+  <li><strong>AA funtzioak</strong> (eskaneatutako orrialdeetako testua, irudietako testuaren hautapena, itzulpena, AA ahotsa): prozesatzen duzun orrialdearen irudia edo hautatutako testua <em>zuk aukeratu eta zure gakoarekin konfiguratutako</em> AA hornitzaileari bidaltzen zaizkio (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI edo beste bateragarri bat). Hornitzaileak edukia jasotzen du eta bere baldintzen arabera tratatzen du.</li>
+  <li><strong>Ahots bidezko diktatua</strong>: Groq-ren gakoa konfiguratuta baduzu, audioa Groq-era bidaltzen da transkribatzeko. Bestela, nabigatzailearen ahots-ezagutza erabiltzen da (nabigatzaile batzuetan audioa haien zerbitzarietan prozesatzen da; beste batzuetan, gailuan bertan) edo deskargatutako modelo lokal bat, erabat zure gailuan transkribatzen duena.</li>
+  <li><strong>Lineako euskarazko ahotsa</strong>: irakurri behar den testua Googlera bidaltzen da audioa sortzeko.</li>
+  <li><strong>Modeloen deskarga</strong>: diktatu lokalaren modeloa eta analisi-modeloak behin deskargatzen dira haien jatorrizko iturritik (Hugging Face). Deskerra bat da: zure daturik ez da bidaltzen.</li>
+</ul>
+<p>PDF fitxategiak ez dira inoiz osorik bidaltzen inolako zerbitzura: AAren edo lineako ahotsaren funtzioak aktibatzen dituzun orrialdeetako testua edo irudia besterik ez.</p>
+
+<h2>Aplikazioak eskatzen dituen gailu-baimenak</h2>
+<ul>
+  <li><strong>Mikrofonoa</strong>: ahots bidezko diktaturako soilik, mikrofono-botoiarekin aktibatuta duzun bitartean. Sakatzen duzun unean eskatzen da, eta ukatu egin dezakezu.</li>
+</ul>
+<p>Ez da beste baimenik eskatzen: aplikazioak ez du kamerarik, kokapenik, jakinarazpenik, gailuaren agendarik eta sentsorerik erabiltzen.</p>
+
+<h2>Zer EZ duen egiten aplikazioak</h2>
+<ul>
+  <li>Ez du erabiltzaile-konturik sortzen eta ez du erregistratzeko daturik eskatzen.</li>
+  <li>Ez du zure dokumentuak, oharpenak edo gakoak gordetzen dituen zerbitzaririk.</li>
+  <li>Ez ditu cookieak instalatzen.</li>
+  <li>Ez du analitikarik eta telemetriarik: ez neurtzen, ez erregistratzen eta ez erabilera-estatistikarik bidaltzen.</li>
+  <li>Ez du iragarkirik erakusten eta ez du publizitate-jarraipenik egiten.</li>
+  <li>Ez ditu zure datuak saltzen, alokatzen eta lagatzen. Ez ditu ezagutzen: aplikazioak kontrolatutako leku batera ez dira iristen.</li>
+</ul>
+
+<h2>Erabiltzailearen eskubideak</h2>
+<p>Aplikazioak tratatzen dituen datu pertsonal guztiak zure gailuan geratzen direnez, kontrola zuzena da:</p>
+<ul>
+  <li><strong>AA gakoak ezabatzea</strong>: «API gakoa» paneleko gako bakoitzaren ✕ botoia, edo nabigatzailean gunearen datuak ezabatuz.</li>
+  <li><strong>Sinadura ezabatzea</strong>: dagokion paneleko sinadura ezabatzeko botoia.</li>
+  <li><strong>Dena ezabatzea</strong> (oharpenak, hobespenak, cacheak, modeloak): ezabatu gunearen datuak eta cookieak nabigatzailearen ezarpenetatik, edo desinstalatu app-a instalatuta baduzu.</li>
+  <li><strong>Eramangarritasuna</strong>: gakoak JSON fitxategi batean esportatu daitezke gakoen paneletik. Fitxategi horrek gako osoak ditu testu garbian: gorde leku pribatu batean eta ezabatu behar ez duzunean.</li>
+</ul>
+<p>AAren funtzioak, Groq-rekin diktatua edo lineako ahotsa erabiltzen dituzunean, datu horiek tratatzen dituena dagokion kanpoko hornitzailea da, bere baldintzen eta pribatutasun-politikaren arabera, zure gakoarekin eta zure kontrolpean. Aplikazioak ez die komunikazio horiei zure daturik gehitzen.</p>
+</section>
+
+<section data-l="fr" data-title="Confidentialité — EKI PDF" hidden>
+<h1>Confidentialité</h1>
+<p>EKI PDF est une application qui fonctionne entièrement dans votre navigateur. Vos documents ne sont envoyés sur aucun serveur de l'app : ils s'ouvrent, se lisent, s'annotent et s'enregistrent sur votre propre appareil.</p>
+
+<h2>Données enregistrées et où</h2>
+<p>Tout le stockage est local, dans votre navigateur. L'app demande au navigateur de conserver ce stockage pour qu'il ne se vide pas entre les sessions.</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Donnée</th><th>Où</th><th>À quoi ça sert</th></tr>
+  <tr><td>Clés d'IA que vous configurez</td><td><code>localStorage</code> (<code>eki_ai_keys</code>) et copie dans IndexedDB (<code>eki_store</code>)</td><td>Utiliser les fonctions d'IA que vous activez. Elles s'affichent masquées (4 derniers caractères seulement) et s'effacent avec le bouton ✕ du panneau de clés.</td></tr>
+  <tr><td>Annotations (surlignages, notes, zones de texte, dessins, signature placée)</td><td><code>localStorage</code> et IndexedDB, par document</td><td>Retrouver vos annotations en rouvrant le même document dans le même navigateur.</td></tr>
+  <tr><td>Image de votre signature enregistrée</td><td><code>localStorage</code> (<code>eki_sig</code>)</td><td>La réutiliser dans d'autres documents. Se supprime avec le bouton dédié.</td></tr>
+  <tr><td>Texte du mode écriture et brouillon de dictée</td><td><code>localStorage</code></td><td>Ne pas perdre ce qui est écrit si vous fermez l'app.</td></tr>
+  <tr><td>Préférences (langue de l'interface, langue et voix de lecture, vitesse, couleurs, traduction, raccourcis)</td><td><code>localStorage</code></td><td>Mémoriser vos réglages.</td></tr>
+  <tr><td>Cache de reconnaissance des pages</td><td><code>localStorage</code></td><td>Ne pas analyser deux fois une page déjà analysée.</td></tr>
+  <tr><td>Valeurs de formulaires remplis dans la visionneuse</td><td><code>localStorage</code></td><td>Retrouver les champs en rouvrant le document.</td></tr>
+  <tr><td>Fichiers de l'app (interface, visionneuse, bibliothèques, icônes)</td><td>Cache du service worker (<code>eki-pdf-v33</code> ou ultérieur)</td><td>Fonctionner hors ligne et démarrer rapidement.</td></tr>
+  <tr><td>Moteur et voix basques (Maider et Antton)</td><td>Cache dédié (<code>eki-voces-v1</code>) et IndexedDB (<code>eki-voz</code>)</td><td>Lire à voix haute en basque hors connexion, une fois téléchargés.</td></tr>
+  <tr><td>Modèle de dictée locale (le cas échéant)</td><td>IndexedDB et cache du navigateur</td><td>Transcrire votre voix sur l'appareil lui-même.</td></tr>
+</table>
+</div>
+<p>Aucune de ces données n'est envoyée à un serveur de l'app : il n'existe aucun serveur de l'app qui reçoive des données.</p>
+
+<h2>Données qui quittent l'appareil et quand</h2>
+<p>Uniquement lorsque vous activez une fonction qui l'exige. Sans ces fonctions, rien ne quitte votre appareil :</p>
+<ul>
+  <li><strong>Fonctions d'IA</strong> (texte des pages scannées, sélection de texte dans les images, traduction, voix IA) : l'image de la page ou le texte sélectionné est envoyé au fournisseur d'IA <em>que vous choisissez et configurez avec votre propre clé</em> (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI ou autre compatible). Le fournisseur reçoit le contenu et le traite selon ses propres conditions.</li>
+  <li><strong>Dictée vocale</strong> : si vous avez configuré une clé Groq, l'audio est envoyé à Groq pour transcription. Sinon, c'est la reconnaissance vocale du navigateur (certains navigateurs traitent l'audio sur leurs serveurs ; d'autres, sur l'appareil) ou un modèle local téléchargé qui transcrit entièrement sur votre appareil.</li>
+  <li><strong>Voix en ligne en basque</strong> : le texte à lire est envoyé à Google pour générer l'audio.</li>
+  <li><strong>Téléchargement de modèles</strong> : le modèle de dictée locale et les modèles d'analyse sont téléchargés une fois depuis leur source d'origine (Hugging Face). C'est un téléchargement : vos données ne sont pas envoyées.</li>
+</ul>
+<p>Les PDF ne sont jamais envoyés en entier à un service : seulement le texte ou l'image des pages dont vous activez les fonctions d'IA ou de voix en ligne.</p>
+
+<h2>Autorisations demandées par l'app</h2>
+<ul>
+  <li><strong>Micro</strong> : uniquement pour la dictée vocale, tant que vous l'avez activée avec le bouton micro. Demandée au moment où vous l'activez ; vous pouvez la refuser.</li>
+</ul>
+<p>Aucune autre autorisation n'est demandée : l'app n'utilise ni la caméra, ni la localisation, ni les notifications, ni l'agenda de l'appareil, ni les capteurs.</p>
+
+<h2>Ce que l'app ne fait PAS</h2>
+<ul>
+  <li>Elle ne crée aucun compte utilisateur et ne demande aucune donnée d'inscription.</li>
+  <li>Elle n'a aucun serveur où seraient enregistrés vos documents, annotations ou clés.</li>
+  <li>Elle n'installe aucun cookie.</li>
+  <li>Pas d'analytique ni de télémétrie : rien n'est mesuré, enregistré ni transmis comme statistiques d'usage.</li>
+  <li>Aucune publicité ni pistage publicitaire.</li>
+  <li>Elle ne vend, ne loue et ne cède aucune donnée. Elle ne les connaît pas : elles n'arrivent nulle part contrôlé par l'app.</li>
+</ul>
+
+<h2>Droits de l'utilisateur</h2>
+<p>Comme toutes les données personnelles traitées par l'app restent sur votre appareil, le contrôle est direct :</p>
+<ul>
+  <li><strong>Supprimer les clés d'IA</strong> : bouton ✕ de chaque clé dans le panneau « Clé API », ou en effaçant les données du site dans votre navigateur.</li>
+  <li><strong>Supprimer la signature</strong> : bouton dédié dans le panneau correspondant.</li>
+  <li><strong>Tout supprimer</strong> (annotations, préférences, caches, modèles) : effacez les données et cookies du site depuis les réglages de votre navigateur, ou désinstallez l'app si vous l'avez installée.</li>
+  <li><strong>Portabilité</strong> : les clés peuvent être exportées dans un fichier JSON depuis le panneau de clés. Ce fichier contient les clés complètes en clair : gardez-le en lieu sûr et privé, et supprimez-le quand il ne sert plus.</li>
+</ul>
+<p>Lorsque vous utilisez des fonctions d'IA, la dictée avec Groq ou la voix en ligne, c'est le fournisseur externe concerné qui traite ces données, selon ses propres conditions et sa politique de confidentialité, avec votre clé et sous votre contrôle. L'app n'ajoute aucune donnée à ces communications.</p>
+</section>
+
+<section data-l="en" data-title="Privacy — EKI PDF" hidden>
+<h1>Privacy</h1>
+<p>EKI PDF is an application that runs entirely in your browser. Your documents are not uploaded to any server of the app: they are opened, read, annotated and saved on your own device.</p>
+
+<h2>Data that is stored, and where</h2>
+<p>All storage is local, in your browser. The app asks the browser to keep this storage so it is not emptied between sessions.</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Data</th><th>Where</th><th>What for</th></tr>
+  <tr><td>AI keys you configure</td><td><code>localStorage</code> (<code>eki_ai_keys</code>) and a copy in IndexedDB (<code>eki_store</code>)</td><td>To use the AI functions you activate. They are shown hidden (last 4 characters only) and deleted with the ✕ button in the keys panel.</td></tr>
+  <tr><td>Annotations (highlights, notes, text boxes, drawings, placed signature)</td><td><code>localStorage</code> and IndexedDB, per document</td><td>To restore your annotations when you reopen the same document in the same browser.</td></tr>
+  <tr><td>Image of your saved signature</td><td><code>localStorage</code> (<code>eki_sig</code>)</td><td>To reuse it in other documents. Removed with the delete-signature button.</td></tr>
+  <tr><td>Writing-mode text and dictation draft</td><td><code>localStorage</code></td><td>So you do not lose what you have written if you close the app.</td></tr>
+  <tr><td>Preferences (interface language, reading language and voice, speed, colours, translation, shortcuts)</td><td><code>localStorage</code></td><td>To remember your settings.</td></tr>
+  <tr><td>Page recognition cache</td><td><code>localStorage</code></td><td>To avoid analysing the same page twice.</td></tr>
+  <tr><td>Form values filled in the viewer</td><td><code>localStorage</code></td><td>To restore the fields when reopening the document.</td></tr>
+  <tr><td>App files (interface, viewer, libraries, icons)</td><td>Service worker cache (<code>eki-pdf-v33</code> or later)</td><td>So the app works offline and starts quickly.</td></tr>
+  <tr><td>Voice engine and Basque voices (Maider and Antton)</td><td>Dedicated cache (<code>eki-voces-v1</code>) and IndexedDB (<code>eki-voz</code>)</td><td>To read aloud in Basque offline once downloaded.</td></tr>
+  <tr><td>Local dictation model (if used)</td><td>IndexedDB and browser cache</td><td>To transcribe your voice on the device itself.</td></tr>
+</table>
+</div>
+<p>None of this data is sent to any server of the app: no such server exists.</p>
+
+<h2>Data that leaves the device, and when</h2>
+<p>Only when you activate a specific function that requires it. If you do not use these functions, nothing leaves your device:</p>
+<ul>
+  <li><strong>AI functions</strong> (text of scanned pages, text selection in images, translation, AI voice): the image of the page or the selected text is sent to the AI provider <em>that you choose and configure with your own key</em> (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI or another compatible one). The provider receives the content and processes it under its own terms.</li>
+  <li><strong>Voice dictation</strong>: if you have configured a Groq key, the audio is sent to Groq for transcription. Otherwise, the browser's speech recognition is used (some browsers process the audio on their servers; others, on the device itself) or a downloaded local model that transcribes entirely on your device.</li>
+  <li><strong>Online Basque voice</strong>: the text to be read is sent to Google to generate the audio.</li>
+  <li><strong>Model downloads</strong>: the local dictation model and the analysis models are downloaded once from their original source (Hugging Face). It is a download: your data is not sent.</li>
+</ul>
+<p>PDF files are never sent in full to any service: only the text or image of the pages whose AI or online-voice functions you activate.</p>
+
+<h2>Device permissions the app requests</h2>
+<ul>
+  <li><strong>Microphone</strong>: only for voice dictation, and only while it is active via the microphone button. It is requested when you press it, and you can deny it.</li>
+</ul>
+<p>No other permission is requested: the app does not use the camera, location, notifications, the device address book or sensors.</p>
+
+<h2>What the app does NOT do</h2>
+<ul>
+  <li>It does not create user accounts or ask for registration data.</li>
+  <li>It has no servers where your documents, annotations or keys are stored.</li>
+  <li>It does not install cookies.</li>
+  <li>No analytics and no telemetry: nothing is measured, recorded or transmitted as usage statistics.</li>
+  <li>No advertising and no advertising tracking.</li>
+  <li>It does not sell, rent or hand over your data. It does not know them: they never reach anywhere controlled by the app.</li>
+</ul>
+
+<h2>User rights</h2>
+<p>Since all personal data processed by the app stays on your device, control is direct:</p>
+<ul>
+  <li><strong>Delete AI keys</strong>: the ✕ button for each key in the «API key» panel, or by clearing the site data in your browser.</li>
+  <li><strong>Delete the signature</strong>: the delete-signature button in its panel.</li>
+  <li><strong>Delete everything</strong> (annotations, preferences, caches, models): clear the site data and cookies from your browser settings, or uninstall the app if you installed it.</li>
+  <li><strong>Portability</strong>: keys can be exported to a JSON file from the keys panel. That file contains the full keys in plain text: keep it somewhere private and delete it when you no longer need it.</li>
+</ul>
+<p>When you use AI functions, dictation with Groq or the online voice, the external provider concerned processes that data, under its own terms and privacy policy, with your key and under your control. The app adds none of your data to those communications.</p>
+</section>
 </main>
 <footer>
   <nav class="footer-links" aria-label="Información legal">
@@ -106,5 +301,37 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   </nav>
   <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
 </footer>
+<script>
+(function(){
+  var LANGS={es:1,eu:1,fr:1,en:1},l='es';
+  try{
+    var p=new URLSearchParams(location.search).get('l');
+    if(p&&LANGS[p])l=p;
+    else{
+      var s=null;try{s=localStorage.getItem('eki_ui')}catch(e){}
+      if(s&&LANGS[s])l=s;
+      else{var n=((navigator.languages&&navigator.languages[0])||navigator.language||'es').toLowerCase().split('-')[0];if(LANGS[n])l=n}
+    }
+  }catch(e){}
+  var FOOT={es:['Privacidad','Términos de uso','Cookies y almacenamiento','Transparencia','Licencias'],eu:['Pribatutasuna','Erabilera-baldintzak','Cookieak eta biltegiratzea','Gardentasuna','Lizentziak'],fr:['Confidentialité',"Conditions d'utilisation",'Cookies et stockage','Transparence','Licences'],en:['Privacy','Terms of use','Cookies and storage','Transparency','Licenses']};
+  var NAV={es:'Información legal',eu:'Lege-informazioa',fr:'Informations légales',en:'Legal information'};
+  var BACK={es:'Abrir la app',eu:'Ireki app-a',fr:"Ouvrir l'app",en:'Open the app'};
+  function show(x){
+    document.documentElement.lang=x;
+    var secs=document.querySelectorAll('main section[data-l]');
+    for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-l')===x;secs[i].hidden=!on;if(on&&secs[i].getAttribute('data-title'))document.title=secs[i].getAttribute('data-title')}
+    var bs=document.querySelectorAll('.langbar [data-setl]');
+    for(var j=0;j<bs.length;j++){var on2=bs[j].getAttribute('data-setl')===x;bs[j].classList.toggle('on',on2);bs[j].setAttribute('aria-pressed',on2?'true':'false')}
+    var nav=document.querySelector('footer nav.footer-links');
+    if(nav){nav.setAttribute('aria-label',NAV[x]);var ls=nav.querySelectorAll('a'),fl=FOOT[x];
+      for(var k=0;k<ls.length&&k<fl.length;k++){ls[k].textContent=fl[k];ls[k].setAttribute('href',ls[k].getAttribute('href').split('?')[0]+'?l='+x)}}
+    var back=document.querySelector('header a.back');
+    if(back)back.textContent=BACK[x];
+  }
+  var bar=document.querySelectorAll('.langbar [data-setl]');
+  for(var m=0;m<bar.length;m++)bar[m].addEventListener('click',function(){show(this.getAttribute('data-setl'))});
+  show(l);
+})();
+</script>
 </body>
 </html>

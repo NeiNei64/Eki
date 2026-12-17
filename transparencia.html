@@ -12,9 +12,14 @@
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.head-r{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
 .back{font-size:.875rem;color:var(--muted)}
+.langbar{display:flex;gap:.35rem;flex-wrap:wrap}
+.langbar button{font:inherit;font-size:.78rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.langbar button:hover{color:var(--text);border-color:var(--accent)}
+.langbar button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
 h1{font-size:1.9rem;margin-bottom:1.25rem}
 h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
@@ -34,11 +39,20 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <body>
 <header>
   <a class="logo" href="/">EKI <span>PDF</span></a>
-  <a class="back" href="/">Abrir la app</a>
+  <div class="head-r">
+    <a class="back" href="/">Abrir la app</a>
+    <div class="langbar" role="group" aria-label="Idioma">
+      <button type="button" data-setl="es">Español</button>
+      <button type="button" data-setl="eu">Euskara</button>
+      <button type="button" data-setl="fr">Français</button>
+      <button type="button" data-setl="en">English</button>
+    </div>
+  </div>
 </header>
 <main>
+<section data-l="es" data-title="Transparencia — EKI PDF">
 <h1>Transparencia</h1>
-<p>Esta página explica cómo se financia la app, qué modelo de negocio tiene y qué terceros intervienen en ella.</p>
+<p>Esta página explica cómo se financia la app, qué modelo tiene y qué terceros intervienen en ella.</p>
 
 <h2>Financiación</h2>
 <p>EKI PDF no recibe financiación externa, subvenciones, inversión ni patrocinios. Es gratuita y no tiene versión de pago.</p>
@@ -67,6 +81,106 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
 <div class="note">
 <p>Los costes de las funciones de IA los asume cada usuario con sus propias cuentas y claves de los proveedores. La app no intermedia pagos, no cobra comisiones y no accede a tus cuentas.</p>
 </div>
+</section>
+
+<section data-l="eu" data-title="Gardentasuna — EKI PDF" hidden>
+<h1>Gardentasuna</h1>
+<p>Orri honek azaltzen du nola finantzatzen den app-a, zein eredu duen eta zein hirugarrenek hartzen duten parte.</p>
+
+<h2>Finantzazioa</h2>
+<p>EKI PDF-ek ez du kanpoko finantzaziorik, diru-laguntzarik, inbertsiörik eta babesik jasotzen. Doakoa da eta ez du ordainpeko bertsiorik.</p>
+
+<h2>Publizitatea</h2>
+<p>Ez dago inolako publizitaterik: ez banner-rik, ez tarteko iragarkirik, ez esteka babesdaturik, ez promozionatutako edukirik app-aren barruan.</p>
+
+<h2>Analitika</h2>
+<p>Ez dago analitikarik eta telemetriarik. App-ak ez ditu bisitak neurtzen, ez du erabilera erregistratzen, ez du profilik sortzen eta ez die estatistikarik bidaltzen inori. Ez dago jakiteko aukerarik zenbat pertsonek erabiltzen duten eta zer egiten duten horrekin, eta hori hala da nahi eta nahi.</p>
+
+<h2>Datuen salmenta</h2>
+<p>Ez da daturik saltzen, alokatzen eta lagatzen. Erabilera-datuak (dokumentuak, oharpenak, gakoak, hobespenak) zure gailuan geratzen dira eta inoiz ez dute aplikazioaren zerbitzari batera iristen; beraz, ez dago saldu daitezkeen daturik. Kanpoko komunikazio bakarrak zuk borondatez aktibatzen dituzunak dira, pribatutasun-orrian azaltzen den bezala.</p>
+
+<h2>Hirugarrenen zerbitzuak</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Zerbitzua</th><th>Noiz hartzen du parte</th><th>Zer jasotzen duen</th></tr>
+  <tr><td>Zuk aukeratutako AA hornitzailea (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI edo zure gakoarekin bateragarria)</td><td>Soilik gako bat konfiguratzen baduzu eta OCR, itzulpena, AA ahotsa edo orrialde-analisia aktibatzen baduzu</td><td>Prozesatzen duzun orrialdearen irudia edo testua, zure gakoarekin</td></tr>
+  <tr><td>Groq</td><td>Soilik Groq gakoa konfiguratuta ahots bidez diktatzen baduzu</td><td>Diktatuaren audioa, transkribatzeko</td></tr>
+  <tr><td>Nabigatzailearen ahots-ezagutza</td><td>Groq gakorik gabe diktatzen baduzu, haien zerbitzarietan prozesatzen duten nabigatzaileetan</td><td>Diktatuaren audioa</td></tr>
+  <tr><td>Google</td><td>Soilik euskarazko lineako ahotsa aktibatzen baduzu</td><td>Irakurriko den testua, audioa sortzeko</td></tr>
+  <tr><td>Hugging Face</td><td>Diktatu- eta analisi-modelo lokalak behin lehenengoz deskargatzeko</td><td>Ezer pertsonalik: fitxategi-deskarga bat da</td></tr>
+  <tr><td>Web ostatua</td><td>Beti</td><td>App-ak fitxategi estatikoak besterik ez ditu ematen; ostatuak ez ditu zure dokumentuak jasotzen</td></tr>
+</table>
+</div>
+<div class="note">
+<p>AA funtzioen kostuak erabiltzaile bakoitzak bere kontuez eta hornitzaileen gakoekin hartzen ditu. App-ak ez du ordainketarik bitartekaritzen, ez du kobrantzik eta ez du zure kontuetara sartzen.</p>
+</div>
+</section>
+
+<section data-l="fr" data-title="Transparence — EKI PDF" hidden>
+<h1>Transparence</h1>
+<p>Cette page explique comment l'app est financée, quel modèle elle a et quels tiers y interviennent.</p>
+
+<h2>Financement</h2>
+<p>EKI PDF ne reçoit aucun financement externe, subvention, investissement ni sponsoring. Elle est gratuite et n'a pas de version payante.</p>
+
+<h2>Publicité</h2>
+<p>Aucune publicité d'aucune sorte : ni bannières, ni annonces interstitielles, ni liens sponsorisés, ni contenu promu dans l'app.</p>
+
+<h2>Analytique</h2>
+<p>Pas d'analytique ni de télémétrie. L'app ne mesure pas les visites, n'enregistre pas l'usage, ne crée pas de profils et ne transmet de statistiques à personne. On ne sait pas combien de personnes l'utilisent ni ce qu'elles en font, et c'est délibéré.</p>
+
+<h2>Vente de données</h2>
+<p>Aucune donnée n'est vendue, louée ni cédée. Les données d'usage (documents, annotations, clés, préférences) restent sur votre appareil et n'arrivent jamais sur un serveur de l'app ; il n'existe donc aucune donnée à vendre. Les seules communications externes sont celles que vous activez volontairement, décrites sur la page Confidentialité.</p>
+
+<h2>Services tiers</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Service</th><th>Quand il intervient</th><th>Ce qu'il reçoit</th></tr>
+  <tr><td>Fournisseur d'IA de votre choix (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI ou autre compatible avec votre clé)</td><td>Seulement si vous configurez une clé et activez l'OCR, la traduction, la voix IA ou l'analyse de pages</td><td>L'image ou le texte de la page traitée, avec votre clé</td></tr>
+  <tr><td>Groq</td><td>Seulement si vous configurez une clé Groq et dictez à la voix</td><td>L'audio de la dictée, pour le transcrire</td></tr>
+  <tr><td>Reconnaissance vocale du navigateur</td><td>Si vous dictez sans clé Groq dans les navigateurs qui le traitent sur leurs serveurs</td><td>L'audio de la dictée</td></tr>
+  <tr><td>Google</td><td>Seulement si vous activez la voix en ligne en basque</td><td>Le texte à lire, pour générer l'audio</td></tr>
+  <tr><td>Hugging Face</td><td>Téléchargement initial des modèles locaux de dictée et d'analyse</td><td>Rien de personnel : c'est un téléchargement de fichiers</td></tr>
+  <tr><td>Hébergement web</td><td>Toujours</td><td>L'app ne sert que des fichiers statiques ; l'hébergement ne reçoit pas vos documents</td></tr>
+</table>
+</div>
+<div class="note">
+<p>Les coûts des fonctions d'IA sont pris en charge par chaque utilisateur avec ses propres comptes et clés auprès des fournisseurs. L'app n'intermédiaire aucun paiement, ne prélève aucune commission et n'accède pas à vos comptes.</p>
+</div>
+</section>
+
+<section data-l="en" data-title="Transparency — EKI PDF" hidden>
+<h1>Transparency</h1>
+<p>This page explains how the app is financed, what model it follows and which third parties are involved.</p>
+
+<h2>Funding</h2>
+<p>EKI PDF receives no external funding, grants, investment or sponsorship. It is free and has no paid version.</p>
+
+<h2>Advertising</h2>
+<p>There is no advertising of any kind: no banners, no interstitials, no sponsored links, no promoted content inside the app.</p>
+
+<h2>Analytics</h2>
+<p>No analytics and no telemetry. The app does not measure visits, does not record usage, does not build profiles and does not transmit statistics to anyone. Nobody knows how many people use it or what they do with it, and that is deliberate.</p>
+
+<h2>Data selling</h2>
+<p>No data is sold, rented or handed over. Usage data (documents, annotations, keys, preferences) stays on your device and never reaches a server of the app, so there is no data to sell. The only external communications are those you voluntarily activate, described on the Privacy page.</p>
+
+<h2>Third-party services</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Service</th><th>When it is involved</th><th>What it receives</th></tr>
+  <tr><td>The AI provider you choose (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI or another compatible with your key)</td><td>Only if you configure a key and activate OCR, translation, AI voice or page analysis</td><td>The image or text of the page you process, with your key</td></tr>
+  <tr><td>Groq</td><td>Only if you configure a Groq key and dictate by voice</td><td>The dictation audio, to transcribe it</td></tr>
+  <tr><td>Browser speech recognition</td><td>If you dictate without a Groq key in browsers that process it on their servers</td><td>The dictation audio</td></tr>
+  <tr><td>Google</td><td>Only if you activate the online Basque voice</td><td>The text to be read, to generate the audio</td></tr>
+  <tr><td>Hugging Face</td><td>Initial download of local dictation and analysis models</td><td>Nothing personal: it is a file download</td></tr>
+  <tr><td>Web hosting</td><td>Always</td><td>The app only serves static files; the hosting does not receive your documents</td></tr>
+</table>
+</div>
+<div class="note">
+<p>The costs of the AI functions are borne by each user with their own accounts and keys with the providers. The app does not intermediate payments, charges no commission and does not access your accounts.</p>
+</div>
+</section>
 </main>
 <footer>
   <nav class="footer-links" aria-label="Información legal">
@@ -78,5 +192,37 @@ footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.
   </nav>
   <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
 </footer>
+<script>
+(function(){
+  var LANGS={es:1,eu:1,fr:1,en:1},l='es';
+  try{
+    var p=new URLSearchParams(location.search).get('l');
+    if(p&&LANGS[p])l=p;
+    else{
+      var s=null;try{s=localStorage.getItem('eki_ui')}catch(e){}
+      if(s&&LANGS[s])l=s;
+      else{var n=((navigator.languages&&navigator.languages[0])||navigator.language||'es').toLowerCase().split('-')[0];if(LANGS[n])l=n}
+    }
+  }catch(e){}
+  var FOOT={es:['Privacidad','Términos de uso','Cookies y almacenamiento','Transparencia','Licencias'],eu:['Pribatutasuna','Erabilera-baldintzak','Cookieak eta biltegiratzea','Gardentasuna','Lizentziak'],fr:['Confidentialité',"Conditions d'utilisation",'Cookies et stockage','Transparence','Licences'],en:['Privacy','Terms of use','Cookies and storage','Transparency','Licenses']};
+  var NAV={es:'Información legal',eu:'Lege-informazioa',fr:'Informations légales',en:'Legal information'};
+  var BACK={es:'Abrir la app',eu:'Ireki app-a',fr:"Ouvrir l'app",en:'Open the app'};
+  function show(x){
+    document.documentElement.lang=x;
+    var secs=document.querySelectorAll('main section[data-l]');
+    for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-l')===x;secs[i].hidden=!on;if(on&&secs[i].getAttribute('data-title'))document.title=secs[i].getAttribute('data-title')}
+    var bs=document.querySelectorAll('.langbar [data-setl]');
+    for(var j=0;j<bs.length;j++){var on2=bs[j].getAttribute('data-setl')===x;bs[j].classList.toggle('on',on2);bs[j].setAttribute('aria-pressed',on2?'true':'false')}
+    var nav=document.querySelector('footer nav.footer-links');
+    if(nav){nav.setAttribute('aria-label',NAV[x]);var ls=nav.querySelectorAll('a'),fl=FOOT[x];
+      for(var k=0;k<ls.length&&k<fl.length;k++){ls[k].textContent=fl[k];ls[k].setAttribute('href',ls[k].getAttribute('href').split('?')[0]+'?l='+x)}}
+    var back=document.querySelector('header a.back');
+    if(back)back.textContent=BACK[x];
+  }
+  var bar=document.querySelectorAll('.langbar [data-setl]');
+  for(var m=0;m<bar.length;m++)bar[m].addEventListener('click',function(){show(this.getAttribute('data-setl'))});
+  show(l);
+})();
+</script>
 </body>
 </html>
