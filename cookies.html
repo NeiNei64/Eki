@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookies y almacenamiento — EKI PDF</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#2563eb;--accent:#22d3ee;--border:#334155}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.back{font-size:.875rem;color:var(--muted)}
+main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin-bottom:1.25rem}
+h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
+p,li{color:#e2e8f0}
+ul,ol{padding-left:1.4rem;margin:.75rem 0}
+li{margin:.35rem 0}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border:1px solid var(--border);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface)}
+code{background:var(--surface);padding:.1rem .35rem;border-radius:4px;font-size:.88em}
+.note{background:var(--surface);border-left:3px solid var(--primary);padding:.9rem 1.1rem;border-radius:8px;margin:1rem 0}
+footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.5rem;color:var(--muted);font-size:.85rem}
+.footer-links{display:flex;gap:1.25rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.footer-links a{color:var(--muted)}.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">EKI <span>PDF</span></a>
+  <a class="back" href="/">Abrir la app</a>
+</header>
+<main>
+<h1>Cookies y almacenamiento</h1>
+
+<h2>¿Necesita esta app un aviso o consentimiento de cookies?</h2>
+<div class="note">
+<p><strong>No.</strong> EKI PDF no utiliza ninguna cookie, ni propia ni de terceros, no incorpora analítica, no hace seguimiento publicitario y no comunicar datos personales a terceros por iniciativa propia. Por eso no se muestra ningún banner de cookies y no se pide consentimiento para ello.</p>
+<p>Razonamiento jurídico: el artículo 5.3 de la directiva 2002/58/CE (directiva ePrivacy), incorporado al ordenamiento español por el artículo 22.2 de la LSSI, solo exige consentimiento informado para el almacenamiento o el acceso de información en el equipo del usuario cuando no esté exento. La excepción alcanza al almacenamiento «estrictamente necesario para prestar un servicio de la sociedad de la información solicitado expresamente por el destinatario». Todo el almacenamiento de EKI PDF entra en esa excepción: preferencias de la interfaz, anotaciones del documento que el usuario abre, claves que el propio usuario configura para usar funciones que él mismo activa, y archivos de la app necesarios para que funcione sin conexión. No existe ningún almacenamiento con fines de analítica, publicidad o seguimiento, que es precisamente lo que el consentimiento trata de controlar. Además, el RGPD no queda afectado porque los datos nunca llegan a responsable alguno distinto del propio usuario en su dispositivo.</p>
+</div>
+
+<h2>Qué guarda la app y dónde</h2>
+<p>La app usa tres mecanismos del navegador, todos en tu dispositivo:</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Mecanismo</th><th>Claves o entradas</th><th>Contenido</th></tr>
+  <tr><td rowspan="3"><code>localStorage</code></td><td><code>eki_ai_keys</code>, <code>eki_sig</code>, <code>eki_ui</code>, <code>eki_tlang</code>, <code>eki_vlang</code>, <code>eki_euvoice</code>, <code>eki_autolang</code>, <code>eki_charkeys</code></td><td>Claves de IA, firma guardada, idiomas y preferencias de lectura y de interfaz.</td></tr>
+  <tr><td>Entradas por documento y <code>eki_newdoc</code></td><td>Anotaciones, caché de OCR de páginas, valores de formularios y borrador del modo escritura.</td></tr>
+  <tr><td>—</td><td>Ninguna cookie: la app nunca escribe <code>document.cookie</code> ni lee cookies.</td></tr>
+  <tr><td>IndexedDB</td><td><code>eki_store</code>, <code>eki-voz</code></td><td>Copia de seguridad de las claves y archivos de voces y modelos de dictado.</td></tr>
+  <tr><td>Cache API (service worker)</td><td><code>eki-pdf-v33</code> o posterior, <code>eki-voces-v1</code></td><td>Archivos de la app para uso sin conexión y motor y voces en euskera.</td></tr>
+</table>
+</div>
+
+<h2>Qué no se guarda</h2>
+<ul>
+  <li>No se guardan tus documentos PDF: se abren en memoria y desaparecen al cerrarlos, salvo las anotaciones, que sí se guardan para poder recuperarlas.</li>
+  <li>No se guardan datos en ningún servidor: no existe ese almacén.</li>
+  <li>Los servicios externos opcionales (IA, dictado con Groq, voz en línea) se invocan por red sin cookies de la app.</li>
+</ul>
+
+<h2>Cómo borrarlo todo</h2>
+<ul>
+  <li><strong>Claves de IA</strong>: botón ✕ de cada clave en el panel «Llave API» de la app.</li>
+  <li><strong>Firma</strong>: botón de eliminar firma en su panel.</li>
+  <li><strong>Todo lo demás</strong> (anotaciones, preferencias, cachés, modelos): borra los datos y las cookies del sitio desde la configuración de tu navegador, o desinstala la app si la instalaste, lo que elimina también su almacenamiento local.</li>
+</ul>
+</main>
+<footer>
+  <nav class="footer-links" aria-label="Información legal">
+    <a href="/privacidad.html">Privacidad</a>
+    <a href="/terminos.html">Términos de uso</a>
+    <a href="/cookies.html">Cookies y almacenamiento</a>
+    <a href="/transparencia.html">Transparencia</a>
+    <a href="/licencias.html">Licencias</a>
+  </nav>
+  <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transparencia — EKI PDF</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#2563eb;--accent:#22d3ee;--border:#334155}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.back{font-size:.875rem;color:var(--muted)}
+main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin-bottom:1.25rem}
+h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
+p,li{color:#e2e8f0}
+ul{padding-left:1.4rem;margin:.75rem 0}
+li{margin:.35rem 0}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border:1px solid var(--border);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface)}
+.note{background:var(--surface);border-left:3px solid var(--primary);padding:.9rem 1.1rem;border-radius:8px;margin:1rem 0}
+footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.5rem;color:var(--muted);font-size:.85rem}
+.footer-links{display:flex;gap:1.25rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.footer-links a{color:var(--muted)}.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">EKI <span>PDF</span></a>
+  <a class="back" href="/">Abrir la app</a>
+</header>
+<main>
+<h1>Transparencia</h1>
+<p>Esta página explica cómo se financia la app, qué modelo de negocio tiene y qué terceros intervienen en ella.</p>
+
+<h2>Financiación</h2>
+<p>EKI PDF no recibe financiación externa, subvenciones, inversión ni patrocinios. Es gratuita y no tiene versión de pago.</p>
+
+<h2>Publicidad</h2>
+<p>No hay publicidad de ningún tipo: ni banners, ni anuncios intersticiales, ni enlaces patrocinados, ni contenido promocionado dentro de la app.</p>
+
+<h2>Analítica</h2>
+<p>No hay analítica ni telemetría. La app no mide visitas, no registra uso, no crea perfiles y no transmite estadísticas a nadie. No se sabe cuántas personas la usan ni qué hacen con ella, y eso es deliberado.</p>
+
+<h2>Venta de datos</h2>
+<p>No se vende, se alquila ni se cede ningún dato. Los datos de uso (documentos, anotaciones, claves, preferencias) permanecen en tu dispositivo y nunca llegan a un servidor de la app, de modo que no existen datos que poder vender. Las únicas comunicaciones externas son las que tú activas voluntariamente y se describen en la página de privacidad.</p>
+
+<h2>Servicios de terceros</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Servicio</th><th>Cuándo interviene</th><th>Qué recibe</th></tr>
+  <tr><td>Proveedor de IA que tú elijas (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI u otro compatible con tu clave)</td><td>Solo si configuras una clave y activas OCR, traducción, voz de IA o análisis de páginas</td><td>La imagen o el texto de la página que procesas, con tu clave</td></tr>
+  <tr><td>Groq</td><td>Solo si configuras clave de Groq y dictas por voz</td><td>El audio del dictado, para transcribirlo</td></tr>
+  <tr><td>Reconocimiento de voz del navegador</td><td>Si dictas sin clave de Groq en navegadores que lo procesan en sus servidores</td><td>El audio del dictado</td></tr>
+  <tr><td>Google</td><td>Solo si activas la voz en línea en euskera</td><td>El texto que se va a leer, para generar el audio</td></tr>
+  <tr><td>Hugging Face</td><td>Descarga inicial de modelos de dictado y análisis locales</td><td>Nada personal: es una descarga de archivos</td></tr>
+  <tr><td>Alojamiento web</td><td>Siempre</td><td>La app solo entrega los archivos estáticos; el alojamiento no recibe tus documentos</td></tr>
+</table>
+</div>
+<div class="note">
+<p>Los costes de las funciones de IA los asume cada usuario con sus propias cuentas y claves de los proveedores. La app no intermedia pagos, no cobra comisiones y no accede a tus cuentas.</p>
+</div>
+</main>
+<footer>
+  <nav class="footer-links" aria-label="Información legal">
+    <a href="/privacidad.html">Privacidad</a>
+    <a href="/terminos.html">Términos de uso</a>
+    <a href="/cookies.html">Cookies y almacenamiento</a>
+    <a href="/transparencia.html">Transparencia</a>
+    <a href="/licencias.html">Licencias</a>
+  </nav>
+  <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

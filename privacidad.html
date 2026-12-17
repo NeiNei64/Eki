@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacidad — EKI PDF</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#2563eb;--accent:#22d3ee;--border:#334155}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.025em;color:var(--text);text-decoration:none}.logo span{color:var(--primary)}
+.back{font-size:.875rem;color:var(--muted)}
+main{max-width:860px;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin-bottom:1.25rem}
+h2{font-size:1.25rem;margin:2.25rem 0 .75rem;color:var(--accent)}
+p,li{color:#e2e8f0}
+ul,ol{padding-left:1.4rem;margin:.75rem 0}
+li{margin:.35rem 0}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border:1px solid var(--border);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface)}
+code{background:var(--surface);padding:.1rem .35rem;border-radius:4px;font-size:.88em}
+.note{background:var(--surface);border-left:3px solid var(--primary);padding:.9rem 1.1rem;border-radius:8px;margin:1rem 0}
+footer{border-top:1px solid var(--border);text-align:center;padding:2rem 1rem 2.5rem;color:var(--muted);font-size:.85rem}
+.footer-links{display:flex;gap:1.25rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.footer-links a{color:var(--muted)}.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">EKI <span>PDF</span></a>
+  <a class="back" href="/">Abrir la app</a>
+</header>
+<main>
+<h1>Privacidad</h1>
+<p>EKI PDF es una aplicación que funciona íntegramente en tu navegador. Tus documentos no se suben a ningún servidor de la app: se abren, se leen, se anotan y se guardan en tu propio dispositivo.</p>
+
+<h2>Datos que se guardan y dónde</h2>
+<p>Todo el almacenamiento es local, en tu navegador. La app pide al navegador conservar este almacenamiento para que no se vacíe entre sesiones.</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Dato</th><th>Dónde</th><th>Para qué</th></tr>
+  <tr><td>Claves de IA que configuras</td><td><code>localStorage</code> (<code>eki_ai_keys</code>) y copia en IndexedDB (<code>eki_store</code>)</td><td>Usar las funciones de IA que tú actives. Se muestran ocultas (solo los 4 últimos caracteres) y se borran con el botón ✕ del panel de claves.</td></tr>
+  <tr><td>Anotaciones (resaltados, notas, cajas de texto, dibujos, firma colocada)</td><td><code>localStorage</code> e IndexedDB, por documento</td><td>Recuperar tus anotaciones al volver a abrir el mismo documento en el mismo navegador.</td></tr>
+  <tr><td>Imagen de tu firma guardada</td><td><code>localStorage</code> (<code>eki_sig</code>)</td><td>Reutilizarla en otros documentos. Se elimina con el botón de borrar firma.</td></tr>
+  <tr><td>Texto del modo escritura y borrador del dictado</td><td><code>localStorage</code></td><td>No perder lo escrito si cierras la app.</td></tr>
+  <tr><td>Preferencias (idioma de la interfaz, idioma y voz de lectura, velocidad, colores, traducción, atajos)</td><td><code>localStorage</code></td><td>Recordar tus ajustes.</td></tr>
+  <tr><td>Caché de reconocimiento óptico de páginas</td><td><code>localStorage</code></td><td>No volver a analizar una página ya analizada.</td></tr>
+  <tr><td>Valores de formularios rellenados en el visor</td><td><code>localStorage</code></td><td>Recuperar los campos al reabrir el documento.</td></tr>
+  <tr><td>Archivos de la app (interfaz, visor, librerías, iconos)</td><td>Caché del service worker (<code>eki-pdf-v33</code> o posterior)</td><td>Que la app funcione sin conexión y arranque rápido.</td></tr>
+  <tr><td>Motor de voz y voces en euskera (Maider y Antton)</td><td>Caché propia (<code>eki-voces-v1</code>) e IndexedDB (<code>eki-voz</code>)</td><td>Leer en voz alta en euskera sin conexión una vez descargados.</td></tr>
+  <tr><td>Modelo de dictado local (si se usa)</td><td>IndexedDB y caché del navegador</td><td>Transcribir tu voz en el propio dispositivo.</td></tr>
+</table>
+</div>
+<p>Ninguno de estos datos se envía a ningún servidor de la app: no existe ningún servidor de la app que reciba datos.</p>
+
+<h2>Datos que salen del dispositivo y cuándo</h2>
+<p>Solo cuando tú activas una función concreta que lo requiere. Si no usas estas funciones, no sale nada de tu dispositivo:</p>
+<ul>
+  <li><strong>Funciones de IA</strong> (texto de páginas escaneadas, selección de texto en imágenes, traducción, voz de IA): la imagen de la página o el texto seleccionado se envían al proveedor de IA <em>que tú elijas y configures con tu propia clave</em> (Gemini, Mistral, OpenAI, Groq, OpenRouter, Agnes, FreeLLMAPI u otro compatible). El proveedor recibe el contenido y lo trata según sus propias condiciones.</li>
+  <li><strong>Dictado por voz</strong>: si has configurado una clave de Groq, el audio se envía a Groq para transcribirlo. Si no, se usa el reconocimiento de voz del navegador (en algunos navegadores el audio se procesa en sus servidores; en otros, en el propio dispositivo) o un modelo local descargado que transcribe íntegramente en tu dispositivo.</li>
+  <li><strong>Voz en línea en euskera</strong>: el texto a leer se envía a Google para generar el audio.</li>
+  <li><strong>Descarga de modelos</strong>: el modelo de dictado local y los modelos de análisis se descargan una vez desde su fuente original (Hugging Face). Es una descarga: no se envían tus datos.</li>
+</ul>
+<p>Los archivos PDF nunca se envían completos a ningún servicio: solo el texto o la imagen de las páginas cuyas funciones de IA o voz en línea actives.</p>
+
+<h2>Permisos del dispositivo que pide la app</h2>
+<ul>
+  <li><strong>Micrófono</strong>: solo para el dictado por voz, únicamente mientras lo tienes activado con el botón de micrófono. Se solicita en el momento en que lo pulsas y puedes denegarlo.</li>
+</ul>
+<p>No se pide ningún otro permiso: la app no usa la cámara, ni la ubicación, ni las notificaciones, ni la agenda del dispositivo, ni sensores.</p>
+
+<h2>Qué NO hace la app</h2>
+<ul>
+  <li>No crea cuentas de usuario ni pide datos de registro.</li>
+  <li>No tiene servidores donde se guarden tus documentos, anotaciones o claves.</li>
+  <li>No instala cookies.</li>
+  <li>No hace analítica ni telemetría: no mide, no registra y no transmite estadísticas de uso.</li>
+  <li>No muestra publicidad ni hace seguimiento publicitario.</li>
+  <li>No vende, alquila ni cede tus datos. No los conoce: no llegan a ninguna parte controlada por la app.</li>
+</ul>
+
+<h2>Derechos del usuario</h2>
+<p>Como todos los datos personales que la app trata permanecen en tu dispositivo, el control es directo:</p>
+<ul>
+  <li><strong>Borrar claves de IA</strong>: botón ✕ de cada clave en el panel «Llave API», o borrando los datos del sitio en tu navegador.</li>
+  <li><strong>Borrar la firma</strong>: botón de eliminar firma en el panel correspondiente.</li>
+  <li><strong>Borrar todo</strong> (anotaciones, preferencias, cachés, modelos): borra los datos y las cookies del sitio desde la configuración de tu navegador, o desinstala la app si la tienes instalada.</li>
+  <li><strong>Portabilidad</strong>: las claves pueden exportarse a un archivo JSON desde el panel de claves. Ese archivo contiene las claves completas en texto claro: guárdalo en un lugar privado y bórralo cuando no lo necesites.</li>
+</ul>
+<p>Cuando usas funciones de IA, de dictado con Groq o de voz en línea, quien trata esos datos es el proveedor externo correspondiente, según sus propias condiciones y política de privacidad, con tu clave y bajo tu control. La app no añade ningún dato tuyo a esas comunicaciones.</p>
+</main>
+<footer>
+  <nav class="footer-links" aria-label="Información legal">
+    <a href="/privacidad.html">Privacidad</a>
+    <a href="/terminos.html">Términos de uso</a>
+    <a href="/cookies.html">Cookies y almacenamiento</a>
+    <a href="/transparencia.html">Transparencia</a>
+    <a href="/licencias.html">Licencias</a>
+  </nav>
+  <p>Copyright © 2026 EKI PDF — Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>
